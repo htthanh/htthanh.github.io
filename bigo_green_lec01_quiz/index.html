@@ -108,6 +108,12 @@ body:not(.locked) .gate{display:none}
 .brand{display:flex;align-items:center;gap:16px}
 .brand > div{min-width:0}
 @media (max-width:560px){.logo{width:44px;height:44px;font-size:15px}}
+/* rời tab */
+.stat .pen{color:#374151;font-weight:700}
+.leave{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;width:calc(100% - 32px);max-width:520px;background:#fff;border:1.5px solid #6b7280;border-left:6px solid #374151;border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.leave.show{display:flex;gap:12px;align-items:flex-start}
+.leave div{flex:1}
+.leave button{flex:none;font:inherit;font-weight:700;font-size:13px;border:1.5px solid var(--g);color:var(--g);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
 </style>
 </head>
 <body class="locked">
@@ -136,13 +142,14 @@ body:not(.locked) .gate{display:none}
 
 <div class="bar"><div class="wrap">
   <div class="prog"><i id="progFill"></i></div>
-  <div class="stat">Hoàn thành <b id="sDone">0</b>/<span class="sTotal"></span> · Điểm <b id="sScore">0</b>/<span class="sMax"></span></div>
+  <div class="stat">Hoàn thành <b id="sDone">0</b>/<span class="sTotal"></span> · Điểm <b id="sScore">0</b>/<span class="sMax"></span> · Rời tab <b id="sLeave">0</b><span class="pen" id="sPen"></span></div>
   <button class="btn ghost" id="resetAll">Làm lại</button>
 </div></div>
 
 <main class="wrap">
   <div class="intro">Mỗi câu có <b>từ 1 đến 4 đáp án đúng</b>. Chọn <b>tất cả</b> đáp án đúng rồi bấm <b>Kiểm tra</b> (chọn đủ, không thừa). Làm sai thì có thể thử lại, nhưng điểm giảm dần theo số lần thử:
     <div class="rules"><span>Đúng lần 1: <b>10đ</b></span><span>Lần 2: <b>6đ</b></span><span>Lần 3: <b>3đ</b></span><span>Từ lần 4: <b>1đ</b></span><span>Xem đáp án: <b>0đ</b></span></div>
+    <div style="margin-top:10px">Trang có <b>đếm số lần rời khỏi tab</b> (chuyển tab, thu nhỏ trình duyệt…) trong lúc làm bài: <span id="leaveRule"></span></div>
     <div style="margin-top:8px;font-size:13px;color:var(--muted)">Tiến độ và điểm được lưu trên trình duyệt này.</div>
   </div>
   <div id="quiz"></div>
@@ -153,6 +160,7 @@ body:not(.locked) .gate{display:none}
     <button class="btn" id="resetAll2">Làm lại từ đầu</button>
   </div>
 </main>
+<div class="leave" id="leaveBox" role="alert"><div id="leaveMsg"></div><button id="leaveOk">Đã hiểu</button></div>
 
 <script>
 const Q = [
@@ -418,18 +426,48 @@ const POINTS = [10, 6, 3, 1];              // điểm khi đúng ở lần 1, 2,
 const MAX = Q.length * POINTS[0];
 const KEY = "bigo_green_lec01_quiz_v1";
 const ptsFor = tries => POINTS[Math.min(tries, POINTS.length) - 1];
+const LEAVE_FREE = 2;      // số lần rời tab được bỏ qua (không trừ điểm)
+const LEAVE_STEP = 10;     // % trừ cho mỗi lần rời tab vượt quá LEAVE_FREE
+const LEAVE_MAX  = 50;     // % trừ tối đa trên tổng điểm
+const penaltyPct = n => Math.min(LEAVE_MAX, Math.max(0, n - LEAVE_FREE) * LEAVE_STEP);
 
 /* ===== Lưu trữ ===== */
 const blank = () => ({sel:[], tries:0, tried:[], solved:false, gaveUp:false, pts:0});
-let store = {unlocked:false, qs:Q.map(blank)};
+let store = {unlocked:false, leaves:0, qs:Q.map(blank)};
 try{
   const s = JSON.parse(localStorage.getItem(KEY));
   if(s && Array.isArray(s.qs) && s.qs.length===Q.length) store = s;
   else if(s && s.unlocked) store.unlocked = true;
 }catch(e){}
+if(!Number.isInteger(store.leaves) || store.leaves<0) store.leaves = 0;
 const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} };
 const st = i => store.qs[i];
 const isDone = s => s.solved || s.gaveUp;
+const rawScore = () => store.qs.reduce((a,s)=>a+s.pts,0);
+const finalScore = () => Math.round(rawScore() * (100 - penaltyPct(store.leaves)) / 100);
+
+/* ===== Đếm số lần rời khỏi tab ===== */
+// Chỉ đếm khi đã vào bài và chưa làm xong hết; tải lại / đóng trang không bị tính.
+let unloading = false;
+addEventListener("beforeunload", () => { unloading = true; });
+addEventListener("pagehide", () => { unloading = true; });
+addEventListener("pageshow", () => { unloading = false; });
+const quizActive = () => store.unlocked && !document.body.classList.contains("locked") && store.qs.filter(isDone).length < Q.length;
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "hidden"){
+    if(unloading || !quizActive()) return;
+    store.leaves++; save(); update(); showLeave();
+  }
+});
+function showLeave(){
+  const n = store.leaves, p = penaltyPct(n), box = document.getElementById("leaveBox");
+  let t = `Bạn đã rời khỏi tab bài quiz <b>${n} lần</b>. `;
+  if(n <= LEAVE_FREE) t += `Được bỏ qua ${LEAVE_FREE} lần đầu; từ lần thứ ${LEAVE_FREE+1}, mỗi lần rời tab sẽ bị trừ ${LEAVE_STEP}% tổng điểm.`;
+  else t += `Tổng điểm đang bị trừ <b>${p}%</b>${p>=LEAVE_MAX?" (mức tối đa)":""}.`;
+  document.getElementById("leaveMsg").innerHTML = t;
+  box.classList.add("show");
+}
+document.getElementById("leaveOk").onclick = () => document.getElementById("leaveBox").classList.remove("show");
 
 /* ===== Màn hình nhập mã ===== */
 function initGate(){
@@ -489,6 +527,8 @@ function render(){
   </section>`).join("");
   document.querySelectorAll(".sTotal").forEach(e=>e.textContent=Q.length);
   document.querySelectorAll(".sMax").forEach(e=>e.textContent=MAX);
+  document.getElementById("leaveRule").innerHTML =
+    `bỏ qua <b>${LEAVE_FREE} lần</b> đầu, sau đó mỗi lần rời tab bị trừ <b>${LEAVE_STEP}%</b> tổng điểm, trừ tối đa <b>${LEAVE_MAX}%</b>.`;
 
   Q.forEach((q,i)=>{
     const el = document.getElementById("q"+i);
@@ -562,9 +602,11 @@ function giveUp(i){
 }
 
 function update(){
-  const qs=store.qs, done=qs.filter(isDone).length, score=qs.reduce((a,s)=>a+s.pts,0);
+  const qs=store.qs, done=qs.filter(isDone).length, raw=rawScore(), score=finalScore(), pen=penaltyPct(store.leaves);
   document.getElementById("sDone").textContent=done;
   document.getElementById("sScore").textContent=score;
+  document.getElementById("sLeave").textContent=store.leaves;
+  document.getElementById("sPen").textContent = pen ? ` (−${pen}% điểm)` : "";
   document.getElementById("progFill").style.width=(done/Q.length*100)+"%";
   const sum=document.getElementById("summary");
   if(done===Q.length){
@@ -572,7 +614,9 @@ function update(){
     document.getElementById("sumScore").textContent=`${score}/${MAX}`;
     const c=t=>qs.filter(s=>s.solved && Math.min(s.tries,4)===t).length;
     document.getElementById("sumBreak").innerHTML=
-      `<span>Đúng lần 1: <b>${c(1)}</b></span><span>Đúng lần 2: <b>${c(2)}</b></span><span>Đúng lần 3: <b>${c(3)}</b></span><span>Đúng từ lần 4: <b>${c(4)}</b></span><span>Xem đáp án: <b>${qs.filter(s=>s.gaveUp).length}</b></span>`;
+      `<span>Đúng lần 1: <b>${c(1)}</b></span><span>Đúng lần 2: <b>${c(2)}</b></span><span>Đúng lần 3: <b>${c(3)}</b></span><span>Đúng từ lần 4: <b>${c(4)}</b></span><span>Xem đáp án: <b>${qs.filter(s=>s.gaveUp).length}</b></span>`+
+      `<span>Rời tab: <b>${store.leaves} lần</b></span>`+
+      (pen ? `<span>Điểm trước khi trừ: <b>${raw}</b> → trừ <b>${pen}%</b></span>` : "");
     const p=score/MAX;
     document.getElementById("sumMsg").textContent =
       p>=.9?"Xuất sắc! Bạn đã nắm vững Lecture 01.":
@@ -584,7 +628,8 @@ function update(){
 
 function resetAll(){
   if(!confirm("Xóa toàn bộ tiến độ và điểm số đã lưu để làm lại từ đầu?")) return;
-  store.qs = Q.map(blank); save();
+  store.qs = Q.map(blank); store.leaves = 0; save();
+  document.getElementById("leaveBox").classList.remove("show");
   Q.forEach((_,i)=>paint(i)); update();
   window.scrollTo({top:0,behavior:"smooth"});
 }
