@@ -426,8 +426,8 @@ const POINTS = [10, 6, 3, 1];              // điểm khi đúng ở lần 1, 2,
 const MAX = Q.length * POINTS[0];
 const KEY = "bigo_green_lec01_quiz_v1";
 const ptsFor = tries => POINTS[Math.min(tries, POINTS.length) - 1];
-const LEAVE_FREE = 2;      // số lần rời tab được bỏ qua (không trừ điểm)
-const LEAVE_STEP = 10;     // % trừ cho mỗi lần rời tab vượt quá LEAVE_FREE
+const LEAVE_FREE = 0;      // số lần rời tab được bỏ qua (không trừ điểm)
+const LEAVE_STEP = 5;      // % trừ cho mỗi lần rời tab vượt quá LEAVE_FREE
 const LEAVE_MAX  = 50;     // % trừ tối đa trên tổng điểm
 const penaltyPct = n => Math.min(LEAVE_MAX, Math.max(0, n - LEAVE_FREE) * LEAVE_STEP);
 
@@ -528,7 +528,7 @@ function render(){
   document.querySelectorAll(".sTotal").forEach(e=>e.textContent=Q.length);
   document.querySelectorAll(".sMax").forEach(e=>e.textContent=MAX);
   document.getElementById("leaveRule").innerHTML =
-    `bỏ qua <b>${LEAVE_FREE} lần</b> đầu, sau đó mỗi lần rời tab bị trừ <b>${LEAVE_STEP}%</b> tổng điểm, trừ tối đa <b>${LEAVE_MAX}%</b>.`;
+    (LEAVE_FREE ? `bỏ qua <b>${LEAVE_FREE} lần</b> đầu, sau đó ` : "") + `mỗi lần rời tab bị trừ <b>${LEAVE_STEP}%</b> tổng điểm, trừ tối đa <b>${LEAVE_MAX}%</b>.`;
 
   Q.forEach((q,i)=>{
     const el = document.getElementById("q"+i);
