@@ -1,0 +1,885 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiz Lecture 04 – User Defined Function</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315803d'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='24' font-weight='700' fill='%23fff' text-anchor='middle'%3EHTT%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#15803d; --g-dark:#14532d; --g-mid:#16a34a; --g-soft:#dcfce7; --g-50:#f0fdf4; --g-line:#bbf7d0;
+  --text:#1c2b22; --muted:#5b6b61; --line:#e3ebe5; --bg:#f7faf8; --card:#ffffff; --code:#f6fbf7;
+  --mono:"JetBrains Mono",Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Be Vietnam Pro",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
+header.top{background:var(--g);color:#fff;padding:28px 16px 24px}
+header.top .wrap{padding-bottom:0}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+h1{font-size:30px;font-weight:800;margin:4px 0 6px}
+.sub{font-size:15px;opacity:.92}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.prog{flex:1;min-width:160px;height:10px;background:var(--g-soft);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--g);transition:width .3s}
+.stat{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.stat b{color:var(--g-dark)}
+.btn{font:inherit;font-weight:700;font-size:14px;border-radius:10px;padding:9px 16px;cursor:pointer;border:1.5px solid var(--g);background:var(--g);color:#fff;transition:background .15s}
+.btn:hover{background:var(--g-dark);border-color:var(--g-dark)}
+.btn.ghost{background:#fff;color:var(--g)}
+.btn.ghost:hover{background:var(--g-50)}
+.btn:disabled{opacity:.45;cursor:default}
+.intro{margin:22px 0 8px;padding:14px 16px;background:var(--g-50);border:1px solid var(--g-line);border-radius:12px;font-size:14.5px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;margin-top:18px}
+.q.ok{border-color:var(--g);box-shadow:0 0 0 2px var(--g-soft)}
+.qh{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.qn{background:var(--g);color:#fff;font-weight:800;font-size:13px;padding:3px 11px;border-radius:99px}
+.tag{font-size:12px;font-weight:700;color:var(--g-dark);background:var(--g-soft);padding:3px 9px;border-radius:6px}
+.res{margin-left:auto;font-size:13px;font-weight:700}
+.res.good{color:var(--g)} .res.bad{color:var(--text)}
+.qt{font-size:16px;font-weight:600}
+.qt code,.opt code,.exp code{font-family:var(--mono);font-size:.9em;background:var(--g-50);border:1px solid var(--g-line);padding:0 5px;border-radius:5px}
+pre{font-family:var(--mono);font-size:13.5px;line-height:1.6;background:var(--code);border:1px solid var(--g-line);border-left:4px solid var(--g);border-radius:10px;padding:12px 14px;margin:12px 0 4px;overflow-x:auto;white-space:pre}
+pre .lbl{display:block;font-family:"Be Vietnam Pro",sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.k{color:var(--g-dark);font-weight:600}.s{color:var(--g-mid)}.n{color:var(--g)}.c{color:#8a9a90;font-style:italic}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 8px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--g-line);background:var(--g-50)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.box{flex:none;width:22px;height:22px;border:2px solid #b7c6bc;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--muted);margin-top:1px}
+.opt.sel{border-color:var(--g);background:var(--g-50)}
+.opt.sel .box{background:var(--g);border-color:var(--g);color:#fff}
+.otext{flex:1;min-width:0;font-size:15px}
+.otext pre{margin:6px 0 0;font-size:13px;padding:8px 10px;border-left-width:3px}
+.mark{flex:none;font-weight:800;font-size:13px;white-space:nowrap;margin-top:2px}
+.q.done .opt{cursor:default}
+.q.done .opt:hover{background:#fff;border-color:var(--line)}
+.q.done .opt.right{border-color:var(--g);background:var(--g-50)}
+.q.done .opt.right .mark{color:var(--g)}
+.q.done .opt.wrong{border-color:#6b7280;border-style:dashed;background:#fafafa}
+.q.done .opt.wrong .mark{color:#4b5563}
+.q.done .opt.miss{border-color:var(--g);border-style:dashed}
+.q.done .opt.miss .mark{color:var(--g)}
+.acts{display:flex;gap:10px;margin-top:14px}
+.exp{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--g-50);border:1px solid var(--g-line);font-size:14.5px}
+.exp b{color:var(--g-dark)}
+.q.done .exp{display:block}
+.summary{display:none;margin-top:26px;padding:24px;text-align:center;background:#fff;border:2px solid var(--g);border-radius:14px}
+.summary.show{display:block}
+.summary .big{font-size:46px;font-weight:800;color:var(--g)}
+.summary p{color:var(--muted);margin:4px 0 14px}
+@media (max-width:560px){h1{font-size:24px}.q{padding:16px 14px}pre{font-size:12.5px}}
+/* gate */
+body.locked .top,body.locked .bar,body.locked main{display:none}
+body:not(.locked) .gate{display:none}
+.gate{min-height:100vh;display:grid;place-items:center;padding:16px}
+.gcard{background:#fff;border:1px solid var(--line);border-top:6px solid var(--g);border-radius:16px;padding:30px 24px 26px;max-width:440px;width:100%;text-align:center}
+.gcard .eyebrow{color:var(--g)}
+.gcard h2{font-size:22px;font-weight:800;margin:6px 0 4px}
+.gcard p{color:var(--muted);font-size:14.5px}
+.digits{display:flex;gap:8px;justify-content:center;margin:20px 0 10px}
+.digits input{width:46px;height:56px;font:700 24px var(--mono);text-align:center;color:var(--g-dark);border:2px solid var(--line);border-radius:10px;background:var(--g-50);outline:none}
+.digits input:focus{border-color:var(--g);background:#fff}
+.gerr{min-height:22px;font-size:14px;font-weight:600;color:#374151;margin-bottom:8px}
+.gcard .btn{width:100%;padding:12px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+@media (max-width:400px){.digits{gap:6px}.digits input{width:40px;height:50px;font-size:21px}}
+/* scoring */
+.tries{font-size:12.5px;font-weight:600;color:var(--muted)}
+.res.pts{font-size:12.5px;font-weight:800;color:#fff;background:var(--g);padding:3px 10px;border-radius:6px}
+.res.pts.zero{background:#6b7280}
+.msg{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;font-size:14px;background:#f5f6f5;border:1px dashed #9ca3af}
+.msg.show{display:block}
+.msg.good{background:var(--g-50);border:1px solid var(--g-line);color:var(--g-dark)}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rules span{background:#fff;border:1px solid var(--g-line);border-radius:8px;padding:4px 10px;font-size:13px}
+.rules b{color:var(--g)}
+.brk{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 16px}
+.brk span{background:var(--g-50);border:1px solid var(--g-line);border-radius:8px;padding:4px 10px;font-size:13.5px}
+/* logo (không phải link: bấm vào không điều hướng) */
+.logo{flex:none;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:12px;font-weight:800;font-size:17px;letter-spacing:.03em;line-height:1;user-select:none;-webkit-user-select:none;cursor:default}
+.logo.on-green{background:#fff;color:var(--g);border:2px solid #fff}
+.logo.on-white{background:var(--g);color:#fff;margin:0 auto 12px}
+.brand{display:flex;align-items:center;gap:16px}
+.brand > div{min-width:0}
+@media (max-width:560px){.logo{width:44px;height:44px;font-size:15px}}
+/* rời tab */
+.stat .pen{color:#374151;font-weight:700}
+.leave{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;width:calc(100% - 32px);max-width:520px;background:#fff;border:1.5px solid #6b7280;border-left:6px solid #374151;border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.leave.show{display:flex;gap:12px;align-items:flex-start}
+.leave div{flex:1}
+.leave button{flex:none;font:inherit;font-weight:700;font-size:13px;border:1.5px solid var(--g);color:var(--g);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+</style>
+</head>
+<body class="locked">
+<div class="gate">
+  <div class="gcard">
+    <div class="logo on-white" role="img" aria-label="HTT">HTT</div>
+    <div class="eyebrow">Big-O Coding · Green · Lecture 04</div>
+    <h2>Nhập mã để vào bài</h2>
+    <p>Mã gồm 6 chữ số do giảng viên cung cấp.</p>
+    <div class="digits">
+      <input inputmode="numeric" maxlength="1" aria-label="Chữ số 1"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 2"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 3"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 4"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 5"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 6">
+    </div>
+    <div class="gerr" id="gErr"></div>
+    <button class="btn" id="gGo">Vào làm bài</button>
+  </div>
+</div>
+
+<header class="top"><div class="wrap brand">
+  <div class="logo on-green" role="img" aria-label="HTT">HTT</div>
+  <div>
+  <div class="eyebrow">Big-O Coding · Green · Lecture 04</div>
+  <h1>Ôn tập: User Defined Function</h1>
+  <div class="sub">khai báo / cài đặt / gọi hàm, biến cục bộ & toàn cục, tham số mặc định, overloading, chia file, pass by value / reference, trả về nhiều giá trị, keyword arguments, type hinting</div>
+  </div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <div class="prog"><i id="progFill"></i></div>
+  <div class="stat">Hoàn thành <b id="sDone">0</b>/<span class="sTotal"></span> · Điểm <b id="sScore">0</b>/<span class="sMax"></span> · Rời tab <b id="sLeave">0</b><span class="pen" id="sPen"></span></div>
+  <button class="btn ghost" id="resetAll">Làm lại</button>
+</div></div>
+
+<main class="wrap">
+  <div class="intro">Mỗi câu có <b>từ 1 đến 4 đáp án đúng</b>. Chọn <b>tất cả</b> đáp án đúng rồi bấm <b>Kiểm tra</b> (chọn đủ, không thừa). Làm sai thì có thể thử lại, nhưng điểm giảm dần theo số lần thử:
+    <div class="rules"><span>Đúng lần 1: <b>10đ</b></span><span>Lần 2: <b>6đ</b></span><span>Lần 3: <b>3đ</b></span><span>Từ lần 4: <b>1đ</b></span><span>Xem đáp án: <b>0đ</b></span></div>
+    <div style="margin-top:10px">Trang có <b>đếm số lần rời khỏi tab</b> (chuyển tab, thu nhỏ trình duyệt…) trong lúc làm bài: <span id="leaveRule"></span></div>
+    <div style="margin-top:8px;font-size:13px;color:var(--muted)">Tiến độ và điểm được lưu trên trình duyệt này.</div>
+  </div>
+  <div id="quiz"></div>
+  <div class="summary" id="summary">
+    <div class="big" id="sumScore"></div>
+    <p id="sumMsg"></p>
+    <div class="brk" id="sumBreak"></div>
+    <button class="btn" id="resetAll2">Làm lại từ đầu</button>
+  </div>
+</main>
+<div class="leave" id="leaveBox" role="alert"><div id="leaveMsg"></div><button id="leaveOk">Đã hiểu</button></div>
+
+<script>
+const Q = [
+ {
+  "tag": "Khái niệm",
+  "q": "Phát biểu nào <b>đúng<\/b> về hàm (function)?",
+  "opts": [
+   "Dùng hàm giúp chia chương trình thành các hàm con, dễ code và dễ đọc hơn",
+   "Dùng hàm giúp giảm code trùng lặp: khi cần sửa (vd. tối ưu vòng lặp tới căn n) chỉ sửa ở một chỗ",
+   "Hàm được khai báo và cài đặt 1 lần, nhưng có thể gọi nhiều lần với các tham số khác nhau",
+   "Hàm là một đoạn chương trình gồm nhiều dòng code được nhóm lại và đặt tên"
+  ],
+  "ans": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "exp": "Cả 4 đều đúng theo slide “Hàm là gì?” và “Công dụng của hàm”. Lưu ý thêm: tên hàm nên đặt bằng <b>động từ<\/b> (<code>isPrime<\/code>, <code>countDigit<\/code>), còn tên biến nên là danh từ."
+ },
+ {
+  "tag": "Python",
+  "q": "Đây là code L04P01 (tổng các số nguyên tố nhỏ hơn n) được <b>copy–paste<\/b> từ bài L03P04. Nhập <code>6<\/code> thì chương trình in ra gì?",
+  "opts": [
+   "<code>2<\/code>",
+   "<code>10<\/code>",
+   "<code>5<\/code>",
+   "<code>0<\/code>"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "Khi copy, phần kiểm tra vẫn dùng <code>n % j<\/code> thay vì <code>i % j<\/code> — quên đổi tên biến. Với n = 6: i = 2 có vòng <code>j<\/code> rỗng nên flag giữ True → cộng 2; i = 3, 4, 5 đều có <code>6 % 2 == 0<\/code> nên bị đánh dấu False. Kết quả 2 thay vì 10. Đây chính là “Vấn đề 2 của code main() only” — lý do nên tách thành hàm <code>isPrime(k)<\/code>.",
+  "code": {
+   "lang": "py",
+   "src": "n = int(input())\nsum = 0\nfor i in range(1, n, 1):\n    flag = True\n    if (i < 2):\n        flag = False\n    else:\n        for j in range(2, i, 1):\n            if (n % j == 0):\n                flag = False\n    if (flag == True):\n        sum += i\nprint(sum)"
+  }
+ },
+ {
+  "tag": "Cú pháp",
+  "q": "Cần một hàm nhận 2 số nguyên và trả về tổng. Dòng khai báo (header) nào <b>đúng cú pháp<\/b>?",
+  "opts": [
+   "Python: <code>def add(int num1, int num2):<\/code>",
+   "C++: <code>void add(int num1, int num2) {<\/code> &nbsp;và trong thân hàm có <code>return num1 + num2;<\/code>",
+   "C++: <code>int add(int num1, int num2) {<\/code>",
+   "Java (gọi trực tiếp từ <code>main<\/code>): <code>public static int add(int num1, int num2) {<\/code>"
+  ],
+  "ans": [
+   2,
+   3
+  ],
+  "exp": "Python không ghi kiểu trước tham số (<code>def add(num1, num2):<\/code>). C++/Java phải ghi kiểu trả về; <code>void<\/code> nghĩa là không trả về giá trị nên <code>return num1 + num2;<\/code> trong hàm <code>void<\/code> là lỗi biên dịch."
+ },
+ {
+  "tag": "C++",
+  "q": "Đoạn code sau có vấn đề gì? Chọn các phát biểu <b>đúng<\/b>.",
+  "opts": [
+   "Nếu chỉ sửa thành <code>add(a, b);<\/code> thì giá trị trả về bị bỏ đi, <code>c<\/code> chưa được gán nên in ra giá trị không xác định",
+   "Dòng <code>add(int a, int b);<\/code> gây lỗi biên dịch: khi <b>gọi<\/b> hàm không ghi kiểu dữ liệu trước đối số",
+   "Phải đổi tên tham số <code>num1, num2<\/code> thành <code>a, b<\/code> thì mới gọi được hàm",
+   "Cách sửa đúng là <code>c = add(a, b);<\/code>"
+  ],
+  "ans": [
+   0,
+   1,
+   3
+  ],
+  "exp": "Kiểu dữ liệu chỉ ghi khi <b>khai báo/cài đặt<\/b> hàm; khi gọi chỉ truyền giá trị: <code>add(a, b)<\/code>. Kết quả <code>return<\/code> phải được gán (<code>c = add(a, b);<\/code>) hoặc dùng trực tiếp. Tên đối số khi gọi không cần trùng tên tham số.",
+  "code": {
+   "lang": "cpp",
+   "src": "int add(int num1, int num2){\n    int num3;\n    num3 = num1 + num2;\n    return num3;\n}\nint main(){\n    int a, b, c;\n    cin >> a >> b;\n    add(int a, int b);\n    cout << c;\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "Java",
+  "q": "Biên dịch đoạn Java sau (trong cùng một class, đã import Scanner) thì sao?",
+  "opts": [
+   "Biên dịch được, nhưng báo lỗi lúc chạy (runtime) khi gọi <code>add<\/code>",
+   "Lỗi biên dịch: <code>add<\/code> thiếu <code>static<\/code> nên không gọi trực tiếp được từ <code>main<\/code> (static)",
+   "Lỗi biên dịch vì biến <code>num3<\/code> chưa được khởi tạo khi khai báo",
+   "Chạy bình thường và in ra tổng a + b"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "Theo cú pháp trong slide, hàm Java được gọi trực tiếp từ <code>main<\/code> phải có <code>static<\/code>: <code>public static int add(...)<\/code>. Thiếu <code>static<\/code> → lỗi biên dịch “non-static method add(int,int) cannot be referenced from a static context”. <code>num3<\/code> được gán trước khi dùng nên không lỗi.",
+  "code": {
+   "lang": "java",
+   "src": "public int add(int num1, int num2){\n    int num3;\n    num3 = num1 + num2;\n    return num3;\n}\npublic static void main(String[] args){\n    int a, b, c;\n    Scanner sc = new Scanner(System.in);\n    a = sc.nextInt();\n    b = sc.nextInt();\n    c = add(a, b);\n    System.out.print(c);\n}"
+  }
+ },
+ {
+  "tag": "Python",
+  "q": "Đoạn code sau in ra gì?",
+  "opts": [
+   "<code>7<\/code>",
+   "<code>7<\/code><br><code>None<\/code>",
+   "<code>None<\/code>",
+   "Lỗi vì hàm <code>add<\/code> không có <code>return<\/code>"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "Hàm <code>add<\/code> tự <code>print<\/code> tổng (in 7) nhưng không <code>return<\/code> gì, nên nó trả về <code>None<\/code>; lệnh <code>print(add(a, b))<\/code> in tiếp <code>None<\/code>. Hàm không có <code>return<\/code> vẫn hợp lệ (đầu ra “không có”), chỉ là không nên đem kết quả của nó đi dùng.",
+  "code": {
+   "lang": "py",
+   "src": "def add(num1, num2):\n    num3 = num1 + num2\n    print(num3)\n\na = 3\nb = 4\nprint(add(a, b))"
+  }
+ },
+ {
+  "tag": "Python",
+  "q": "Chạy đoạn code sau. Phát biểu nào <b>đúng<\/b>?",
+  "opts": [
+   "Python phát hiện lỗi trước khi chạy nên không in ra gì cả",
+   "Chương trình in ra <code>9<\/code> hai lần vì <code>num3<\/code> đã được tạo khi gọi <code>add<\/code>",
+   "Lỗi là <code>NameError: name 'num3' is not defined<\/code>, xảy ra lúc chạy (run-time)",
+   "Chương trình in ra <code>9<\/code> rồi mới báo lỗi"
+  ],
+  "ans": [
+   2,
+   3
+  ],
+  "exp": "<code>num3<\/code> là biến cục bộ của <code>add<\/code>, chỉ tồn tại bên trong hàm. Python chạy từng lệnh: <code>print(c)<\/code> in 9 trước, tới <code>print(num3)<\/code> mới báo <code>NameError<\/code> (lỗi run-time). Khác với C++/Java báo lỗi khi biên dịch.",
+  "code": {
+   "lang": "py",
+   "src": "def add(num1, num2):\n    num3 = num1 + num2\n    return num3\n\na = 4\nb = 5\nc = add(a, b)\nprint(c)\nprint(num3)"
+  }
+ },
+ {
+  "tag": "Khái niệm",
+  "q": "Hàm <code>add(num1, num2)<\/code> có biến <code>num3<\/code> bên trong. Ở <code>main<\/code> (hoặc phần code chính), sau khi gọi <code>c = add(a, b)<\/code> ta in <code>num3<\/code>. Phát biểu nào <b>đúng<\/b>?",
+  "opts": [
+   "Python: lỗi lúc chạy <i>NameError: name 'num3' is not defined<\/i>",
+   "Java: lỗi biên dịch <i>cannot find symbol num3<\/i>",
+   "Tham số <code>num1<\/code>, <code>num2<\/code> cũng là biến cục bộ của <code>add<\/code>, không dùng được ở <code>main<\/code>",
+   "C++: lỗi biên dịch (compile-time) <i>use of undeclared identifier 'num3'<\/i>"
+  ],
+  "ans": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "exp": "Biến tạo ra trong một hàm (kể cả tham số) chỉ có tác dụng cục bộ trong hàm đó. C++/Java phát hiện lúc biên dịch, Python phát hiện lúc chạy tới dòng đó."
+ },
+ {
+  "tag": "Python",
+  "q": "Đoạn code sau in ra gì?",
+  "opts": [
+   "<code>8 8 20 20<\/code>",
+   "<code>10 10 20 20<\/code>",
+   "<code>10 8 20 8<\/code>",
+   "<code>10 8 20 20<\/code>"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "Trong <code>f()<\/code>, lệnh <code>x = 10<\/code> không có <code>global<\/code> nên tạo ra một biến <b>cục bộ<\/b> mới tên x; biến toàn cục vẫn là 8. Trong <code>g()<\/code>, <code>global x<\/code> báo rằng x là biến toàn cục nên <code>x = 20<\/code> thay đổi biến toàn cục.",
+  "code": {
+   "lang": "py",
+   "src": "x = 8\n\ndef f():\n    x = 10\n    print(x, end=' ')\n\ndef g():\n    global x\n    x = 20\n    print(x, end=' ')\n\nf()\nprint(x, end=' ')\ng()\nprint(x)"
+  }
+ },
+ {
+  "tag": "Tổng hợp",
+  "q": "Phát biểu nào về <b>tham số mặc định<\/b> (default argument) là <b>đúng<\/b>?",
+  "opts": [
+   "C++: với <code>double powerOf(double x, int y = 2)<\/code> (dùng <code>pow<\/code>) thì <code>powerOf(3, 4)<\/code> trả về <code>81<\/code>",
+   "Java: khai báo <code>static double powerOf(double x, int y = 2)<\/code> là hợp lệ",
+   "C++: khai báo <code>double powerOf(int y = 2, double x)<\/code> là hợp lệ",
+   "Python: với <code>def powerOf(x, y = 2): return x ** y<\/code> thì <code>powerOf(3)<\/code> trả về <code>9<\/code>"
+  ],
+  "ans": [
+   0,
+   3
+  ],
+  "exp": "Không truyền <code>y<\/code> thì dùng giá trị mặc định 2 → 3<sup>2<\/sup> = 9; truyền <code>y = 4<\/code> → 3<sup>4<\/sup> = 81. Tham số có giá trị mặc định phải nằm <b>cuối<\/b> danh sách, nên <code>(int y = 2, double x)<\/code> lỗi biên dịch. Java <b>không có<\/b> tham số mặc định."
+ },
+ {
+  "tag": "C++",
+  "q": "Đoạn code sau in ra gì?",
+  "opts": [
+   "<code>3 27 3.5<\/code>",
+   "<code>3 27 3<\/code>",
+   "<code>3 9 3.5<\/code>",
+   "<code>3 27 21<\/code>"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "Overloading: trình biên dịch chọn hàm theo số lượng và kiểu của đối số. <code>add(x)<\/code> → x + 1 = 3; <code>add(x, y1)<\/code> (int, int) → 2*10 + 7 = 27; <code>add(x, y2)<\/code> (int, double) → 2 + 1.5 = 3.5. Không có chuyện 1.5 bị ép về int rồi gọi bản (int, int).",
+  "code": {
+   "lang": "cpp",
+   "src": "int add(int x){\n    return x + 1;\n}\nint add(int x, int y){\n    return x * 10 + y;\n}\ndouble add(int x, double y){\n    return x + y;\n}\nint main() {\n    int x = 2;\n    int y1 = 7;\n    double y2 = 1.5;\n    cout << add(x) << \" \" << add(x, y1) << \" \" << add(x, y2);\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "C++",
+  "q": "Chương trình đã có hàm <code>int add(int x){ return x + 1; }<\/code>. Thêm cài đặt nào sau đây là <b>overloading hợp lệ<\/b> (biên dịch được)?",
+  "opts": [
+   "<code>int add(int y){ return y + 2; }<\/code>",
+   "<code>double add(int x, double y){ return x + y; }<\/code>",
+   "<code>double add(int x){ return x * 1.0 + 1; }<\/code>",
+   "<code>int add(int x, int y){ return x * 10 + y; }<\/code>"
+  ],
+  "ans": [
+   1,
+   3
+  ],
+  "exp": "Các hàm overloading phải khác nhau về <b>số lượng<\/b> hoặc <b>kiểu dữ liệu<\/b> của tham số. <code>int add(int y)<\/code> chỉ khác tên tham số (trùng hàm đã có → lỗi định nghĩa lại), <code>double add(int x)<\/code> chỉ khác kiểu trả về → lỗi. Giống các ví dụ “error” trong slide, áp dụng cho cả Java."
+ },
+ {
+  "tag": "Python",
+  "q": "Python không hỗ trợ overloading như C++/Java. Chạy đoạn code sau, phát biểu nào <b>đúng<\/b>?",
+  "opts": [
+   "<code>print(add(3))<\/code> báo lỗi <code>TypeError<\/code> vì hàm <code>add<\/code> hiện tại cần 2 tham số",
+   "<code>print(add(3))<\/code> in ra <code>4<\/code> vì Python tự chọn hàm theo số tham số",
+   "<code>print(add(3, 5))<\/code> in ra <code>35<\/code>",
+   "Chương trình báo lỗi ngay khi định nghĩa <code>add<\/code> lần thứ hai"
+  ],
+  "ans": [
+   0,
+   2
+  ],
+  "exp": "Định nghĩa <code>def add<\/code> lần hai sẽ <b>ghi đè<\/b> lần một, nên chỉ còn bản 2 tham số: <code>add(3, 5)<\/code> = 35, còn <code>add(3)<\/code> thiếu đối số → <code>TypeError<\/code>. Muốn gọi được với số tham số khác nhau, slide gợi ý dùng tham số mặc định: <code>def add(x, y = 0, z = 0)<\/code>.",
+  "code": {
+   "lang": "py",
+   "src": "def add(x):\n    return x + 1\n\ndef add(x, y):\n    return x * 10 + y\n\nprint(add(3, 5))\nprint(add(3))"
+  }
+ },
+ {
+  "tag": "Python",
+  "q": "Đoạn code sau in ra gì?",
+  "opts": [
+   "<code>3 5 9<\/code>",
+   "<code>13 15 9<\/code>",
+   "<code>13 6 9<\/code>",
+   "<code>TypeError<\/code> ở <code>add(2)<\/code>"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "Đối số truyền theo vị trí: <code>add(2)<\/code> → 2 + 1 + 10 = 13; <code>add(2, 3)<\/code> → y = 3, z giữ mặc định 10 → 15; <code>add(2, 3, 4)<\/code> → 9.",
+  "code": {
+   "lang": "py",
+   "src": "def add(x, y = 1, z = 10):\n    return x + y + z\n\nprint(add(2), add(2, 3), add(2, 3, 4))"
+  }
+ },
+ {
+  "tag": "Tổng hợp",
+  "q": "Về <b>chia file<\/b> (tách hàm <code>isPrime<\/code> ra file riêng), phát biểu nào <b>đúng<\/b>?",
+  "opts": [
+   "C++: <code>Function.h<\/code> chứa khai báo <code>bool isPrime(int n);<\/code>, <code>Function.cpp<\/code> chứa phần cài đặt",
+   "C++: cặp <code>#ifndef _FUNCTION_H_<\/code> / <code>#define _FUNCTION_H_<\/code> / <code>#endif<\/code> giúp tránh một header bị include nhiều lần",
+   "Python: trong <code>Solution.py<\/code> viết <code>from Utilities import isPrime<\/code> để dùng hàm trong <code>Utilities.py<\/code>",
+   "Java: gọi hàm static của class khác bằng <code>Utilities.isPrime(n)<\/code>"
+  ],
+  "ans": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "exp": "Cả 4 đúng theo “Lưu ý 5: Chia file”. C++ dùng <code>#include \"Function.h\"<\/code> ở cả <code>Function.cpp<\/code> và <code>Solution.cpp<\/code>; Java gọi qua tên class; Python import từ module (tên file không có đuôi <code>.py<\/code>)."
+ },
+ {
+  "tag": "C++",
+  "q": "Đoạn code sau in ra gì?",
+  "opts": [
+   "<code>6 6 6<\/code>",
+   "<code>3 3 3<\/code>",
+   "<code>3 6 3<\/code>",
+   "<code>3 6 6<\/code>"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "<code>f1(int a)<\/code> là <b>pass by value<\/b>: a là bản sao (địa chỉ khác x) nên x vẫn 3. <code>f2(int &amp;a)<\/code> là <b>pass by reference<\/b>: a chính là y (cùng địa chỉ) nên y thành 6. Mảng truyền vào hàm thì hàm sửa trực tiếp mảng gốc nên z[0] thành 6.",
+  "code": {
+   "lang": "cpp",
+   "src": "void f1(int a)   { a = a * 2; }\nvoid f2(int &a)  { a = a * 2; }\nvoid f3(int a[]) { a[0] = a[0] * 2; }\n\nint main(){\n    int x = 3, y = 3;\n    int z[] = {3, 4};\n    f1(x);\n    f2(y);\n    f3(z);\n    cout << x << \" \" << y << \" \" << z[0];\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "Python",
+  "q": "Đoạn code sau in ra gì?",
+  "opts": [
+   "<code>2 hi! [1, 2]<\/code>",
+   "<code>2 hi! [100, 2]<\/code>",
+   "<code>1 hi [1, 2]<\/code>",
+   "<code>1 hi [100, 2]<\/code>"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "<code>int<\/code> và <code>str<\/code> là kiểu <b>immutable<\/b> (Loại 1): gán <code>n = n + 1<\/code>, <code>s = s + \"!\"<\/code> chỉ làm biến cục bộ trỏ sang đối tượng mới (id thay đổi), biến bên ngoài không đổi. <code>list<\/code> là <b>mutable<\/b> (Loại 2): <code>lst[0] = 100<\/code> sửa trực tiếp list mà <code>arr<\/code> cũng đang trỏ tới.",
+  "code": {
+   "lang": "py",
+   "src": "def f(n, s, lst):\n    n = n + 1\n    s = s + \"!\"\n    lst[0] = 100\n\na = 1\nt = \"hi\"\narr = [1, 2]\nf(a, t, arr)\nprint(a, t, arr)"
+  }
+ },
+ {
+  "tag": "Java",
+  "q": "Xét đoạn Java sau (trong một class). Phát biểu nào <b>đúng<\/b>?",
+  "opts": [
+   "<code>int[]<\/code> là reference type nên <code>b<\/code> và <code>y<\/code> cùng tham chiếu tới một mảng",
+   "Chương trình in ra <code>1 5<\/code>",
+   "<code>int<\/code> là primitive type nên gán <code>a = 5<\/code> trong hàm không ảnh hưởng tới <code>x<\/code>",
+   "Nếu thêm tham số <code>String s<\/code> và gán <code>s = \"new\"<\/code> trong hàm thì chuỗi bên ngoài cũng đổi theo"
+  ],
+  "ans": [
+   0,
+   1,
+   2
+  ],
+  "exp": "Theo slide, Java chia 2 loại: primitive types (<code>int, long, float, double<\/code> và cả <code>String<\/code>) thuộc Loại 1 — đổi trong hàm không ảnh hưởng bên ngoài; reference types (<code>int[]<\/code>, <code>ArrayList<\/code>, object…) thuộc Loại 2 — sửa phần tử trong hàm thì bên ngoài thấy thay đổi.",
+  "code": {
+   "lang": "java",
+   "src": "static void f(int a, int[] b){\n    a = 5;\n    b[0] = 5;\n}\npublic static void main(String[] args){\n    int x = 1;\n    int[] y = {1, 2};\n    f(x, y);\n    System.out.println(x + \" \" + y[0]);\n}"
+  }
+ },
+ {
+  "tag": "C++",
+  "q": "Với <code>int a = 3, b = 5; swap(a, b);<\/code>, cài đặt <code>swap<\/code> nào làm cho sau lời gọi <code>a == 5<\/code> và <code>b == 3<\/code>?",
+  "opts": [
+   "<pre>void swap(int &amp;x, int &amp;y){\n    int temp = x;\n    x = y;\n    y = temp;\n}<\/pre>",
+   "<pre>void swap(int &amp;x, int y){\n    int temp = x;\n    x = y;\n    y = temp;\n}<\/pre>",
+   "<pre>void swap(int &amp;x, int &amp;y){\n    int temp = y;\n    y = x;\n    x = temp;\n}<\/pre>",
+   "<pre>void swap(int x, int y){\n    int temp = x;\n    x = y;\n    y = temp;\n}<\/pre>"
+  ],
+  "ans": [
+   0,
+   2
+  ],
+  "exp": "Cần <b>cả hai<\/b> tham số là tham chiếu (<code>int &amp;<\/code>). Bản pass by value chỉ đổi bản sao (a, b vẫn 3 5). Bản chỉ có <code>x<\/code> là tham chiếu: a nhận 5 nhưng b không đổi → 5 5. Lưu tạm <code>x<\/code> hay <code>y<\/code> trước đều đổi chỗ đúng."
+ },
+ {
+  "tag": "Khái niệm",
+  "q": "Về việc <b>trả về nhiều giá trị<\/b> từ một hàm, phát biểu nào <b>đúng<\/b>?",
+  "opts": [
+   "Java: muốn trả về nhiều giá trị phải đóng gói chúng vào 1 class",
+   "Python cho phép trả về nhiều giá trị cùng lúc, vd. <code>def swap2(x, y): return y, x<\/code> rồi <code>a, b = swap2(a, b)<\/code>",
+   "C++: muốn hàm “trả về” 2 giá trị, ta dùng tham số dạng tham chiếu (pass by reference)",
+   "C++: viết <code>return x, y;<\/code> trong hàm <code>int<\/code> sẽ trả về cả hai giá trị x và y"
+  ],
+  "ans": [
+   0,
+   1,
+   2
+  ],
+  "exp": "C++ và Java không cho một hàm trả về nhiều giá trị tại một thời điểm. Trong C++, <code>return x, y;<\/code> vẫn biên dịch được nhưng toán tử dấu phẩy chỉ cho ra giá trị cuối (<code>y<\/code>) — không phải trả về cả hai."
+ },
+ {
+  "tag": "Python",
+  "q": "Cho <code>def subtract(a, b): return a - b<\/code>. Lệnh nào <b>hợp lệ<\/b> và gán <code>ans = 5<\/code>?",
+  "opts": [
+   "<code>ans = subtract(b=5, a=10)<\/code>",
+   "<code>ans = subtract(10, b=5)<\/code>",
+   "<code>ans = subtract(a=10, 5)<\/code>",
+   "<code>ans = subtract(b=10, a=5)<\/code>"
+  ],
+  "ans": [
+   0,
+   1
+  ],
+  "exp": "Keyword arguments truyền theo tên nên thứ tự không quan trọng: <code>subtract(b=5, a=10)<\/code> = 10 − 5. Có thể trộn: đối số vị trí trước, theo tên sau (<code>subtract(10, b=5)<\/code>). Ngược lại <code>subtract(a=10, 5)<\/code> là lỗi cú pháp (đối số vị trí đứng sau đối số theo tên). <code>subtract(b=10, a=5)<\/code> hợp lệ nhưng cho −5."
+ },
+ {
+  "tag": "Python",
+  "q": "Về <b>type hinting<\/b>, chạy đoạn code sau. Phát biểu nào <b>đúng<\/b>?",
+  "opts": [
+   "Dòng thứ ba in ra <code>True<\/code>",
+   "Dòng thứ nhất in ra <code>BigO<\/code>",
+   "Dòng thứ hai in ra <code>3.5<\/code>",
+   "Python báo <code>TypeError<\/code> vì truyền chuỗi vào tham số được gợi ý kiểu <code>int<\/code>"
+  ],
+  "ans": [
+   1,
+   2
+  ],
+  "exp": "Type hint chỉ giúp code dễ đọc và hỗ trợ static checker; khi chạy Python <b>không ràng buộc<\/b> nên truyền sai kiểu vẫn chạy: <code>\"Big\" + \"O\"<\/code> = <code>BigO<\/code>, <code>1.5 + 2<\/code> = 3.5. Còn <code>1.1 + 2.2<\/code> = <code>3.3000000000000003<\/code> nên so sánh <code>== 3.3<\/code> cho <code>False<\/code> — số thực nên so sánh bằng <code>abs(z - 3.3) &lt; epsilon<\/code>.",
+  "code": {
+   "lang": "py",
+   "src": "def add(num1: int, num2: int) -> int:\n    num3 = num1 + num2\n    return num3\n\nprint(add(\"Big\", \"O\"))\nprint(add(1.5, 2))\nprint(add(1.1, 2.2) == 3.3)"
+  }
+ },
+ {
+  "tag": "Bài tập",
+  "q": "BT2: hàm <code>sum(n)<\/code> tính S = 1<sup>2<\/sup> + 2<sup>2<\/sup> + … + n<sup>2<\/sup> (biến <code>ans<\/code> đã khởi tạo bằng 0). Vòng lặp nào cho kết quả <b>đúng<\/b>?",
+  "opts": [
+   "Java:<pre>for (int i = 0; i &lt;= n; i++)\n    ans += i * i;<\/pre>",
+   "Python:<pre>for i in range(1, n + 1):\n    ans += i ** 2<\/pre>",
+   "Python:<pre>for i in range(1, n):\n    ans += i * i<\/pre>",
+   "C++:<pre>for (int i = 1; i &lt;= n; i++)\n    ans += i * i;<\/pre>"
+  ],
+  "ans": [
+   0,
+   1,
+   3
+  ],
+  "exp": "Phải chạy i từ 1 tới <b>n<\/b> (bao gồm n). <code>range(1, n)<\/code> dừng ở n − 1 → thiếu số hạng n<sup>2<\/sup> (off-by-one; vd. n = 5 cho 30 thay vì 55). Bắt đầu từ i = 0 vẫn đúng vì cộng thêm 0<sup>2<\/sup> = 0."
+ },
+ {
+  "tag": "Bài tập",
+  "q": "BT3 dùng hàm <code>gcd(a, b)<\/code> theo giải thuật Euclid trong slide. Gọi <code>gcd(18, 48)<\/code>, phát biểu nào <b>đúng<\/b>?",
+  "opts": [
+   "Vòng lặp <code>while (b != 0)<\/code> chạy đúng 3 lần",
+   "Ở lần lặp đầu tiên, <code>r = 48 % 18 = 12<\/code>",
+   "Hàm trả về <code>6<\/code>",
+   "Phân số 18/48 sau khi rút gọn là <code>3/8<\/code>"
+  ],
+  "ans": [
+   2,
+   3
+  ],
+  "exp": "Theo dõi (a, b): (18, 48) → r = 18 % 48 = <b>18<\/b> → (48, 18) → r = 12 → (18, 12) → r = 6 → (12, 6) → r = 0 → (6, 0): lặp <b>4<\/b> lần, trả về 6. Giống minh họa GCD(24, 45) trong slide, lần lặp đầu chỉ đổi chỗ a, b khi a &lt; b. 18/6 = 3, 48/6 = 8.",
+  "code": {
+   "lang": "py",
+   "src": "def gcd(a, b):\n    while b != 0:\n        r = a % b\n        a = b\n        b = r\n    return a"
+  }
+ },
+ {
+  "tag": "Bài tập",
+  "q": "Đoạn code sau (BT4, BT5) in ra gì?",
+  "opts": [
+   "<code>5 9 0<\/code>",
+   "<code>5 9 1<\/code>",
+   "<code>4 9 0<\/code>",
+   "<code>5 2 0<\/code>"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "90210 có 5 chữ số, chữ số lớn nhất là 9 (lính canh <code>ans = -1<\/code> được cập nhật lần lượt 0 → 1 → 2 → 9). Với n = 0, điều kiện <code>n &gt; 0<\/code> sai ngay từ đầu nên <code>countDigit(0)<\/code> trả về 0 — đúng theo đề vì đề chỉ cho số nguyên <b>dương<\/b>.",
+  "code": {
+   "lang": "py",
+   "src": "def countDigit(n):\n    count = 0\n    while n > 0:\n        count += 1\n        n = n // 10\n    return count\n\ndef maxDigit(n):\n    ans = -1\n    while n > 0:\n        x = n % 10\n        if x > ans:\n            ans = x\n        n = n // 10\n    return ans\n\nprint(countDigit(90210), maxDigit(90210), countDigit(0))"
+  }
+ },
+ {
+  "tag": "Python",
+  "q": "Chương trình L04P06 (tìm số nguyên tố gần n nhất) như sau. Cặp input → output nào <b>đúng<\/b>?",
+  "opts": [
+   "Input <code>13<\/code> → Output <code>13<\/code>",
+   "Input <code>20<\/code> → Output <code>19<\/code>",
+   "Input <code>9<\/code> → Output <code>7<\/code>",
+   "Input <code>26<\/code> → Output <code>29<\/code>"
+  ],
+  "ans": [
+   0,
+   1,
+   2
+  ],
+  "exp": "Mỗi vòng lặp kiểm tra <code>n1<\/code> (đi xuống) <b>trước<\/b>, rồi mới tới <code>n2<\/code> (đi lên). Với 9: 7 và 11 cùng cách 2 nhưng 7 được kiểm tra trước → 7. Với 26: 23 và 29 cùng cách 3 → in 23, không phải 29. 13 là số nguyên tố nên in luôn 13.",
+  "code": {
+   "lang": "py",
+   "src": "def isPrime(n):\n    flag = True\n    if (n < 2):\n        flag = False\n    else:\n        for i in range(2, n, 1):\n            if (n % i == 0):\n                flag = False\n    return flag\n\nn = int(input())\nn1 = n\nn2 = n\nans = 0\nwhile (1 < 2):\n    if (isPrime(n1) == True):\n        ans = n1\n        break\n    else:\n        n1 -= 1\n    if (isPrime(n2) == True):\n        ans = n2\n        break\n    else:\n        n2 += 1\nprint(ans)"
+  }
+ },
+ {
+  "tag": "C++",
+  "q": "BT1: hàm <code>sumPrimes(n)<\/code> tính tổng các số nguyên tố <b>nhỏ hơn<\/b> n, dùng hàm <code>isPrime(k)<\/code> như trong slide. Chương trình in ra gì?",
+  "opts": [
+   "<code>58<\/code>",
+   "<code>77<\/code>",
+   "<code>59<\/code>",
+   "<code>56<\/code>"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "Các số nguyên tố nhỏ hơn 19: 2, 3, 5, 7, 11, 13, 17 → tổng 58. Bẫy: 77 là tính luôn cả 19 (dùng <code>i &lt;= n<\/code>); 59 là coi 1 là số nguyên tố; 56 là bỏ sót 2.",
+  "code": {
+   "lang": "cpp",
+   "src": "bool isPrime(int k){\n    bool flag = true;\n    if (k < 2){\n        flag = false;\n    } else {\n        for (int i = 2; i < k; i++){\n            if (k % i == 0){\n                flag = false;\n            }\n        }\n    }\n    return flag;\n}\nint sumPrimes(int n){\n    int ans = 0;\n    for (int i = 1; i < n; i++)\n        if (isPrime(i))\n            ans += i;\n    return ans;\n}\nint main(){\n    cout << sumPrimes(19);\n    return 0;\n}"
+  }
+ }
+];
+
+const KW = {
+  cpp:/\b(int|double|float|long|short|bool|return|using|namespace|include|cout|cin|fixed|setprecision)\b/,
+  java:/\b(public|class|static|void|int|double|long|new|String)\b/,
+  py:/\b(print|input|int|float|map|import|True|False)\b/,
+  sh:/\b(g\+\+|javac|java|python)\b/
+};
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function hl(src, lang){
+  const kw = KW[lang];
+  const cm = lang==="py"||lang==="sh" ? "#[^\\n]*" : "//[^\\n]*";
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*")|(#include|${kw.source})|(\\b\\d+(?:\\.\\d+)?(?:[eE]\\d+)?\\b)`,"g");
+  let out="", last=0, m;
+  while((m=re.exec(src))){
+    out += esc(src.slice(last,m.index));
+    const cls = m[1]?"c":m[2]?"s":m[3]?"k":"n";
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+const LNAME = {cpp:"C++",java:"Java",py:"Python",sh:"Terminal"};
+const L = "ABCD";
+
+/* ===== Cấu hình ===== */
+const ACCESS_CODE = "583027";              // mã vào bài (6 chữ số)
+const POINTS = [10, 6, 3, 1];              // điểm khi đúng ở lần 1, 2, 3, từ lần 4 trở đi
+const MAX = Q.length * POINTS[0];
+const KEY = "bigo_green_lec04_quiz_v1";
+const ptsFor = tries => POINTS[Math.min(tries, POINTS.length) - 1];
+const LEAVE_FREE = 0;      // số lần rời tab được bỏ qua (không trừ điểm)
+const LEAVE_STEP = 5;      // % trừ cho mỗi lần rời tab vượt quá LEAVE_FREE
+const LEAVE_MAX  = 50;     // % trừ tối đa trên tổng điểm
+const penaltyPct = n => Math.min(LEAVE_MAX, Math.max(0, n - LEAVE_FREE) * LEAVE_STEP);
+
+/* ===== Lưu trữ ===== */
+const blank = () => ({sel:[], tries:0, tried:[], solved:false, gaveUp:false, pts:0});
+let store = {unlocked:false, leaves:0, qs:Q.map(blank)};
+try{
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if(s && Array.isArray(s.qs) && s.qs.length===Q.length) store = s;
+  else if(s && s.unlocked) store.unlocked = true;
+}catch(e){}
+if(!Number.isInteger(store.leaves) || store.leaves<0) store.leaves = 0;
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} };
+const st = i => store.qs[i];
+const isDone = s => s.solved || s.gaveUp;
+const rawScore = () => store.qs.reduce((a,s)=>a+s.pts,0);
+const finalScore = () => Math.round(rawScore() * (100 - penaltyPct(store.leaves)) / 100);
+
+/* ===== Đếm số lần rời khỏi tab ===== */
+// Chỉ đếm khi đã vào bài và chưa làm xong hết; tải lại / đóng trang không bị tính.
+let unloading = false;
+addEventListener("beforeunload", () => { unloading = true; });
+addEventListener("pagehide", () => { unloading = true; });
+addEventListener("pageshow", () => { unloading = false; });
+const quizActive = () => store.unlocked && !document.body.classList.contains("locked") && store.qs.filter(isDone).length < Q.length;
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "hidden"){
+    if(unloading || !quizActive()) return;
+    store.leaves++; save(); update(); showLeave();
+  }
+});
+function showLeave(){
+  const n = store.leaves, p = penaltyPct(n), box = document.getElementById("leaveBox");
+  let t = `Bạn đã rời khỏi tab bài quiz <b>${n} lần</b>. `;
+  if(n <= LEAVE_FREE) t += `Được bỏ qua ${LEAVE_FREE} lần đầu; từ lần thứ ${LEAVE_FREE+1}, mỗi lần rời tab sẽ bị trừ ${LEAVE_STEP}% tổng điểm.`;
+  else t += `Tổng điểm đang bị trừ <b>${p}%</b>${p>=LEAVE_MAX?" (mức tối đa)":""}.`;
+  document.getElementById("leaveMsg").innerHTML = t;
+  box.classList.add("show");
+}
+document.getElementById("leaveOk").onclick = () => document.getElementById("leaveBox").classList.remove("show");
+
+/* ===== Màn hình nhập mã ===== */
+function initGate(){
+  const boxes = [...document.querySelectorAll(".digits input")];
+  const err = document.getElementById("gErr");
+  const card = document.querySelector(".gcard");
+  const submit = () => {
+    const code = boxes.map(b=>b.value).join("");
+    if(code.length<6){ err.textContent="Vui lòng nhập đủ 6 chữ số."; return; }
+    if(code===ACCESS_CODE){
+      store.unlocked = true; save();
+      document.body.classList.remove("locked");
+      window.scrollTo(0,0);
+    }else{
+      err.textContent="Mã không đúng. Vui lòng thử lại.";
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      boxes.forEach(b=>b.value=""); boxes[0].focus();
+    }
+  };
+  boxes.forEach((b,k)=>{
+    b.addEventListener("input",()=>{
+      b.value = b.value.replace(/\D/g,"").slice(-1);
+      err.textContent="";
+      if(b.value && k<5) boxes[k+1].focus();
+      if(boxes.every(x=>x.value)) submit();
+    });
+    b.addEventListener("keydown",e=>{
+      if(e.key==="Backspace" && !b.value && k>0) boxes[k-1].focus();
+      if(e.key==="Enter") submit();
+    });
+    b.addEventListener("paste",e=>{
+      e.preventDefault();
+      const d=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);
+      d.split("").forEach((c,j)=>boxes[j].value=c);
+      if(d.length===6) submit(); else boxes[Math.min(d.length,5)].focus();
+    });
+  });
+  document.getElementById("gGo").onclick = submit;
+  if(store.unlocked) document.body.classList.remove("locked");
+  else boxes[0].focus();
+}
+
+/* ===== Quiz ===== */
+function render(){
+  document.getElementById("quiz").innerHTML = Q.map((q,i)=>`
+  <section class="q" id="q${i}">
+    <div class="qh"><span class="qn">Câu ${i+1}</span><span class="tag">${q.tag}</span><span class="tries"></span><span class="res"></span></div>
+    <div class="qt">${q.q}</div>
+    ${q.code?`<pre><span class="lbl">${LNAME[q.code.lang]}</span>${hl(q.code.src,q.code.lang)}</pre>`:""}
+    <div class="hint">Chọn tất cả đáp án đúng</div>
+    <div class="opts">${q.opts.map((o,j)=>`
+      <label class="opt" data-j="${j}"><span class="box">${L[j]}</span><span class="otext">${o}</span><span class="mark"></span></label>`).join("")}
+    </div>
+    <div class="msg"></div>
+    <div class="acts"><button class="btn chk">Kiểm tra</button><button class="btn ghost give" hidden>Xem đáp án (0 điểm)</button></div>
+    <div class="exp"></div>
+  </section>`).join("");
+  document.querySelectorAll(".sTotal").forEach(e=>e.textContent=Q.length);
+  document.querySelectorAll(".sMax").forEach(e=>e.textContent=MAX);
+  document.getElementById("leaveRule").innerHTML =
+    (LEAVE_FREE ? `bỏ qua <b>${LEAVE_FREE} lần</b> đầu, sau đó ` : "") + `mỗi lần rời tab bị trừ <b>${LEAVE_STEP}%</b> tổng điểm, trừ tối đa <b>${LEAVE_MAX}%</b>.`;
+
+  Q.forEach((q,i)=>{
+    const el = document.getElementById("q"+i);
+    el.querySelectorAll(".opt").forEach(op=>{
+      op.addEventListener("click",e=>{
+        e.preventDefault();
+        const s = st(i); if(isDone(s)) return;
+        const j = +op.dataset.j;
+        s.sel = s.sel.includes(j) ? s.sel.filter(x=>x!==j) : [...s.sel, j].sort();
+        save(); paint(i);
+      });
+    });
+    el.querySelector(".chk").addEventListener("click",()=>check(i));
+    el.querySelector(".give").addEventListener("click",()=>giveUp(i));
+    paint(i);
+  });
+  update();
+}
+
+function paint(i){
+  const q=Q[i], s=st(i), el=document.getElementById("q"+i), ans=new Set(q.ans), done=isDone(s);
+  el.classList.toggle("done",done);
+  el.classList.toggle("ok",s.solved);
+  el.querySelectorAll(".opt").forEach(op=>{
+    const j=+op.dataset.j, sel=s.sel.includes(j), mk=op.querySelector(".mark");
+    op.className="opt"+(sel?" sel":""); mk.textContent="";
+    if(done){
+      if(s.solved && ans.has(j)){op.classList.add("right");mk.textContent="✓ Đúng";}
+      else if(s.gaveUp && ans.has(j)){op.classList.add("miss");mk.textContent="✓ Đáp án";}
+    }
+  });
+  el.querySelector(".tries").textContent = s.tries ? `Lần thử: ${s.tries}` : "";
+  const r=el.querySelector(".res");
+  if(s.solved){ r.className="res pts"; r.textContent=`+${s.pts} điểm`; }
+  else if(s.gaveUp){ r.className="res pts zero"; r.textContent="0 điểm"; }
+  else { r.className="res"; r.textContent=""; }
+
+  const chk=el.querySelector(".chk"), give=el.querySelector(".give"), msg=el.querySelector(".msg");
+  chk.hidden=done; chk.disabled=s.sel.length===0;
+  give.hidden=done || s.tries===0;
+  if(!done && s.tries>0){
+    msg.className="msg show";
+    msg.innerHTML=`✗ Chưa chính xác (đã thử ${s.tries} lần). Nếu đúng ở lần tiếp theo, bạn được <b>${ptsFor(s.tries+1)} điểm</b>.`;
+  }else if(s.solved){
+    msg.className="msg show good";
+    msg.innerHTML=`✓ Chính xác ở lần thử thứ ${s.tries} → <b>+${s.pts} điểm</b>.`;
+  }else msg.className="msg";
+  el.querySelector(".exp").innerHTML = done ? `<b>Đáp án: ${q.ans.map(j=>L[j]).join(", ")}.</b> ${q.exp}` : "";
+}
+
+function check(i){
+  const q=Q[i], s=st(i), el=document.getElementById("q"+i);
+  if(isDone(s) || !s.sel.length) return;
+  const combo = s.sel.join(",");
+  if(s.tried.includes(combo)){
+    const msg=el.querySelector(".msg");
+    msg.className="msg show";
+    msg.innerHTML="Bạn đã thử đúng tổ hợp này rồi (không tính thêm lần thử). Hãy chọn tổ hợp khác.";
+    return;
+  }
+  s.tries++; s.tried.push(combo);
+  const ans=new Set(q.ans);
+  if(s.sel.length===ans.size && s.sel.every(j=>ans.has(j))){ s.solved=true; s.pts=ptsFor(s.tries); }
+  save(); paint(i); update();
+}
+
+function giveUp(i){
+  const s=st(i);
+  if(!confirm("Xem đáp án câu này? Câu này sẽ được 0 điểm và không thể làm lại.")) return;
+  s.gaveUp=true; s.pts=0; save(); paint(i); update();
+}
+
+function update(){
+  const qs=store.qs, done=qs.filter(isDone).length, raw=rawScore(), score=finalScore(), pen=penaltyPct(store.leaves);
+  document.getElementById("sDone").textContent=done;
+  document.getElementById("sScore").textContent=score;
+  document.getElementById("sLeave").textContent=store.leaves;
+  document.getElementById("sPen").textContent = pen ? ` (−${pen}% điểm)` : "";
+  document.getElementById("progFill").style.width=(done/Q.length*100)+"%";
+  const sum=document.getElementById("summary");
+  if(done===Q.length){
+    sum.classList.add("show");
+    document.getElementById("sumScore").textContent=`${score}/${MAX}`;
+    const c=t=>qs.filter(s=>s.solved && Math.min(s.tries,4)===t).length;
+    document.getElementById("sumBreak").innerHTML=
+      `<span>Đúng lần 1: <b>${c(1)}</b></span><span>Đúng lần 2: <b>${c(2)}</b></span><span>Đúng lần 3: <b>${c(3)}</b></span><span>Đúng từ lần 4: <b>${c(4)}</b></span><span>Xem đáp án: <b>${qs.filter(s=>s.gaveUp).length}</b></span>`+
+      `<span>Rời tab: <b>${store.leaves} lần</b></span>`+
+      (pen ? `<span>Điểm trước khi trừ: <b>${raw}</b> → trừ <b>${pen}%</b></span>` : "");
+    const p=score/MAX;
+    document.getElementById("sumMsg").textContent =
+      p>=.9?"Xuất sắc! Bạn đã nắm vững chủ đề này.":
+      p>=.7?"Rất tốt! Xem lại phần giải thích các câu phải làm nhiều lần nhé.":
+      p>=.5?"Khá ổn. Hãy đọc lại slide và xem phần giải thích các câu còn sai.":
+      "Cần ôn lại bài giảng và làm lại quiz nhé.";
+  } else sum.classList.remove("show");
+}
+
+function resetAll(){
+  if(!confirm("Xóa toàn bộ tiến độ và điểm số đã lưu để làm lại từ đầu?")) return;
+  store.qs = Q.map(blank); store.leaves = 0; save();
+  document.getElementById("leaveBox").classList.remove("show");
+  Q.forEach((_,i)=>paint(i)); update();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("resetAll").onclick=resetAll;
+document.getElementById("resetAll2").onclick=resetAll;
+initGate();
+render();
+</script>
+</body>
+</html>
