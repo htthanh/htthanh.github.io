@@ -1,0 +1,1004 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mimo Tiếng Anh · Trần Đại Nghĩa 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --pri:#8b5cf6;--pri-d:#6d28d9;--pri-l:#f3efff;--pri-b:#c4b5fd;
+  --ok:#22c55e;--ok-d:#16a34a;--okbg:#dcfce7;--okt:#15803d;
+  --bad:#ef4444;--bad-d:#dc2626;--badbg:#fee2e2;--badt:#b91c1c;
+  --ink:#3c3c3c;--muted:#8a8a8a;--line:#e5e5e5;--line-d:#cfcfcf;
+  --gold:#facc15;--gold-d:#ca8a04;--blue:#0ea5e9;--blue-d:#0369a1;--orange:#f97316;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{font-family:Nunito,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#fff;font-size:17px;line-height:1.45;font-weight:700;min-height:100vh;overflow-x:hidden}
+body.noscroll{overflow:hidden}
+button{font-family:inherit;font-size:inherit;color:inherit;cursor:pointer}
+input{font-family:inherit}
+.small{font-size:.88rem;color:var(--muted);font-weight:700}
+/* ---------- buttons ---------- */
+.btn{border:none;border-radius:16px;padding:13px 20px;font-weight:900;font-size:15px;letter-spacing:.6px;text-transform:uppercase;background:var(--pri);color:#fff;box-shadow:0 4px 0 var(--pri-d);min-width:140px;transition:filter .1s}
+.btn:hover:not(:disabled){filter:brightness(1.06)}
+.btn:active:not(:disabled){transform:translateY(4px);box-shadow:none}
+
+.btn.ok{background:var(--ok);box-shadow:0 4px 0 var(--ok-d)}
+.btn.bad{background:var(--bad);box-shadow:0 4px 0 var(--bad-d)}
+.btn.blue{background:var(--blue);box-shadow:0 4px 0 var(--blue-d)}
+.btn.ghost{background:#fff;color:var(--muted);border:2px solid var(--line);box-shadow:0 4px 0 var(--line);min-width:0}
+.btn:disabled,.btn.ok:disabled,.btn.bad:disabled,.btn.blue:disabled{background:var(--line);color:#afafaf;box-shadow:0 4px 0 var(--line-d);cursor:default}
+.btn.white{background:#fff;color:var(--uc,var(--pri));box-shadow:0 4px 0 #00000026;width:100%}
+.btn.wide{width:100%}
+.btn.sm{padding:9px 14px;font-size:13px;min-width:0}
+/* ---------- top bar & tabs ---------- */
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:2px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px}
+.brand{display:flex;align-items:center;gap:6px;font-weight:900;color:var(--pri);min-width:0}
+.brand .mini{width:34px;height:34px;flex:0 0 auto}
+.brand .mini svg{width:100%;height:100%}
+.brand .bt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:1.05rem}
+.stats{display:flex;gap:4px;flex:0 0 auto}
+.chip{display:flex;align-items:center;gap:3px;border:none;background:none;padding:6px 6px;border-radius:12px;font-weight:900;font-size:1rem}
+.chip:hover{background:#f5f5f5}
+.st-l{color:#64748b}.lh.lv{color:#64748b}
+.lh.bump{animation:hbeat .5s}
+.st-f{color:var(--orange)}.st-g{color:var(--blue)}.st-h{color:var(--bad)}.st-x{color:var(--pri)}
+.chip.off{filter:grayscale(1);opacity:.55}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:2px solid var(--line);display:flex;justify-content:center;gap:6px;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+.tab{flex:0 1 150px;border:2px solid transparent;background:none;border-radius:14px;padding:4px 6px;display:flex;flex-direction:column;align-items:center;font-weight:900;font-size:.78rem;color:var(--muted);letter-spacing:.4px}
+.tab .ti{font-size:1.5rem;line-height:1.2}
+.tab.on{border-color:var(--pri-b);background:var(--pri-l);color:var(--pri)}
+/* ---------- map ---------- */
+.map,.page{max-width:600px;margin:0 auto;padding:6px 0 110px}
+.page{padding:12px 16px 110px}
+.hello{display:flex;align-items:center;gap:12px;margin:12px 16px 4px;padding:12px 14px;border:2px solid var(--line);border-radius:18px}
+.hello .hm{width:62px;height:62px;flex:0 0 auto}
+.hm svg,.pmimo svg{width:100%;height:100%}
+.hello h2{margin:0;font-size:1.15rem}
+.meter{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:6px}
+.meter>i{display:block;height:100%;background:var(--gold);border-radius:99px;box-shadow:inset 0 -4px 0 #00000014;transition:width .5s}
+.meter.g>i{background:var(--ok)}
+.unit{--uc:var(--pri);--ud:var(--pri-d)}
+.ubanner{background:var(--uc);color:#fff;border-radius:18px;padding:14px 16px;margin:22px 16px 4px;box-shadow:0 5px 0 var(--ud);display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ubanner .uk{font-size:.78rem;letter-spacing:1px;opacity:.9;font-weight:900;text-transform:uppercase}
+.ubanner .ut{font-size:1.2rem;font-weight:900;line-height:1.25}
+.ubtn{border:2px solid #ffffff66;background:#ffffff22;color:#fff;border-radius:14px;padding:8px 10px;font-weight:900;font-size:.8rem;white-space:nowrap;flex:0 0 auto}
+.path{display:flex;flex-direction:column;align-items:center;gap:30px;padding:60px 0 22px}
+.nrow{position:relative;width:100%;display:flex;justify-content:center}
+.node{position:relative;transform:translateX(var(--x));width:74px;height:68px;border-radius:50%;border:none;background:var(--uc);color:#fff;font-size:1.6rem;font-weight:900;box-shadow:0 7px 0 var(--ud);transition:filter .1s}
+.node:active{transform:translateX(var(--x)) translateY(6px);box-shadow:0 1px 0 var(--ud)}
+.node .nl{position:relative;z-index:1}
+.node.locked{background:var(--line);color:#b6b6b6;box-shadow:0 7px 0 var(--line-d);font-size:1.35rem}
+.node.done{background:var(--gold);color:#92400e;box-shadow:0 7px 0 var(--gold-d)}
+.node.cur:before{content:"";position:absolute;inset:-11px;border-radius:50%;border:7px solid var(--line);z-index:-1}
+.node .nno{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:9px;font-size:.72rem;color:var(--muted);white-space:nowrap;font-weight:900}
+.node .crown{position:absolute;top:-12px;right:-8px;font-size:1.2rem}
+.tip{position:absolute;bottom:calc(100% + 16px);left:50%;transform:translateX(-50%);background:#fff;color:var(--uc);border:2px solid var(--line);border-radius:12px;padding:6px 12px;font-size:.85rem;font-weight:900;letter-spacing:.6px;white-space:nowrap;animation:bob 1.4s ease-in-out infinite;z-index:2}
+.tip:after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:8px solid transparent;border-top-color:#fff}
+@keyframes bob{50%{margin-bottom:6px}}
+.node.chest{width:84px;height:76px;font-size:2rem}
+.pmimo{position:absolute;top:-30px;width:96px;height:96px;pointer-events:none}
+.pop{position:absolute;top:calc(100% + 16px);left:50%;transform:translateX(-50%);z-index:8;width:min(330px,calc(100vw - 32px));background:var(--uc);color:#fff;border-radius:18px;padding:14px 16px 16px;box-shadow:0 5px 0 var(--ud);animation:popin .18s ease}
+.pop.lk{background:#f4f4f4;color:var(--muted);box-shadow:0 5px 0 var(--line);border:2px solid var(--line)}
+.pop .pt{font-weight:900;font-size:1.15rem}
+.pop .pp{font-weight:600;margin:4px 0 6px;max-height:4.4em;overflow:hidden}
+.pop .pm{font-size:.85rem;opacity:.9;margin-bottom:10px}
+@keyframes popin{from{opacity:0;transform:translateX(-50%) scale(.92)}}
+.foot-note{text-align:center;color:var(--muted);font-size:.85rem;margin:30px 16px}
+/* ---------- cards / pages ---------- */
+.card{border:2px solid var(--line);border-radius:18px;padding:14px 16px;margin:12px 0}
+.card h3{margin:0 0 4px;font-size:1.1rem}
+.row{display:flex;align-items:center;gap:12px}
+.grow{flex:1;min-width:0}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.sg{border:2px solid var(--line);border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.sg .se{font-size:1.6rem}
+.sg b{font-size:1.15rem;display:block;line-height:1.1}
+.sg span{font-size:.8rem;color:var(--muted)}
+table.log{width:100%;border-collapse:collapse;font-size:.88rem}
+table.log th,table.log td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+table.log th{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.5px}
+.tgl{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sw{width:52px;height:30px;border-radius:99px;border:none;background:var(--line);position:relative}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 2px 0 #0002}
+.sw.on{background:var(--ok)}.sw.on:after{left:25px}
+.avs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.avs button{width:54px;height:54px;border-radius:16px;border:2px solid var(--line);background:#fff;font-size:1.8rem;box-shadow:0 3px 0 var(--line)}
+.avs button.sel{border-color:var(--pri);background:var(--pri-l);box-shadow:0 3px 0 var(--pri-b)}
+.tinput{font-size:1.2rem;font-weight:800;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:#f7f7f7;text-align:center;width:100%;max-width:320px;color:var(--ink)}
+.tinput:focus{outline:none;border-color:var(--pri-b);background:#fff}
+.onb{max-width:460px;margin:0 auto;padding:30px 18px;text-align:center}
+.onb h1{margin:6px 0;font-size:1.6rem}
+/* ---------- mascot ---------- */
+.mimo{flex:0 0 auto;position:relative}
+.mimo svg{width:100%;height:100%;overflow:visible;animation:breathe 2.6s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes breathe{50%{transform:translateY(-4px) scale(1.02,.98)}}
+.mimo .e-happy,.mimo .e-sad,.mimo .m-happy,.mimo .m-sad,.mimo .m-think,.mimo .a-up{display:none}
+.mimo.mood-happy .e-open,.mimo.mood-happy .m-idle,.mimo.mood-happy .a-down{display:none}
+.mimo.mood-happy .e-happy,.mimo.mood-happy .m-happy,.mimo.mood-happy .a-up{display:inline}
+.mimo.mood-happy svg{animation:hop .55s ease 2}
+.mimo.mood-sad .m-idle{display:none}.mimo.mood-sad .m-sad,.mimo.mood-sad .e-sad{display:inline}
+.mimo.mood-sad svg{animation:wob .5s}
+.mimo.mood-think .m-idle{display:none}.mimo.mood-think .m-think{display:inline}
+.mimo.mood-think .pupil{transform:translate(3px,-4px)}
+.mimo .pupil{transition:transform .3s}
+.mimo .e-open{animation:blink 4.5s infinite;transform-box:fill-box;transform-origin:center}
+.mimo.dance svg{animation:dance .8s ease-in-out infinite}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes hop{30%{transform:translateY(-18px) rotate(-6deg)}60%{transform:translateY(0) scale(1.08,.92)}80%{transform:translateY(-5px) rotate(4deg)}}
+@keyframes wob{20%,60%{transform:rotate(-7deg)}40%,80%{transform:rotate(7deg)}}
+@keyframes dance{25%{transform:rotate(-10deg) translateY(-10px)}50%{transform:translateY(0)}75%{transform:rotate(10deg) translateY(-10px)}}
+/* ---------- lesson ---------- */
+.lesson{position:fixed;inset:0;z-index:30;background:#fff;display:flex;flex-direction:column}
+.lhead{display:flex;align-items:center;gap:14px;padding:14px 16px 8px;max-width:820px;width:100%;margin:0 auto}
+.xbtn{border:none;background:none;font-size:1.6rem;color:#afafaf;width:36px;height:36px;padding:0;line-height:1}
+.pbar{flex:1;height:16px;background:var(--line);border-radius:99px;overflow:hidden}
+.pbar>i{display:block;height:100%;width:0;background:var(--ok);border-radius:99px;transition:width .45s cubic-bezier(.3,1.4,.6,1);position:relative}
+.pbar>i:after{content:"";position:absolute;left:8px;right:8px;top:3px;height:4px;border-radius:9px;background:#ffffff55}
+.lh{color:var(--bad);font-weight:900;font-size:1.1rem;white-space:nowrap}
+.lh.pulse{animation:hbeat .5s}
+@keyframes hbeat{40%{transform:scale(1.35)}}
+.lbody{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.linner{max-width:640px;margin:0 auto;padding:6px 16px 28px}
+.prob{border:2px solid var(--line);border-radius:16px;padding:10px 14px;margin:4px 0 12px;background:#fcfcfc}
+.prob .ph{display:flex;align-items:center;gap:8px}
+.prob .pk{font-size:.78rem;font-weight:900;color:var(--muted);letter-spacing:.6px;text-transform:uppercase;flex:1}
+.prob .ptext{font-size:1.08rem;font-weight:700;margin-top:4px}
+.prob.hid .pb{display:none}
+.ptog{border:none;background:none;color:var(--muted);font-size:1.1rem;padding:2px 6px;transition:transform .2s}
+.prob.hid .ptog{transform:rotate(-90deg)}
+details.orig{margin-top:6px;color:var(--muted);font-size:.9rem;font-weight:600}
+details.orig summary{cursor:pointer;font-weight:800}
+.spk{border:none;background:var(--pri-l);color:var(--pri);border-radius:12px;width:34px;height:34px;padding:0;font-size:1rem;flex:0 0 auto;box-shadow:0 3px 0 var(--pri-b)}
+.spk:active{transform:translateY(3px);box-shadow:none}
+.etags{display:flex;gap:6px;min-height:4px}
+.tag{font-size:.72rem;font-weight:900;letter-spacing:.8px;border-radius:8px;padding:2px 8px}
+.tag.re{background:#ffedd5;color:#c2410c}.tag.fin{background:#fef9c3;color:#a16207}
+.eh{font-size:1.45rem;font-weight:900;margin:6px 0 4px;line-height:1.2}
+.say{display:flex;align-items:flex-end;gap:12px;margin:6px 0 16px}
+.say .mimo{width:84px;height:84px}
+.bub{position:relative;flex:1;border:2px solid var(--line);border-radius:18px;padding:12px 46px 12px 14px;font-size:1.1rem;font-weight:700;min-height:54px;margin-bottom:14px;background:#fff}
+.bub:before{content:"";position:absolute;left:-12px;bottom:16px;width:18px;height:18px;background:#fff;border-left:2px solid var(--line);border-bottom:2px solid var(--line);transform:rotate(45deg)}
+.bub .spk{position:absolute;right:8px;top:8px}
+.bub.think{border-color:#fcd34d;background:#fffbeb}.bub.think:before{border-color:#fcd34d;background:#fffbeb}
+.fig{display:flex;justify-content:center;margin:8px 0 14px;overflow-x:auto}
+.fig img{max-width:100%;max-height:280px;border-radius:12px}
+.fig svg{max-width:100%;height:auto}
+/* choice */
+.opts{display:grid;gap:10px}
+.opts.c2{grid-template-columns:1fr 1fr}
+.opts.c3{grid-template-columns:1fr 1fr 1fr}
+.opt{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 14px;border:2px solid var(--line);border-radius:16px;background:#fff;box-shadow:0 4px 0 var(--line);font-size:1.12rem;font-weight:800;min-height:58px}
+.opt .k{flex:0 0 28px;height:28px;border:2px solid var(--line);border-radius:9px;font-size:.8rem;color:#afafaf;display:flex;align-items:center;justify-content:center}
+.opt .ot{flex:1;min-width:0}
+.opt .ot img{max-width:100%;max-height:120px}
+.opt:hover:not(:disabled){background:#f7f7f7}
+.opt:active:not(:disabled){transform:translateY(4px);box-shadow:none}
+.opt.sel{border-color:var(--pri-b);background:var(--pri-l);box-shadow:0 4px 0 var(--pri-b);color:var(--pri-d)}
+.opt.sel .k{border-color:var(--pri-b);color:var(--pri)}
+.opt.right{border-color:#86efac;background:var(--okbg);box-shadow:0 4px 0 #86efac;color:var(--okt)}
+.opt.wrong{border-color:#fca5a5;background:var(--badbg);box-shadow:0 4px 0 #fca5a5;color:var(--badt)}
+/* input */
+.iline{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;font-size:1.45rem;font-weight:900;padding:18px 12px;border:2px dashed var(--line);border-radius:18px}
+.blank{font:inherit;font-size:1.35rem;font-weight:900;text-align:center;border:2px solid var(--line);border-bottom-width:4px;border-radius:12px;padding:4px 6px;color:var(--pri-d);background:#fff;min-width:2.2em}
+.blank:focus{outline:none;border-color:var(--pri-b);background:var(--pri-l)}
+.blank.yes{border-color:#86efac;background:var(--okbg);color:var(--okt)}
+.blank.no{border-color:#fca5a5;background:var(--badbg);color:var(--badt)}
+.mx{display:inline-flex;align-items:center;vertical-align:middle;gap:3px;margin:0 2px}
+.mw{font-weight:900}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.05;font-size:.92em}
+.fr>span:first-child,.fr>input:first-child{border-bottom:2.5px solid currentColor;padding:0 3px}
+.fr>span{padding:0 3px}
+.fr .blank{margin:2px 0;font-size:1.1rem;padding:1px 4px}
+.fr>input:first-child{border-bottom:4px solid var(--ink)}
+.ansv{color:var(--okt)}
+/* tiles */
+.tline{min-height:64px;display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding:8px 0 10px;border-bottom:2px solid var(--line);background:linear-gradient(transparent 63px,var(--line) 63px,var(--line) 65px,transparent 65px);background-size:100% 66px;margin-bottom:24px}
+.tline.yes .tile{border-color:#86efac;color:var(--okt)}
+.tline.no .tile{border-color:#fca5a5;color:var(--badt)}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.tile{border:2px solid var(--line);border-radius:13px;background:#fff;box-shadow:0 3px 0 var(--line);padding:9px 15px;font-size:1.15rem;font-weight:800;min-width:46px}
+.tile:active{transform:translateY(3px);box-shadow:none}
+.tile.ghost{background:var(--line);color:transparent;box-shadow:none;pointer-events:none}
+.tile.ghost *{visibility:hidden}
+/* match */
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mt{border:2px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 4px 0 var(--line);padding:12px 10px;font-size:1.08rem;font-weight:800;min-height:56px}
+.mt.sel{border-color:#7dd3fc;background:#e0f2fe;box-shadow:0 4px 0 #7dd3fc;color:var(--blue-d)}
+.mt.done{border-color:var(--line);color:#c9c9c9;box-shadow:none;background:#fafafa;cursor:default}
+.mt.flash{border-color:#fca5a5;background:var(--badbg);color:var(--badt);animation:shake .35s}
+.mt.good{border-color:#86efac;background:var(--okbg);color:var(--okt)}
+/* info */
+.info{border:2px solid #fde68a;background:#fffbeb;border-radius:18px;padding:14px 16px;font-size:1.08rem}
+/* footer & feedback */
+.lfoot{border-top:2px solid var(--line);padding:16px 16px calc(16px + env(safe-area-inset-bottom));transition:background .15s}
+.finner{max-width:820px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.fleft{display:flex;gap:8px}
+.lfoot.ok{background:var(--okbg);border-top-color:var(--okbg)}
+.lfoot.bad{background:var(--badbg);border-top-color:var(--badbg)}
+.lfoot.form{background:#fffbeb;border-top-color:#fde68a}
+.fb{flex:1;min-width:230px}
+.fbt{display:flex;align-items:center;gap:10px;font-size:1.35rem;font-weight:900}
+.fbi{width:38px;height:38px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex:0 0 auto}
+.lfoot.ok .fbt{color:var(--okt)}.lfoot.bad .fbt{color:var(--badt)}
+.lfoot.ok .fbi{color:var(--ok)}.lfoot.bad .fbi{color:var(--bad)}
+.fba,.fbx{margin-top:6px;font-size:1rem}
+.lfoot.ok .fba,.lfoot.ok .fbx{color:var(--okt)}
+.lfoot.bad .fba,.lfoot.bad .fbx{color:var(--badt)}
+.fbx{font-weight:600}
+.combo{margin-top:6px;color:var(--orange);font-weight:900}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+/* long division figure */
+.ld{display:inline-flex;font-family:"Courier New",ui-monospace,monospace;font-size:1.55rem;font-weight:700;background:#fffdf3;border:2px dashed #fcd34d;border-radius:16px;padding:10px 18px}
+.ldl{display:grid;padding-right:10px}
+.ldc{width:1.2em;height:1.45em;text-align:center}
+.ldc.hl{background:#fde68a;border-radius:6px}
+.ldr{border-left:3px solid var(--ink);padding-left:10px;min-width:3.4em}
+.ldr .dv{border-bottom:3px solid var(--ink)}
+.ldr .qt{color:var(--pri)}
+/* result */
+.res{text-align:center;padding-top:24px}
+.res .mimo{width:150px;height:150px;margin:0 auto}
+.res h1{color:var(--gold-d);font-size:1.9rem;margin:10px 0 4px}
+.boxes{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:18px 0}
+.sbox{border:2px solid var(--c);border-radius:16px;overflow:hidden;min-width:110px;background:var(--c)}
+.sbox .sl{color:#fff;font-size:.72rem;font-weight:900;letter-spacing:.8px;padding:4px 8px}
+.sbox .sv{background:#fff;border-radius:13px;padding:10px 8px;font-size:1.25rem;font-weight:900;color:var(--c)}
+.rlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}
+.rlist span{border-radius:10px;padding:3px 9px;font-size:.85rem;font-weight:900}
+.rlist .y{background:var(--okbg);color:var(--okt)}.rlist .n{background:var(--badbg);color:var(--badt)}
+/* modal */
+.modal{position:fixed;inset:0;z-index:60;background:#0008;display:flex;align-items:center;justify-content:center;padding:16px}
+.mbox{background:#fff;border-radius:22px;padding:22px 20px;max-width:420px;width:100%;text-align:center;animation:pop .25s cubic-bezier(.3,1.6,.6,1)}
+.mbox h2{margin:8px 0 6px}
+.mbox .btn{width:100%;margin-top:10px}
+.mbox .mimo{width:110px;height:110px;margin:0 auto}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.conf{position:fixed;top:-40px;font-size:1.7rem;z-index:70;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(600deg)}}
+@media (max-width:520px){
+  body{font-size:16px}
+  .btn{min-width:110px;padding:12px 14px}
+  .eh{font-size:1.25rem}
+  .say .mimo{width:66px;height:66px}
+  .iline{font-size:1.2rem}
+  .opts.c3{grid-template-columns:1fr 1fr}
+  .chip{padding:6px 3px;font-size:.92rem}
+  .brand .bt{display:none}
+  .ld{font-size:1.2rem;padding:8px 10px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script id="spec" type="application/json">{"title": "Mimo Tiếng Anh · Trần Đại Nghĩa 2026", "short": "Mimo Tiếng Anh 6", "storage_key": "duo_tdn2026_en_v1", "unlock": "sequential", "hearts": true, "heart_regen_min": 10, "daily_goal": 30, "units": [{"title": "Listening · Capybara ở sở thú", "desc": "Nghe câu 1–4 · 6 điểm", "emoji": "🎧", "color": "#1cb0f6", "lessons": [{"no": 1, "icon": "1", "title": "Nghe · Câu 1", "points": 1.5, "topic": "Listening", "problem": "<b>Question 1.<\/b> Capybaras and giant guinea pigs are ________.<br><small>(Điền tối đa 4 từ)<\/small>", "orig": "You will hear a zookeeper talking about the capybaras in her zoo. Listen and supply the missing information. You should write NO MORE THAN four words in each blank.<br><i>Example: According to the zookeeper, capybaras are the most popular animals in the zoo.<\/i>", "fig": "<div class=\"lis\" style=\"text-align:left;max-width:560px;width:100%\"><div style=\"display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:6px\"><button type=\"button\" onclick=\"(function(b){try{var s=speechSynthesis;s.cancel();var u=new SpeechSynthesisUtterance(b.closest('.lis').querySelector('.lt').textContent);u.lang='en-US';var v=s.getVoices().filter(function(x){return /^en[-_]/i.test(x.lang)});var p=v.filter(function(x){return /en[-_](US|GB)/i.test(x.lang)});if(p.length)v=p;if(v.length)u.voice=v[0];u.rate=0.85;s.speak(u)}catch(e){}})(this)\" style=\"font:inherit;font-weight:800;border:0;border-radius:14px;padding:10px 16px;background:#1cb0f6;color:#fff;box-shadow:0 4px 0 #1899d6;cursor:pointer\">🎧 Nghe bài (tiếng Anh)<\/button><button type=\"button\" onclick=\"try{speechSynthesis.cancel()}catch(e){}\" style=\"font:inherit;font-weight:800;border:2px solid #e5e5e5;border-radius:14px;padding:8px 14px;background:#fff;color:#777;cursor:pointer\">⏹ Dừng<\/button><\/div><div style=\"font-size:.8rem;color:#888;text-align:center\">Đề không kèm file nghe — đây là bài nói Mimo dựng lại theo đáp án, máy đọc bằng giọng tiếng Anh.<\/div><details style=\"margin-top:6px\"><summary style=\"cursor:pointer;font-weight:700;color:#1899d6\">📜 Xem lời bài nghe (nghe trước rồi hãy mở!)<\/summary><p class=\"lt\" style=\"line-height:1.55;margin:6px 0 0\">Hello everyone, and welcome to Riverside Zoo! I'm Anna, and I'm a zookeeper here. Today I'd like to tell you about the capybaras. They are the most popular animals in our zoo, and visitors always ask a lot of questions about them. First, many people think capybaras look like giant guinea pigs. Well, they are not the same animal, but capybaras and guinea pigs are actually closely related. Capybaras love water. They are great swimmers, and they can stay under water for a few minutes. Water is necessary for them, because it helps them keep their dry skin healthy. That's why our capybaras have a big pool. Now, what do they eat? In the wild, they eat plants that grow near rivers. Here at the zoo, we feed them with special grass, tree bark, and green vegetables. They really enjoy carrots and lettuce, too! Usually, we feed the capybaras at three thirty. But we are cleaning their pool this afternoon, so today's feeding session will be delayed until four thirty p.m. Please come back and watch them eat. Thank you!<\/p><\/details><\/div>", "steps": [{"t": "info", "q": "Bấm 🎧 để nghe bài nói của cô quản lý sở thú nhé!", "body": "Mẹo làm bài nghe điền từ:<br>• <b>Đọc câu hỏi trước<\/b>, gạch chân từ khóa: <b>giant guinea pigs<\/b> (chuột lang khổng lồ).<br>• Đoán loại từ cần điền: sau <b>are<\/b> thường là tính từ / cụm tính từ.<br>• Chỉ viết <b>tối đa 4 từ<\/b>, chép đúng từ người nói dùng."}, {"t": "choice", "q": "Nghe lại đoạn nói về <b>guinea pigs<\/b>. Cô ấy nói capybara và chuột lang có phải là cùng một loài không?", "opts": ["Không cùng loài, nhưng có họ hàng gần", "Đúng, là cùng một loài", "Hoàn toàn không liên quan gì"], "ans": 0, "why": {"1": "Cô ấy nói <b>they are not the same animal<\/b> — không phải cùng một loài.", "2": "Cô ấy có nói hai loài này liên quan với nhau (related)."}, "exp": "“They are not the same animal, but capybaras and guinea pigs are <b>actually closely related<\/b>.”"}, {"t": "choice", "q": "<b>closely related<\/b> nghĩa là gì?", "opts": ["có họ hàng gần", "sống gần nhau", "trông giống hệt nhau", "rất thân thiết"], "ans": 0, "why": {"1": "<b>close<\/b> có nghĩa là gần, nhưng <b>related<\/b> là “có quan hệ họ hàng”, không phải nơi sống.", "2": "Giống hệt nhau là <b>the same<\/b> / <b>look alike<\/b>.", "3": "Thân thiết (bạn bè) là <b>close friends<\/b>."}, "exp": "<b>related<\/b> = có liên quan, có họ hàng; <b>closely<\/b> = gần, chặt chẽ."}, {"t": "tiles", "q": "Ghép đúng cụm từ cô ấy nói để điền vào chỗ trống (tối đa 4 từ).", "ans": ["actually", "closely", "related"], "extra": ["the", "same", "close", "relate"], "hint": "Trạng từ “thật ra” đứng trước, rồi đến “có họ hàng gần”.", "exp": "Capybaras and giant guinea pigs are <b>actually closely related<\/b>."}], "final": {"t": "input", "q": "Viết đáp án cho Question 1.", "line": "Capybaras and giant guinea pigs are [[~actually closely related]].", "exp": "Đáp án: <b>actually closely related<\/b> (3 từ)."}}, {"no": 2, "icon": "2", "title": "Nghe · Câu 2", "points": 1.5, "topic": "Listening", "problem": "<b>Question 2.<\/b> Water is necessary for capybaras to ________ healthy.<br><small>(Điền tối đa 4 từ)<\/small>", "orig": "You will hear a zookeeper talking about the capybaras in her zoo. Listen and supply the missing information. You should write NO MORE THAN four words in each blank.<br><i>Example: According to the zookeeper, capybaras are the most popular animals in the zoo.<\/i>", "fig": "<div class=\"lis\" style=\"text-align:left;max-width:560px;width:100%\"><div style=\"display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:6px\"><button type=\"button\" onclick=\"(function(b){try{var s=speechSynthesis;s.cancel();var u=new SpeechSynthesisUtterance(b.closest('.lis').querySelector('.lt').textContent);u.lang='en-US';var v=s.getVoices().filter(function(x){return /^en[-_]/i.test(x.lang)});var p=v.filter(function(x){return /en[-_](US|GB)/i.test(x.lang)});if(p.length)v=p;if(v.length)u.voice=v[0];u.rate=0.85;s.speak(u)}catch(e){}})(this)\" style=\"font:inherit;font-weight:800;border:0;border-radius:14px;padding:10px 16px;background:#1cb0f6;color:#fff;box-shadow:0 4px 0 #1899d6;cursor:pointer\">🎧 Nghe bài (tiếng Anh)<\/button><button type=\"button\" onclick=\"try{speechSynthesis.cancel()}catch(e){}\" style=\"font:inherit;font-weight:800;border:2px solid #e5e5e5;border-radius:14px;padding:8px 14px;background:#fff;color:#777;cursor:pointer\">⏹ Dừng<\/button><\/div><div style=\"font-size:.8rem;color:#888;text-align:center\">Đề không kèm file nghe — đây là bài nói Mimo dựng lại theo đáp án, máy đọc bằng giọng tiếng Anh.<\/div><details style=\"margin-top:6px\"><summary style=\"cursor:pointer;font-weight:700;color:#1899d6\">📜 Xem lời bài nghe (nghe trước rồi hãy mở!)<\/summary><p class=\"lt\" style=\"line-height:1.55;margin:6px 0 0\">Hello everyone, and welcome to Riverside Zoo! I'm Anna, and I'm a zookeeper here. Today I'd like to tell you about the capybaras. They are the most popular animals in our zoo, and visitors always ask a lot of questions about them. First, many people think capybaras look like giant guinea pigs. Well, they are not the same animal, but capybaras and guinea pigs are actually closely related. Capybaras love water. They are great swimmers, and they can stay under water for a few minutes. Water is necessary for them, because it helps them keep their dry skin healthy. That's why our capybaras have a big pool. Now, what do they eat? In the wild, they eat plants that grow near rivers. Here at the zoo, we feed them with special grass, tree bark, and green vegetables. They really enjoy carrots and lettuce, too! Usually, we feed the capybaras at three thirty. But we are cleaning their pool this afternoon, so today's feeding session will be delayed until four thirty p.m. Please come back and watch them eat. Thank you!<\/p><\/details><\/div>", "steps": [{"t": "choice", "q": "Chỗ trống nằm giữa <b>to<\/b> và <b>healthy<\/b>. Cấu trúc nào hợp nhất?", "opts": ["keep + cái gì đó + healthy (giữ cho … khỏe)", "be + healthy", "eat + healthy"], "ans": 0, "why": {"1": "“to be healthy” đúng ngữ pháp nhưng chỉ 1 từ, và bài nói cho biết nước giúp giữ <b>một bộ phận<\/b> của chúng khỏe.", "2": "Bài không nói nước dùng để ăn."}, "exp": "<b>keep + O + adj<\/b> = giữ cho cái gì ở trạng thái nào. Ví dụ: keep your room clean."}, {"t": "choice", "q": "Nghe lại đoạn nói về <b>water<\/b>. Nước giúp giữ cho bộ phận nào của capybara khỏe?", "opts": ["làn da khô của chúng", "đôi mắt của chúng", "cái răng của chúng", "bộ lông dài của chúng"], "ans": 0, "exp": "“Water is necessary for them, because it helps them keep their <b>dry skin<\/b> healthy.” — <b>skin<\/b> = da."}, {"t": "tiles", "q": "Ghép cụm 4 từ để điền vào chỗ trống.", "ans": ["keep", "their", "dry", "skin"], "extra": ["keeps", "they", "dirty", "fur"], "hint": "Sau <b>to<\/b> dùng động từ nguyên mẫu. Tính từ <b>dry<\/b> đứng trước danh từ <b>skin<\/b>.", "exp": "to <b>keep their dry skin<\/b> healthy."}], "final": {"t": "input", "q": "Viết đáp án cho Question 2.", "line": "Water is necessary for capybaras to [[~keep their dry skin]] healthy.", "exp": "Đáp án: <b>keep their dry skin<\/b>."}}, {"no": 3, "icon": "3", "title": "Nghe · Câu 3", "points": 1.5, "topic": "Listening", "problem": "<b>Question 3.<\/b> These animals are fed with ________, ________, and green vegetables at the zoo.<br><small>(Điền tối đa 4 từ mỗi chỗ)<\/small>", "orig": "You will hear a zookeeper talking about the capybaras in her zoo. Listen and supply the missing information. You should write NO MORE THAN four words in each blank.<br><i>Example: According to the zookeeper, capybaras are the most popular animals in the zoo.<\/i>", "fig": "<div class=\"lis\" style=\"text-align:left;max-width:560px;width:100%\"><div style=\"display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:6px\"><button type=\"button\" onclick=\"(function(b){try{var s=speechSynthesis;s.cancel();var u=new SpeechSynthesisUtterance(b.closest('.lis').querySelector('.lt').textContent);u.lang='en-US';var v=s.getVoices().filter(function(x){return /^en[-_]/i.test(x.lang)});var p=v.filter(function(x){return /en[-_](US|GB)/i.test(x.lang)});if(p.length)v=p;if(v.length)u.voice=v[0];u.rate=0.85;s.speak(u)}catch(e){}})(this)\" style=\"font:inherit;font-weight:800;border:0;border-radius:14px;padding:10px 16px;background:#1cb0f6;color:#fff;box-shadow:0 4px 0 #1899d6;cursor:pointer\">🎧 Nghe bài (tiếng Anh)<\/button><button type=\"button\" onclick=\"try{speechSynthesis.cancel()}catch(e){}\" style=\"font:inherit;font-weight:800;border:2px solid #e5e5e5;border-radius:14px;padding:8px 14px;background:#fff;color:#777;cursor:pointer\">⏹ Dừng<\/button><\/div><div style=\"font-size:.8rem;color:#888;text-align:center\">Đề không kèm file nghe — đây là bài nói Mimo dựng lại theo đáp án, máy đọc bằng giọng tiếng Anh.<\/div><details style=\"margin-top:6px\"><summary style=\"cursor:pointer;font-weight:700;color:#1899d6\">📜 Xem lời bài nghe (nghe trước rồi hãy mở!)<\/summary><p class=\"lt\" style=\"line-height:1.55;margin:6px 0 0\">Hello everyone, and welcome to Riverside Zoo! I'm Anna, and I'm a zookeeper here. Today I'd like to tell you about the capybaras. They are the most popular animals in our zoo, and visitors always ask a lot of questions about them. First, many people think capybaras look like giant guinea pigs. Well, they are not the same animal, but capybaras and guinea pigs are actually closely related. Capybaras love water. They are great swimmers, and they can stay under water for a few minutes. Water is necessary for them, because it helps them keep their dry skin healthy. That's why our capybaras have a big pool. Now, what do they eat? In the wild, they eat plants that grow near rivers. Here at the zoo, we feed them with special grass, tree bark, and green vegetables. They really enjoy carrots and lettuce, too! Usually, we feed the capybaras at three thirty. But we are cleaning their pool this afternoon, so today's feeding session will be delayed until four thirty p.m. Please come back and watch them eat. Thank you!<\/p><\/details><\/div>", "steps": [{"t": "choice", "q": "Câu hỏi nói <b>at the zoo<\/b>. Khi nghe, mình cần chú ý đoạn nào?", "opts": ["Đoạn “Here at the zoo, we feed them with …”", "Đoạn “In the wild, they eat …”", "Đoạn nói về giờ cho ăn"], "ans": 0, "why": {"1": "<b>In the wild<\/b> là ngoài tự nhiên — đó là bẫy! Đề hỏi thức ăn <b>ở sở thú<\/b>.", "2": "Đoạn đó nói về thời gian, không nói thức ăn."}, "exp": "Đề hay cài bẫy: nghe thấy cả thức ăn ngoài tự nhiên lẫn ở sở thú. Chọn đúng đoạn <b>at the zoo<\/b>."}, {"t": "match", "q": "Nối từ tiếng Anh với nghĩa tiếng Việt.", "pairs": [["special grass", "loại cỏ đặc biệt"], ["tree bark", "vỏ cây"], ["green vegetables", "rau xanh"], ["fed with", "được cho ăn bằng"]]}, {"t": "choice", "q": "Từ “vỏ cây” viết đúng chính tả là gì?", "opts": ["bark", "back", "bake", "park"], "ans": 0, "why": {"1": "<b>back<\/b> = phía sau.", "2": "<b>bake<\/b> = nướng bánh.", "3": "<b>park<\/b> = công viên."}, "exp": "<b>tree bark<\/b> = vỏ cây."}], "final": {"t": "input", "q": "Viết đáp án cho Question 3 (2 chỗ trống).", "line": "These animals are fed with [[~special grass|special grasses]], [[~tree bark]], and green vegetables at the zoo.", "exp": "Đáp án: <b>special grass(es)<\/b>, <b>tree bark<\/b>."}}, {"no": 4, "icon": "4", "title": "Nghe · Câu 4", "points": 1.5, "topic": "Listening", "problem": "<b>Question 4.<\/b> Today’s feeding session will ________ until ________.<br><small>(Điền tối đa 4 từ mỗi chỗ)<\/small>", "orig": "You will hear a zookeeper talking about the capybaras in her zoo. Listen and supply the missing information. You should write NO MORE THAN four words in each blank.<br><i>Example: According to the zookeeper, capybaras are the most popular animals in the zoo.<\/i>", "fig": "<div class=\"lis\" style=\"text-align:left;max-width:560px;width:100%\"><div style=\"display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:6px\"><button type=\"button\" onclick=\"(function(b){try{var s=speechSynthesis;s.cancel();var u=new SpeechSynthesisUtterance(b.closest('.lis').querySelector('.lt').textContent);u.lang='en-US';var v=s.getVoices().filter(function(x){return /^en[-_]/i.test(x.lang)});var p=v.filter(function(x){return /en[-_](US|GB)/i.test(x.lang)});if(p.length)v=p;if(v.length)u.voice=v[0];u.rate=0.85;s.speak(u)}catch(e){}})(this)\" style=\"font:inherit;font-weight:800;border:0;border-radius:14px;padding:10px 16px;background:#1cb0f6;color:#fff;box-shadow:0 4px 0 #1899d6;cursor:pointer\">🎧 Nghe bài (tiếng Anh)<\/button><button type=\"button\" onclick=\"try{speechSynthesis.cancel()}catch(e){}\" style=\"font:inherit;font-weight:800;border:2px solid #e5e5e5;border-radius:14px;padding:8px 14px;background:#fff;color:#777;cursor:pointer\">⏹ Dừng<\/button><\/div><div style=\"font-size:.8rem;color:#888;text-align:center\">Đề không kèm file nghe — đây là bài nói Mimo dựng lại theo đáp án, máy đọc bằng giọng tiếng Anh.<\/div><details style=\"margin-top:6px\"><summary style=\"cursor:pointer;font-weight:700;color:#1899d6\">📜 Xem lời bài nghe (nghe trước rồi hãy mở!)<\/summary><p class=\"lt\" style=\"line-height:1.55;margin:6px 0 0\">Hello everyone, and welcome to Riverside Zoo! I'm Anna, and I'm a zookeeper here. Today I'd like to tell you about the capybaras. They are the most popular animals in our zoo, and visitors always ask a lot of questions about them. First, many people think capybaras look like giant guinea pigs. Well, they are not the same animal, but capybaras and guinea pigs are actually closely related. Capybaras love water. They are great swimmers, and they can stay under water for a few minutes. Water is necessary for them, because it helps them keep their dry skin healthy. That's why our capybaras have a big pool. Now, what do they eat? In the wild, they eat plants that grow near rivers. Here at the zoo, we feed them with special grass, tree bark, and green vegetables. They really enjoy carrots and lettuce, too! Usually, we feed the capybaras at three thirty. But we are cleaning their pool this afternoon, so today's feeding session will be delayed until four thirty p.m. Please come back and watch them eat. Thank you!<\/p><\/details><\/div>", "steps": [{"t": "choice", "q": "Sau <b>will<\/b> phải là gì?", "opts": ["động từ nguyên mẫu (be, start, …)", "động từ thêm -ed", "động từ thêm -ing"], "ans": 0, "why": {"1": "Không viết “will delayed”. Sau will luôn là động từ nguyên mẫu.", "2": "Không viết “will delaying”."}, "exp": "<b>will + V (nguyên mẫu)<\/b>. Với nghĩa bị động: <b>will be + V3<\/b>."}, {"t": "choice", "q": "Nghe lại phần cuối. Hôm nay buổi cho ăn thế nào?", "opts": ["bị hoãn lại (be delayed)", "bị hủy (be cancelled)", "bắt đầu sớm hơn (start earlier)"], "ans": 0, "why": {"1": "Buổi cho ăn vẫn diễn ra, chỉ là muộn hơn.", "2": "Cô ấy nói muộn hơn, không phải sớm hơn."}, "exp": "“Today's feeding session will <b>be delayed<\/b> until four thirty p.m.” — vì đang dọn hồ bơi."}, {"t": "choice", "q": "Bài nói nhắc 2 giờ: <b>three thirty<\/b> và <b>four thirty<\/b>. Giờ nào là đáp án?", "opts": ["4:30 p.m.", "3:30 p.m.", "3:40 p.m.", "4:13 p.m."], "ans": 0, "why": {"1": "3:30 là giờ cho ăn <b>thường ngày<\/b> (usually). Đề hỏi <b>today<\/b>.", "2": "thirty = 30, không phải 40 (forty).", "3": "thirty = 30, không phải 13 (thirteen)."}, "exp": "four thirty = 4 giờ 30. Hôm nay hoãn đến <b>4:30 p.m.<\/b>"}], "final": {"t": "input", "q": "Viết đáp án cho Question 4 (2 chỗ trống). Giờ có thể viết bằng số.", "line": "Today’s feeding session will [[~be delayed]] until [[~4:30|4:30 p.m.|4:30 pm|4:30 p.m|4:30pm|four thirty|four thirty p.m.|four thirty pm|4.30|4.30 pm|4.30 p.m.]].", "exp": "Đáp án: <b>be delayed<\/b>, <b>4:30 / four thirty (p.m.)<\/b>."}}]}, {"title": "Reading · Ngày hạ chí", "desc": "Đọc câu 1–4", "emoji": "☀️", "color": "#ff9600", "lessons": [{"no": 5, "icon": "1", "title": "Đọc · Câu 1", "points": 1.0, "topic": "Reading", "problem": "<b>Question 1.<\/b> True or False?<br>This year’s June solstice fell on the same day as Father’s Day.", "orig": "Read the following text. Do the tasks below the text.", "fig": "<div style=\"text-align:left;line-height:1.55;font-size:.95rem;max-width:560px\"><p style=\"margin:0 0 6px\"><b>[1]<\/b> Did you know that June 21, 2026, was a very special day? For one thing, it was Father’s Day. Not only did those celebrating Father’s Day get gifts, but they also enjoyed extra daylight this year. This was because it was the June solstice in the Northern Hemisphere, which marked the official start of summer. It was the longest day of the year for places north of the equator. However, if you live in the Southern Hemisphere, June 21 was the shortest day of the year and the start of winter.<\/p><p style=\"margin:0\"><b>[2]<\/b> People have celebrated the summer solstice for thousands of years. The most famous celebration happens at Stonehenge in England. Stonehenge is a massive, 4,000-year-old circle of giant stones. On this special day, the sun rises perfectly in line with these ancient stones. Every year, thousands of people gather there to watch this magical sunrise together.<\/p><\/div>", "steps": [{"t": "match", "q": "Đầu tiên hiểu từ khó nhé. Nối từ với nghĩa.", "pairs": [["solstice", "ngày hạ chí / đông chí"], ["fell on", "rơi vào (ngày)"], ["the same day", "cùng một ngày"], ["daylight", "ánh sáng ban ngày"]]}, {"t": "choice", "q": "Theo đoạn [1], Father’s Day năm 2026 là ngày nào?", "opts": ["June 21", "June 12", "June 1", "Không nói"], "ans": 0, "exp": "“June 21, 2026, was a very special day? For one thing, it was <b>Father’s Day<\/b>.”"}, {"t": "choice", "q": "Còn June solstice năm nay là ngày nào?", "opts": ["Cũng là June 21", "Ngày khác, sau Father’s Day", "Bài không nhắc"], "ans": 0, "why": {"1": "Đọc lại: “This was because <b>it was the June solstice<\/b>” — “it” chính là ngày June 21.", "2": "Bài có nhắc: “it was the June solstice in the Northern Hemisphere”."}, "exp": "“it” = June 21, 2026. Ngày đó vừa là Father’s Day, vừa là June solstice."}], "final": {"t": "choice", "q": "Câu “This year’s June solstice fell on the same day as Father’s Day” đúng hay sai?", "opts": ["True", "False"], "ans": 0, "keep_order": true, "why": {"1": "Cả hai đều rơi vào June 21, 2026 nên câu này <b>đúng<\/b>."}, "exp": "<b>True<\/b>: June 21, 2026 vừa là Father’s Day vừa là June solstice."}}, {"no": 6, "icon": "2", "title": "Đọc · Câu 2", "points": 1.0, "topic": "Reading", "problem": "<b>Question 2.<\/b> True or False?<br>On June 21, 2026, daytime was longer than nighttime in places south of the equator.", "orig": "Read the following text. Do the tasks below the text.", "fig": "<div style=\"text-align:left;line-height:1.55;font-size:.95rem;max-width:560px\"><p style=\"margin:0 0 6px\"><b>[1]<\/b> Did you know that June 21, 2026, was a very special day? For one thing, it was Father’s Day. Not only did those celebrating Father’s Day get gifts, but they also enjoyed extra daylight this year. This was because it was the June solstice in the Northern Hemisphere, which marked the official start of summer. It was the longest day of the year for places north of the equator. However, if you live in the Southern Hemisphere, June 21 was the shortest day of the year and the start of winter.<\/p><p style=\"margin:0\"><b>[2]<\/b> People have celebrated the summer solstice for thousands of years. The most famous celebration happens at Stonehenge in England. Stonehenge is a massive, 4,000-year-old circle of giant stones. On this special day, the sun rises perfectly in line with these ancient stones. Every year, thousands of people gather there to watch this magical sunrise together.<\/p><\/div>", "steps": [{"t": "info", "q": "Cùng xem Trái Đất được chia thế nào nhé!", "body": "• <b>equator<\/b> = đường xích đạo.<br>• <b>north of the equator<\/b> = phía bắc xích đạo = <b>Northern Hemisphere<\/b> (Bắc bán cầu), có Việt Nam.<br>• <b>south of the equator<\/b> = phía nam xích đạo = <b>Southern Hemisphere<\/b> (Nam bán cầu), ví dụ Úc."}, {"t": "choice", "q": "Câu hỏi nói <b>places south of the equator<\/b>. Đó là vùng nào trong bài?", "opts": ["Southern Hemisphere", "Northern Hemisphere", "England"], "ans": 0, "why": {"1": "Northern Hemisphere là phía <b>bắc<\/b> (north) xích đạo.", "2": "England nằm ở Bắc bán cầu."}}, {"t": "choice", "q": "Theo bài, ở Southern Hemisphere, June 21 là ngày gì?", "opts": ["the shortest day of the year — ngày ngắn nhất", "the longest day of the year — ngày dài nhất", "the start of summer — bắt đầu mùa hè"], "ans": 0, "why": {"1": "Ngày dài nhất là ở phía <b>bắc<\/b> xích đạo.", "2": "Ở Nam bán cầu, đó là bắt đầu <b>mùa đông<\/b> (winter)."}, "exp": "“if you live in the Southern Hemisphere, June 21 was <b>the shortest day<\/b> of the year and the start of winter.”"}, {"t": "choice", "q": "Ngày ngắn nhất trong năm nghĩa là ban ngày … so với ban đêm?", "opts": ["ngắn hơn", "dài hơn", "bằng nhau"], "ans": 0, "exp": "Ngày ngắn nhất (shortest day) → ban ngày ngắn, ban đêm dài."}], "final": {"t": "choice", "q": "Câu “On June 21, 2026, daytime was longer than nighttime in places south of the equator” đúng hay sai?", "opts": ["True", "False"], "ans": 1, "keep_order": true, "why": {"0": "Ở phía nam xích đạo, June 21 là <b>ngày ngắn nhất<\/b> trong năm, nên ban ngày ngắn hơn ban đêm."}, "exp": "<b>False<\/b>: south of the equator = Southern Hemisphere → shortest day."}}, {"no": 7, "icon": "3", "title": "Đọc · Câu 3", "points": 1.0, "topic": "Reading", "problem": "<b>Question 3.<\/b> The second paragraph is mainly about ________.<br>A. the beauty of the ancient stones of Stonehenge<br>B. the size of the sun on the first summer day<br>C. the most popular activity on the June solstice", "orig": "Read the following text. Do the tasks below the text.", "fig": "<div style=\"text-align:left;line-height:1.55;font-size:.95rem;max-width:560px\"><p style=\"margin:0 0 6px\"><b>[1]<\/b> Did you know that June 21, 2026, was a very special day? For one thing, it was Father’s Day. Not only did those celebrating Father’s Day get gifts, but they also enjoyed extra daylight this year. This was because it was the June solstice in the Northern Hemisphere, which marked the official start of summer. It was the longest day of the year for places north of the equator. However, if you live in the Southern Hemisphere, June 21 was the shortest day of the year and the start of winter.<\/p><p style=\"margin:0\"><b>[2]<\/b> People have celebrated the summer solstice for thousands of years. The most famous celebration happens at Stonehenge in England. Stonehenge is a massive, 4,000-year-old circle of giant stones. On this special day, the sun rises perfectly in line with these ancient stones. Every year, thousands of people gather there to watch this magical sunrise together.<\/p><\/div>", "steps": [{"t": "info", "q": "Câu hỏi “mainly about” = ý chính của cả đoạn.", "body": "Mẹo tìm ý chính:<br>• Đọc <b>câu đầu<\/b> và <b>câu cuối<\/b> của đoạn.<br>• Ý chính phải bao quát <b>cả đoạn<\/b>, không chỉ một chi tiết nhỏ.<br>• Loại phương án có chi tiết bài <b>không hề nói<\/b>."}, {"t": "choice", "q": "Câu đầu của đoạn [2] nói gì?", "opts": ["Con người đã kỷ niệm ngày hạ chí hàng nghìn năm", "Stonehenge có 4.000 viên đá", "Mặt trời rất to vào mùa hè"], "ans": 0, "why": {"1": "Đoạn nói Stonehenge <b>4.000 năm tuổi<\/b> (4,000-year-old), không phải 4.000 viên đá.", "2": "Bài không nói kích thước mặt trời."}, "exp": "“People have <b>celebrated the summer solstice<\/b> for thousands of years.”"}, {"t": "match", "q": "Mỗi câu trong đoạn [2] nói về điều gì? Nối nhé.", "pairs": [["The most famous celebration happens at Stonehenge", "Lễ kỷ niệm nổi tiếng nhất"], ["Stonehenge is a massive, 4,000-year-old circle", "Giới thiệu Stonehenge"], ["the sun rises perfectly in line with these stones", "Điều đặc biệt lúc mặt trời mọc"], ["thousands of people gather there", "Rất nhiều người đến xem"]]}, {"t": "choice", "q": "Phương án B “the size of the sun” có được nhắc trong đoạn không?", "opts": ["Không, bài không nói kích thước mặt trời", "Có, ở câu nói về mặt trời mọc"], "ans": 0, "why": {"1": "Câu đó nói vị trí mặt trời mọc <b>thẳng hàng<\/b> với các viên đá, không nói mặt trời to hay nhỏ."}}], "final": {"t": "choice", "q": "The second paragraph is mainly about ________.", "opts": ["A. the beauty of the ancient stones of Stonehenge", "B. the size of the sun on the first summer day", "C. the most popular activity on the June solstice"], "ans": 2, "keep_order": true, "why": {"0": "Đoạn có nhắc các viên đá nhưng không tả vẻ đẹp của chúng — đó chỉ là chi tiết, không phải ý chính.", "1": "Bài không nói kích thước mặt trời."}, "exp": "<b>C<\/b>: cả đoạn nói về lễ kỷ niệm nổi tiếng nhất ngày hạ chí — mọi người tụ họp ở Stonehenge ngắm mặt trời mọc."}}, {"no": 8, "icon": "4", "title": "Đọc · Câu 4", "points": 1.0, "topic": "Reading", "problem": "<b>Question 4.<\/b> Many people come to Stonehenge on the summer solstice to ________ at sunrise.<br>A. see 4,000 giant circles in England<br>B. observe the positioning of the sun<br>C. enjoy extra sunlight together", "orig": "Read the following text. Do the tasks below the text.", "fig": "<div style=\"text-align:left;line-height:1.55;font-size:.95rem;max-width:560px\"><p style=\"margin:0 0 6px\"><b>[1]<\/b> Did you know that June 21, 2026, was a very special day? For one thing, it was Father’s Day. Not only did those celebrating Father’s Day get gifts, but they also enjoyed extra daylight this year. This was because it was the June solstice in the Northern Hemisphere, which marked the official start of summer. It was the longest day of the year for places north of the equator. However, if you live in the Southern Hemisphere, June 21 was the shortest day of the year and the start of winter.<\/p><p style=\"margin:0\"><b>[2]<\/b> People have celebrated the summer solstice for thousands of years. The most famous celebration happens at Stonehenge in England. Stonehenge is a massive, 4,000-year-old circle of giant stones. On this special day, the sun rises perfectly in line with these ancient stones. Every year, thousands of people gather there to watch this magical sunrise together.<\/p><\/div>", "steps": [{"t": "choice", "q": "Câu nào trong đoạn [2] cho biết điều đặc biệt lúc mặt trời mọc ở Stonehenge?", "opts": ["the sun rises perfectly in line with these ancient stones", "Stonehenge is a massive, 4,000-year-old circle of giant stones", "they also enjoyed extra daylight this year"], "ans": 0, "why": {"1": "Câu này chỉ giới thiệu Stonehenge, không nói về lúc mặt trời mọc.", "2": "Câu này ở đoạn [1], nói về người mừng Father’s Day, không nói về Stonehenge."}, "exp": "“On this special day, the sun rises perfectly <b>in line with<\/b> these ancient stones.”"}, {"t": "match", "q": "Nối từ với nghĩa.", "pairs": [["observe", "quan sát, ngắm"], ["positioning", "vị trí"], ["in line with", "thẳng hàng với"], ["circle", "vòng tròn"]]}, {"t": "choice", "q": "Phương án A nói “4,000 giant circles”. Sai ở đâu?", "opts": ["Stonehenge là 1 vòng tròn đá 4.000 năm tuổi, không phải 4.000 vòng tròn", "Stonehenge không ở England", "Không sai, A đúng"], "ans": 0, "why": {"1": "Bài nói rõ: Stonehenge in England.", "2": "Đọc lại: “a massive, 4,000-year-old <b>circle<\/b>” — chỉ một vòng tròn."}, "exp": "4,000 là <b>số năm<\/b> (4,000-year-old), không phải số vòng tròn."}], "final": {"t": "choice", "q": "Many people come to Stonehenge on the summer solstice to ________ at sunrise.", "opts": ["A. see 4,000 giant circles in England", "B. observe the positioning of the sun", "C. enjoy extra sunlight together"], "ans": 1, "keep_order": true, "why": {"0": "Stonehenge là <b>một<\/b> vòng tròn đá 4.000 <b>năm tuổi<\/b>.", "2": "“extra daylight” ở đoạn [1] nói về người mừng Father’s Day ở Bắc bán cầu, không phải lý do đến Stonehenge."}, "exp": "<b>B<\/b>: họ đến ngắm mặt trời mọc thẳng hàng với các viên đá = quan sát <b>vị trí<\/b> của mặt trời."}}]}, {"title": "Reading · Lá thư về giờ Khoa học", "desc": "Đọc câu 5–8", "emoji": "✉️", "color": "#ce82ff", "lessons": [{"no": 9, "icon": "5", "title": "Đọc · Câu 5", "points": 1.0, "topic": "Reading (letter)", "problem": "<b>Question 5.<\/b> Chọn từ điền vào chỗ (5): A. see &nbsp; B. feel &nbsp; C. hear", "orig": "Read the following letter. Choose the best option (A, B, or C) to fill in the blank.", "fig": "<div style=\"text-align:left;line-height:1.55;font-size:.95rem;max-width:560px\"><p style=\"margin:0 0 4px\">Hi Nhat Linh,<\/p><p style=\"margin:0 0 4px\">I hope you're doing well. I have to tell you about my favourite subject this year: Science! Our teacher, Ms. Thao, is amazing. She makes every lesson <b style=\"background:#fff3c4;padding:0 3px;border-radius:4px\">(5)_____<\/b> like an adventure, and what’s more, she never gets angry at us. Yesterday, we did a crazy chemistry experiment in pairs. My (6)_____ partner, Khang, was so nervous that his hands were shaking! We had to mix a bright blue (7)_____ with a strange white powder. Suddenly, it started fizzing and bubbling into a giant purple foam! Khang jumped back in shock and let out a loud scream, which surprised everyone. (8)______, Ms. Thao just smiled and gave us a big thumbs-up for a successful experiment. The whole class had a very exciting time.<\/p><p style=\"margin:0\">What about you? How are your lessons this year?<br>Minh Thanh<\/p><\/div>", "steps": [{"t": "info", "q": "Nhìn kỹ cấu trúc quanh chỗ trống nhé.", "body": "“She <b>makes<\/b> every lesson (5)_____ like an adventure.”<br>• <b>make + người/vật + V (nguyên mẫu)<\/b> = làm cho … (cảm thấy, trở nên…)<br>• <b>feel like + danh từ<\/b> = cảm giác giống như …<br>Ví dụ: The game <b>feels like<\/b> a real trip."}, {"t": "match", "q": "Nối động từ với nghĩa.", "pairs": [["see", "nhìn thấy"], ["feel", "cảm thấy"], ["hear", "nghe thấy"], ["adventure", "cuộc phiêu lưu"]]}, {"t": "choice", "q": "Một tiết học “… like an adventure”. Động từ nào nói về <b>cảm giác<\/b> của học sinh khi học?", "opts": ["feel", "see", "hear"], "ans": 0, "why": {"1": "Không ai “nhìn thấy” tiết học giống một chuyến phiêu lưu — đây là cảm giác.", "2": "“hear like an adventure” không có nghĩa."}, "exp": "every lesson <b>feel like<\/b> an adventure = mỗi tiết học <b>có cảm giác như<\/b> một chuyến phiêu lưu."}], "final": {"t": "choice", "q": "She makes every lesson (5)_____ like an adventure.", "opts": ["A. see", "B. feel", "C. hear"], "ans": 1, "keep_order": true, "why": {"0": "make sth <b>feel like<\/b> … mới diễn tả cảm giác; “see like” không dùng.", "2": "“hear like an adventure” không có nghĩa."}, "exp": "<b>B. feel<\/b>: makes every lesson <b>feel like<\/b> an adventure."}}, {"no": 10, "icon": "6", "title": "Đọc · Câu 6", "points": 1.0, "topic": "Reading (letter)", "problem": "<b>Question 6.<\/b> Chọn từ điền vào chỗ (6): A. lab &nbsp; B. class &nbsp; C. team", "orig": "Read the following letter. Choose the best option (A, B, or C) to fill in the blank.", "fig": "<div style=\"text-align:left;line-height:1.55;font-size:.95rem;max-width:560px\"><p style=\"margin:0 0 4px\">Hi Nhat Linh,<\/p><p style=\"margin:0 0 4px\">I hope you're doing well. I have to tell you about my favourite subject this year: Science! Our teacher, Ms. Thao, is amazing. She makes every lesson (5)_____ like an adventure, and what’s more, she never gets angry at us. Yesterday, we did a crazy chemistry experiment in pairs. My <b style=\"background:#fff3c4;padding:0 3px;border-radius:4px\">(6)_____<\/b> partner, Khang, was so nervous that his hands were shaking! We had to mix a bright blue (7)_____ with a strange white powder. Suddenly, it started fizzing and bubbling into a giant purple foam! Khang jumped back in shock and let out a loud scream, which surprised everyone. (8)______, Ms. Thao just smiled and gave us a big thumbs-up for a successful experiment. The whole class had a very exciting time.<\/p><p style=\"margin:0\">What about you? How are your lessons this year?<br>Minh Thanh<\/p><\/div>", "steps": [{"t": "choice", "q": "Ngay trước đó bạn ấy kể: “we did a crazy chemistry <b>experiment in pairs<\/b>”. Vậy Khang là ai?", "opts": ["bạn cùng làm thí nghiệm theo cặp với Minh Thanh", "cô giáo dạy Khoa học", "đội trưởng của lớp"], "ans": 0, "why": {"1": "Cô giáo là Ms. Thao.", "2": "Bài không nói Khang là đội trưởng."}, "exp": "<b>in pairs<\/b> = theo cặp. Khang là bạn cặp đôi làm thí nghiệm."}, {"t": "match", "q": "Nối các cụm từ với nghĩa.", "pairs": [["lab partner", "bạn cùng làm thí nghiệm"], ["classmate", "bạn cùng lớp"], ["teammate", "đồng đội"], ["chemistry experiment", "thí nghiệm hóa học"]]}, {"t": "choice", "q": "<b>lab<\/b> là viết tắt của từ nào?", "opts": ["laboratory — phòng thí nghiệm", "label — nhãn dán", "library — thư viện"], "ans": 0, "exp": "<b>lab<\/b> = laboratory. <b>lab partner<\/b> là cụm từ quen thuộc: bạn cùng làm thí nghiệm."}], "final": {"t": "choice", "q": "My (6)_____ partner, Khang, was so nervous that his hands were shaking!", "opts": ["A. lab", "B. class", "C. team"], "ans": 0, "keep_order": true, "why": {"1": "Bạn cùng lớp là <b>classmate<\/b>; tiếng Anh không nói “class partner”.", "2": "Đồng đội là <b>teammate<\/b>; ở đây đang làm thí nghiệm theo cặp."}, "exp": "<b>A. lab<\/b>: lab partner = bạn cùng làm thí nghiệm."}}, {"no": 11, "icon": "7", "title": "Đọc · Câu 7", "points": 1.0, "topic": "Reading (letter)", "problem": "<b>Question 7.<\/b> Chọn từ điền vào chỗ (7): A. gas &nbsp; B. solid &nbsp; C. liquid", "orig": "Read the following letter. Choose the best option (A, B, or C) to fill in the blank.", "fig": "<div style=\"text-align:left;line-height:1.55;font-size:.95rem;max-width:560px\"><p style=\"margin:0 0 4px\">Hi Nhat Linh,<\/p><p style=\"margin:0 0 4px\">I hope you're doing well. I have to tell you about my favourite subject this year: Science! Our teacher, Ms. Thao, is amazing. She makes every lesson (5)_____ like an adventure, and what’s more, she never gets angry at us. Yesterday, we did a crazy chemistry experiment in pairs. My (6)_____ partner, Khang, was so nervous that his hands were shaking! We had to mix a bright blue <b style=\"background:#fff3c4;padding:0 3px;border-radius:4px\">(7)_____<\/b> with a strange white powder. Suddenly, it started fizzing and bubbling into a giant purple foam! Khang jumped back in shock and let out a loud scream, which surprised everyone. (8)______, Ms. Thao just smiled and gave us a big thumbs-up for a successful experiment. The whole class had a very exciting time.<\/p><p style=\"margin:0\">What about you? How are your lessons this year?<br>Minh Thanh<\/p><\/div>", "steps": [{"t": "match", "q": "Ôn lại 3 thể của chất nhé.", "pairs": [["gas", "chất khí"], ["solid", "chất rắn"], ["liquid", "chất lỏng"], ["powder", "bột"]]}, {"t": "choice", "q": "Họ trộn “a bright blue (7)_____” với <b>a strange white powder<\/b>. Bột (powder) là thể gì?", "opts": ["chất rắn", "chất lỏng", "chất khí"], "ans": 0, "exp": "Bột là chất rắn dạng hạt nhỏ. Vậy thứ còn lại nhiều khả năng là chất khác thể với nó."}, {"t": "choice", "q": "Thứ có màu <b>xanh dương sáng<\/b>, đem trộn với bột rồi <b>sủi bọt<\/b> (fizzing and bubbling). Đó là gì?", "opts": ["một chất lỏng, ví dụ dung dịch màu xanh", "một chất khí", "một cục đá"], "ans": 0, "why": {"1": "Khí thường không màu và khó “trộn” bằng tay trong giờ học.", "2": "Đá rắn trộn với bột thì không sủi bọt."}, "exp": "Trộn <b>chất lỏng<\/b> với bột → sủi bọt, nổi bọt (foam)."}], "final": {"t": "choice", "q": "We had to mix a bright blue (7)_____ with a strange white powder.", "opts": ["A. gas", "B. solid", "C. liquid"], "ans": 2, "keep_order": true, "why": {"0": "Chất khí không phải thứ có màu xanh mà các bạn đổ ra trộn với bột.", "1": "Bột đã là chất rắn; trộn hai chất rắn thì không sủi bọt."}, "exp": "<b>C. liquid<\/b>: chất lỏng màu xanh trộn với bột trắng → sủi bọt tím."}}, {"no": 12, "icon": "8", "title": "Đọc · Câu 8", "points": 1.0, "topic": "Reading (letter)", "problem": "<b>Question 8.<\/b> Chọn từ điền vào chỗ (8): A. Therefore &nbsp; B. Moreover &nbsp; C. However", "orig": "Read the following letter. Choose the best option (A, B, or C) to fill in the blank.", "fig": "<div style=\"text-align:left;line-height:1.55;font-size:.95rem;max-width:560px\"><p style=\"margin:0 0 4px\">Hi Nhat Linh,<\/p><p style=\"margin:0 0 4px\">I hope you're doing well. I have to tell you about my favourite subject this year: Science! Our teacher, Ms. Thao, is amazing. She makes every lesson (5)_____ like an adventure, and what’s more, she never gets angry at us. Yesterday, we did a crazy chemistry experiment in pairs. My (6)_____ partner, Khang, was so nervous that his hands were shaking! We had to mix a bright blue (7)_____ with a strange white powder. Suddenly, it started fizzing and bubbling into a giant purple foam! Khang jumped back in shock and let out a loud scream, which surprised everyone. <b style=\"background:#fff3c4;padding:0 3px;border-radius:4px\">(8)______<\/b>, Ms. Thao just smiled and gave us a big thumbs-up for a successful experiment. The whole class had a very exciting time.<\/p><p style=\"margin:0\">What about you? How are your lessons this year?<br>Minh Thanh<\/p><\/div>", "steps": [{"t": "match", "q": "Nối từ nối với nghĩa của nó.", "pairs": [["Therefore", "Vì vậy (kết quả)"], ["Moreover", "Hơn nữa (thêm ý)"], ["However", "Tuy nhiên (tương phản)"]]}, {"t": "choice", "q": "Trước chỗ trống: Khang <b>hét lên<\/b>, làm <b>mọi người bất ngờ<\/b>. Sau chỗ trống: cô Thao <b>chỉ mỉm cười<\/b> và giơ ngón cái khen. Hai ý này quan hệ thế nào?", "opts": ["Trái ngược nhau", "Ý sau là kết quả của ý trước", "Ý sau bổ sung thêm cùng chiều"], "ans": 0, "why": {"1": "Khang hét không phải lý do khiến cô mỉm cười khen.", "2": "Mọi người bất ngờ, còn cô thì bình tĩnh — hai phản ứng ngược nhau."}, "exp": "Mọi người giật mình ↔ cô Thao bình tĩnh mỉm cười: <b>tương phản<\/b>. Chú ý từ <b>just<\/b> (chỉ) cũng gợi ý điều đó."}], "final": {"t": "choice", "q": "Khang … let out a loud scream, which surprised everyone. (8)______, Ms. Thao just smiled and gave us a big thumbs-up.", "opts": ["A. Therefore", "B. Moreover", "C. However"], "ans": 2, "keep_order": true, "why": {"0": "Therefore chỉ kết quả; tiếng hét không phải lý do cô mỉm cười.", "1": "Moreover thêm ý cùng chiều; ở đây hai ý trái ngược."}, "exp": "<b>C. However<\/b>: mọi người giật mình, <b>tuy nhiên<\/b> cô Thao chỉ mỉm cười."}}]}, {"title": "Writing · Viết câu từ gợi ý", "desc": "Viết câu 1–2 · 6 điểm", "emoji": "✍️", "color": "#58cc02", "lessons": [{"no": 13, "icon": "1", "title": "Viết · Câu 1", "points": 3.0, "topic": "Writing", "problem": "<b>Question 1.<\/b> Viết câu hoàn chỉnh từ gợi ý (tối đa 15 từ):<br><b>Remember / turn / light / before / leave / save / electric //<\/b>", "orig": "Write complete sentences with the given cues. You must write NO MORE THAN fifteen words for each sentence.<br><i>Example: We / have / make / quick / decide / yesterday // → We had to make a quick decision yesterday.<\/i>", "steps": [{"t": "info", "q": "Viết câu từ gợi ý: mỗi từ có thể phải đổi dạng và thêm từ nhỏ (to, the, …).", "body": "Cách làm:<br>1. Hiểu nghĩa cả câu: <i>Hãy nhớ tắt đèn trước khi rời đi để tiết kiệm điện.<\/i><br>2. Chọn đúng dạng động từ, số ít/số nhiều, từ loại.<br>3. Đầu câu viết hoa, cuối câu có dấu chấm."}, {"t": "choice", "q": "“Hãy nhớ <b>phải<\/b> tắt đèn” (việc sắp làm). Sau <b>Remember<\/b> dùng dạng nào?", "opts": ["Remember to turn …", "Remember turning …", "Remember turn …"], "ans": 0, "why": {"1": "<b>remember + V-ing<\/b> = nhớ là <b>đã<\/b> làm việc gì (trong quá khứ).", "2": "Thiếu <b>to<\/b>: remember to do something."}, "exp": "<b>remember to + V<\/b> = nhớ phải làm (việc chưa làm)."}, {"t": "choice", "q": "“tắt đèn” nói thế nào?", "opts": ["turn off the lights", "turn on the lights", "turn the light", "turn out of the lights"], "ans": 0, "why": {"1": "<b>turn on<\/b> = bật. Để tiết kiệm điện thì phải tắt.", "2": "Thiếu <b>off<\/b>, và đèn trong nhà thường nhiều → <b>the lights<\/b>.", "3": "Không có cụm “turn out of”."}, "exp": "<b>turn off the lights<\/b> = <b>turn the lights off<\/b> (cả hai đều đúng)."}, {"t": "choice", "q": "Sau giới từ <b>before<\/b>, động từ <b>leave<\/b> đổi thành gì?", "opts": ["before leaving / before you leave", "before leave", "before to leave", "before left"], "ans": 0, "why": {"1": "Sau giới từ, động từ phải thêm <b>-ing<\/b> (hoặc dùng cả mệnh đề: you leave).", "2": "Không dùng “before to + V”.", "3": "Câu đang nói chung, không dùng quá khứ."}, "exp": "<b>before + V-ing<\/b> hoặc <b>before + S + V<\/b>: before leaving = before you leave."}, {"t": "input", "q": "“tiết kiệm <b>điện<\/b>”: sau động từ <b>save<\/b> cần một danh từ. Danh từ của <b>electric<\/b> là gì?", "line": "to save [[~electricity]]", "hint": "electric (tính từ) → electric<b>ity<\/b> (danh từ).", "exp": "<b>electric<\/b> (adj) → <b>electricity<\/b> (n) = điện. <b>to save<\/b> = để tiết kiệm (chỉ mục đích)."}], "final": {"t": "tiles", "q": "Ghép thành câu hoàn chỉnh (có thẻ thừa!).", "ans": ["Remember", "to", "turn", "off", "the", "lights", "before", "leaving", "to", "save", "electricity."], "tiles": ["Remember", "to", "turn", "off", "the", "lights", "before", "leaving", "you", "leave", "to", "save", "electricity.", "turning", "light", "electric", "on"], "alts": [["Remember", "to", "turn", "off", "the", "lights", "before", "you", "leave", "to", "save", "electricity."], ["Remember", "to", "turn", "the", "lights", "off", "before", "leaving", "to", "save", "electricity."], ["Remember", "to", "turn", "the", "lights", "off", "before", "you", "leave", "to", "save", "electricity."]], "hint": "Remember to + V … before + V-ing … to save + danh từ.", "exp": "Remember to <b>turn off the lights<\/b> before <b>leaving / you leave<\/b> to save electricity. (cũng đúng: turn the lights off)"}}, {"no": 14, "icon": "2", "title": "Viết · Câu 2", "points": 3.0, "topic": "Writing", "problem": "<b>Question 2.<\/b> Viết câu hoàn chỉnh từ gợi ý (tối đa 15 từ):<br><b>childhood, / Lan / usual / go / jog / mom / evening //<\/b>", "orig": "Write complete sentences with the given cues. You must write NO MORE THAN fifteen words for each sentence.<br><i>Example: We / have / make / quick / decide / yesterday // → We had to make a quick decision yesterday.<\/i>", "steps": [{"t": "choice", "q": "Câu nói về <b>childhood<\/b> (thời thơ ấu) của Lan. Động từ chính phải chia ở thì nào?", "opts": ["Quá khứ đơn", "Hiện tại đơn", "Tương lai đơn"], "ans": 0, "why": {"1": "Thời thơ ấu đã qua rồi, không phải thói quen hiện tại.", "2": "Thời thơ ấu là quá khứ."}, "exp": "Chuyện đã xảy ra trong quá khứ → <b>quá khứ đơn<\/b>."}, {"t": "choice", "q": "Gợi ý bắt đầu bằng “childhood,”. Thêm giới từ nào phía trước?", "opts": ["In / During (her) childhood,", "On childhood,", "At childhood,"], "ans": 0, "why": {"1": "Dùng <b>on<\/b> với ngày (on Monday), không dùng với một giai đoạn.", "2": "<b>at<\/b> dùng với giờ, thời điểm (at 7 o’clock)."}, "exp": "<b>In / During<\/b> + khoảng thời gian: In her childhood = Hồi nhỏ."}, {"t": "input", "q": "<b>usual<\/b> là tính từ. Để bổ nghĩa cho động từ (thói quen), đổi thành trạng từ:", "line": "Lan [[~usually]] went …", "hint": "Thêm đuôi -ly.", "exp": "<b>usually<\/b> (thường xuyên) đứng <b>trước<\/b> động từ thường: Lan usually went …"}, {"t": "input", "q": "Quá khứ của động từ bất quy tắc <b>go<\/b> là gì?", "line": "go → [[~went]]", "exp": "go – <b>went<\/b> – gone."}, {"t": "choice", "q": "“đi chạy bộ” nói thế nào?", "opts": ["went jogging / went for a jog", "went jog", "went to jogging", "went jogged"], "ans": 0, "why": {"1": "Sau go dùng <b>V-ing<\/b> cho hoạt động thể thao: go swimming, go jogging.", "2": "Không có “to” trước V-ing: go jogging.", "3": "Chỉ chia quá khứ một lần ở go → went."}, "exp": "<b>go + V-ing<\/b> (go jogging) hoặc <b>go for a + N<\/b> (go for a jog)."}, {"t": "choice", "q": "“với mẹ của bạn ấy … <b>mỗi buổi tối<\/b>”", "opts": ["with her mom every evening", "with her mom on evening", "with mom her at the evening"], "ans": 0, "why": {"1": "Thiếu mạo từ, và buổi tối chung chung dùng <b>in the evening<\/b> hoặc <b>every evening<\/b>.", "2": "Tính từ sở hữu <b>her<\/b> đứng trước danh từ: her mom."}, "exp": "<b>with her mom every evening<\/b> (hoặc <b>in the evening<\/b>)."}], "final": {"t": "tiles", "q": "Ghép thành câu hoàn chỉnh (có thẻ thừa!).", "ans": ["In", "her", "childhood,", "Lan", "usually", "went", "jogging", "with", "her", "mom", "every", "evening."], "tiles": ["In", "During", "her", "childhood,", "Lan", "usually", "went", "jogging", "for", "a", "jog", "with", "her", "mom", "every", "in", "the", "evening.", "usual", "go", "on"], "alts": [["In", "her", "childhood,", "Lan", "usually", "went", "jogging", "with", "her", "mom", "in", "the", "evening."], ["In", "her", "childhood,", "Lan", "usually", "went", "for", "a", "jog", "with", "her", "mom", "every", "evening."], ["In", "her", "childhood,", "Lan", "usually", "went", "for", "a", "jog", "with", "her", "mom", "in", "the", "evening."], ["In", "childhood,", "Lan", "usually", "went", "jogging", "with", "her", "mom", "every", "evening."], ["In", "childhood,", "Lan", "usually", "went", "jogging", "with", "her", "mom", "in", "the", "evening."], ["In", "childhood,", "Lan", "usually", "went", "for", "a", "jog", "with", "her", "mom", "every", "evening."], ["In", "childhood,", "Lan", "usually", "went", "for", "a", "jog", "with", "her", "mom", "in", "the", "evening."], ["During", "her", "childhood,", "Lan", "usually", "went", "jogging", "with", "her", "mom", "every", "evening."], ["During", "her", "childhood,", "Lan", "usually", "went", "jogging", "with", "her", "mom", "in", "the", "evening."], ["During", "her", "childhood,", "Lan", "usually", "went", "for", "a", "jog", "with", "her", "mom", "every", "evening."], ["During", "her", "childhood,", "Lan", "usually", "went", "for", "a", "jog", "with", "her", "mom", "in", "the", "evening."], ["During", "childhood,", "Lan", "usually", "went", "jogging", "with", "her", "mom", "every", "evening."], ["During", "childhood,", "Lan", "usually", "went", "jogging", "with", "her", "mom", "in", "the", "evening."], ["During", "childhood,", "Lan", "usually", "went", "for", "a", "jog", "with", "her", "mom", "every", "evening."], ["During", "childhood,", "Lan", "usually", "went", "for", "a", "jog", "with", "her", "mom", "in", "the", "evening."]], "hint": "In/During … childhood, Lan + trạng từ tần suất + động từ quá khứ + go V-ing + with her mom + buổi tối.", "exp": "<b>In / During (her) childhood<\/b>, Lan usually <b>went jogging / for a jog<\/b> with her mom <b>every evening / in the evening<\/b>."}}]}]}</script>
+<script>
+"use strict";
+/* =====================================================================
+   Mimo Duo engine — Duolingo-style lessons generated by the gen_duo skill.
+   Content lives in the JSON spec above; do not edit the engine per exam.
+   ===================================================================== */
+const SPEC=JSON.parse(document.getElementById('spec').textContent);
+const KEY=SPEC.storage_key||('mimo_duo_'+(SPEC.title||'game'));
+const PKEY='mimo_duo_profile';
+const MAXH=5, HEARTS=SPEC.hearts!==false, SEQ=(SPEC.unlock||'sequential')==='sequential';
+const REGEN=(SPEC.heart_regen_min||10)*60000, REFILL=30, GOAL=SPEC.daily_goal||30;
+const COLORS=['#8b5cf6','#0ea5e9','#f97316','#ec4899','#10b981','#6366f1','#eab308','#ef4444','#14b8a6','#a855f7'];
+const OFF=[0,48,72,48,0,-48,-72,-48];
+const AVATARS=['🦁','🐼','🐰','🦊','🐸','🐯','🐨','🐧','🦄','🐙'];
+const app=document.getElementById('app');
+
+/* ---------------- storage ---------------- */
+function load(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}}
+const DEF=()=>({xp:0,gems:20,hearts:MAXH,heartTs:Date.now(),streak:0,lastDay:'',daily:{day:'',xp:0},done:{},tests:{},
+  checks:0,firstOk:0,leaves:0,leaveSec:0,leaveLog:[],hist:[],sound:true,voice:true});
+let P=Object.assign(DEF(),load(KEY));
+let PR=Object.assign({name:'',avatar:''},load(PKEY));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}};
+const saveP=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PR))}catch(e){}};
+
+/* ---------------- helpers ---------------- */
+function h(tag,props,...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(props||{})){
+    if(v==null||v===false)continue;
+    if(k==='class')e.className=v;else if(k==='html')e.innerHTML=v;else if(k==='style')e.style.cssText=v;
+    else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else e.setAttribute(k,v);
+  }
+  for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(c))}
+  return e;
+}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fr=(w,n,d)=>`<span class="mx">${w!==''&&w!=null?`<b class="mw">${w}</b>`:''}<span class="fr"><span>${n}</span><span>${d}</span></span></span>`;
+/* {3/4} or {2 3/4} -> stacked fraction / mixed number */
+const T=s=>String(s==null?'':s).replace(/\{(?:(\d+) )?(\d+)\/(\d+)\}/g,(m,w,n,d)=>fr(w,n,d));
+const fmtPts=n=>String(Math.round((+n||0)*100)/100).replace('.',',');
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const pad2=n=>String(n).padStart(2,'0');
+const dayStr=d=>d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());
+const today=()=>dayStr(new Date());
+const yesterday=()=>dayStr(new Date(Date.now()-864e5));
+const mmss=s=>Math.floor(s/60)+':'+pad2(s%60);
+const dur=s=>s<60?s+' giây':s<3600?Math.round(s/60)+' phút':(Math.floor(s/3600)+' giờ '+Math.round(s%3600/60)+' phút');
+const when=t=>{const d=new Date(t);return pad2(d.getDate())+'/'+pad2(d.getMonth()+1)+' '+pad2(d.getHours())+':'+pad2(d.getMinutes())};
+function hex(c){c=c.replace('#','');if(c.length===3)c=c.split('').map(x=>x+x).join('');const n=parseInt(c,16);return [(n>>16)&255,(n>>8)&255,n&255]}
+const darken=(c,f=.78)=>{const [r,g,b]=hex(c);return `rgb(${Math.round(r*f)},${Math.round(g*f)},${Math.round(b*f)})`};
+
+/* ---------------- sound ---------------- */
+let AC=null;
+function beep(f=660,d=.12,type='sine',vol=.12){
+  if(!P.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(vol,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);
+    o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}
+}
+const sTap=()=>beep(520,.05,'sine',.06);
+const sOk=()=>{beep(660);setTimeout(()=>beep(990,.16),90)};
+const sBad=()=>beep(170,.25,'square',.05);
+const sWin=()=>[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*130));
+
+/* ---------------- Mimo mascot ---------------- */
+const MIMO_SVG=`<svg viewBox="0 0 120 120" aria-hidden="true">
+<ellipse cx="60" cy="114" rx="32" ry="5" fill="#00000022"/>
+<path d="M60 20 Q64 8 72 6" stroke="#6d28d9" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="73" cy="6" r="5.5" fill="#facc15"/>
+<g class="a-down"><ellipse cx="18" cy="78" rx="7" ry="12" fill="#7c3aed" transform="rotate(20 18 78)"/><ellipse cx="102" cy="78" rx="7" ry="12" fill="#7c3aed" transform="rotate(-20 102 78)"/></g>
+<g class="a-up"><ellipse cx="16" cy="46" rx="7" ry="13" fill="#7c3aed" transform="rotate(-28 16 46)"/><ellipse cx="104" cy="46" rx="7" ry="13" fill="#7c3aed" transform="rotate(28 104 46)"/></g>
+<ellipse cx="44" cy="108" rx="11" ry="6" fill="#6d28d9"/><ellipse cx="76" cy="108" rx="11" ry="6" fill="#6d28d9"/>
+<path d="M60 18 C92 18 104 44 104 70 C104 96 86 108 60 108 C34 108 16 96 16 70 C16 44 28 18 60 18Z" fill="#8b5cf6"/>
+<path d="M30 40 C36 28 48 24 56 24" stroke="#ffffff55" stroke-width="5" fill="none" stroke-linecap="round"/>
+<ellipse cx="60" cy="86" rx="26" ry="17" fill="#c4b5fd"/>
+<circle cx="32" cy="70" r="6" fill="#f9a8d4" opacity=".85"/><circle cx="88" cy="70" r="6" fill="#f9a8d4" opacity=".85"/>
+<g class="e-open"><circle cx="45" cy="54" r="12" fill="#fff"/><circle cx="75" cy="54" r="12" fill="#fff"/><g class="pupil"><circle cx="47" cy="56" r="6" fill="#1e1b4b"/><circle cx="77" cy="56" r="6" fill="#1e1b4b"/><circle cx="49" cy="53" r="2" fill="#fff"/><circle cx="79" cy="53" r="2" fill="#fff"/></g></g>
+<g class="e-happy" stroke="#1e1b4b" stroke-width="4" fill="none" stroke-linecap="round"><path d="M35 56 Q45 44 55 56"/><path d="M65 56 Q75 44 85 56"/></g>
+<g class="e-sad" stroke="#1e1b4b" stroke-width="3.5" stroke-linecap="round"><path d="M34 39 L54 44"/><path d="M86 39 L66 44"/></g>
+<path class="m-idle" d="M50 72 Q60 80 70 72" stroke="#1e1b4b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<path class="m-happy" d="M46 70 Q60 92 74 70 Z" fill="#be123c" stroke="#1e1b4b" stroke-width="3" stroke-linejoin="round"/>
+<path class="m-sad" d="M50 79 Q60 70 70 79" stroke="#1e1b4b" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+<ellipse class="m-think" cx="63" cy="75" rx="5" ry="6" fill="#1e1b4b"/>
+</svg>`;
+const mascot=(sz,mood)=>h('div',{class:'mimo mood-'+(mood||'idle'),style:sz?`width:${sz}px;height:${sz}px`:null,html:MIMO_SVG});
+function setMood(el,m){if(!el)return;el.className='mimo';void el.offsetWidth;el.className='mimo mood-'+(m||'idle')}
+
+/* ---------------- Vietnamese voice ---------------- */
+let VI=null;
+function loadVoices(){try{VI=speechSynthesis.getVoices().find(v=>/^vi/i.test(v.lang))||null}catch(e){}}
+if('speechSynthesis' in window){loadVoices();try{speechSynthesis.onvoiceschanged=loadVoices}catch(e){}}
+function toSpeech(html){
+  const d=document.createElement('div');d.innerHTML=T(html);
+  d.querySelectorAll('.mx').forEach(mx=>{const w=mx.querySelector('.mw');const f=mx.querySelectorAll('.fr>span');
+    mx.replaceWith(' '+(w?w.textContent+' và ':'')+(f.length===2?f[0].textContent+' phần '+f[1].textContent:'')+' ')});
+  d.querySelectorAll('input').forEach(i=>i.replaceWith(' chỗ trống '));
+  return d.textContent.replace(/\p{Extended_Pictographic}|️|‍/gu,'')
+    .replace(/×/g,' nhân ').replace(/ : /g,' chia ').replace(/÷/g,' chia ').replace(/−/g,' trừ ').replace(/\+/g,' cộng ')
+    .replace(/=\s*\?/g,' bằng bao nhiêu?').replace(/=/g,' bằng ').replace(/≤/g,' bé hơn hoặc bằng ').replace(/≥/g,' lớn hơn hoặc bằng ')
+    .replace(/</g,' bé hơn ').replace(/>/g,' lớn hơn ').replace(/cm²/g,' xăng-ti-mét vuông').replace(/m²/g,' mét vuông')
+    .replace(/\bcm\b/g,' xăng-ti-mét').replace(/\bkm\b/g,' ki-lô-mét').replace(/\bkg\b/g,' ki-lô-gam').replace(/\s+/g,' ');
+}
+function speak(html){
+  if(!P.voice||!('speechSynthesis' in window))return;
+  const txt=toSpeech(html);if(!txt.trim())return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(txt);u.lang=SPEC.tts_lang||'vi-VN';if(VI)u.voice=VI;u.rate=1;u.pitch=1.15;speechSynthesis.speak(u)}catch(e){}
+}
+const hush=()=>{try{speechSynthesis.cancel()}catch(e){}};
+const spk=fn=>h('button',{class:'spk',title:'Nghe đọc',onclick:e=>{e.stopPropagation();const v=P.voice;P.voice=true;fn();P.voice=v}},'🔊');
+
+/* ---------------- figures ---------------- */
+function ldPlan(a,b){
+  const ds=String(a).split('').map(Number);const plan=[];let idx=0,p=0;
+  do{p=p*10+ds[idx];idx++}while(p<b&&idx<ds.length);
+  for(;;){const q=Math.floor(p/b),r=p-q*b;plan.push({p,q,r,end:idx-1});if(idx>=ds.length)break;p=r*10+ds[idx];idx++}
+  return {ds,plan};
+}
+/* Vietnamese short-form long division after k partial divisions are done */
+function ldFig(a,b,k){
+  const {ds,plan}=ldPlan(a,b),N=ds.length;
+  const rows=[{s:ds.join(''),end:N-1,hl:k===0?[0,plan[0].end]:null}];
+  for(let i=1;i<=Math.min(k,plan.length-1);i++)rows.push({s:String(plan[i-1].r)+ds[plan[i].end],end:plan[i].end,hl:i===k?'all':null});
+  if(k>=plan.length)rows.push({s:String(plan[plan.length-1].r),end:N-1});
+  let cells='';
+  rows.forEach(r=>{const st=r.end-r.s.length+1;for(let j=0;j<N;j++){const ch=(j>=st&&j<=r.end)?r.s[j-st]:'';
+    const hl=r.hl==='all'?(ch!==''):(r.hl&&j>=r.hl[0]&&j<=r.hl[1]);cells+=`<div class="ldc${hl?' hl':''}">${ch}</div>`}});
+  const q=plan.slice(0,k).map(x=>x.q).join('')+(k<plan.length?'?':'');
+  return `<div class="ld"><div class="ldl" style="grid-template-columns:repeat(${N},1.2em)">${cells}</div><div class="ldr"><div class="dv">${b}</div><div class="qt">${q}</div></div></div>`;
+}
+function figHTML(f){
+  if(!f||typeof f!=='string')return '';
+  let m=f.match(/^ld:(\d+):(\d+)(?::(\d+))?$/);if(m)return ldFig(+m[1],+m[2],m[3]==null?0:+m[3]);
+  const IM=SPEC.images||{};
+  if(/^img:[\w.-]+$/.test(f))return `<img alt="" src="${IM[f.slice(4)]||''}">`;
+  return T(f).replace(/src="img:([\w.-]+)"/g,(x,k)=>`src="${IM[k]||''}"`);
+}
+
+/* ---------------- generators: expand {gen:...} into normal exercises ---------------- */
+const GEN={
+  longdiv(g){
+    const a=+g.a,b=+g.b,{ds,plan}=ldPlan(a,b);
+    return plan.map((st,k)=>{
+      let q;
+      if(k===0)q=plan[0].end>0?`Đặt tính rồi chia từ trái sang phải. Vì ${ds.slice(0,plan[0].end).join('')} &lt; ${b} nên lấy <b>${st.p}</b> chia cho <b>${b}</b>.`
+        :`Đặt tính rồi chia từ trái sang phải. Lấy <b>${st.p}</b> chia cho <b>${b}</b>.`;
+      else q=`Hạ <b>${ds[st.end]}</b> xuống, được <b>${st.p}</b>. Chia tiếp cho <b>${b}</b>.`+(st.p<b?` (${st.p} &lt; ${b} nên thương có chữ số 0.)`:'');
+      let hint;
+      if(b<10)hint=`Nhớ bảng nhân ${b}: ${b} × ${st.q} = ${b*st.q} ≤ ${st.p}, còn ${b} × ${st.q+1} = ${b*(st.q+1)} &gt; ${st.p}.`;
+      else{const pw=Math.pow(10,String(b).length-1),br=Math.round(b/pw)*pw;
+        hint=`Làm tròn ${b} ≈ ${br} để ước lượng: ${st.p} : ${br} ≈ ${Math.floor(st.p/br)}. Thử nhân lại: ${b} × ${st.q} = ${b*st.q}, ${b} × ${st.q+1} = ${b*(st.q+1)}.`}
+      return {t:'input',q,fig:`ld:${a}:${b}:${k}`,line:`${st.p} : ${b} được [[${st.q}]], dư [[${st.r}]]`,hint,
+        exp:`${b} × ${st.q} = ${b*st.q}; ${st.p} − ${b*st.q} = ${st.r}.`+(k<plan.length-1?'':' Hết chữ số để hạ, vậy đã chia xong!')};
+    });
+  }
+};
+const expand=steps=>(steps||[]).flatMap(s=>s&&s.gen?(GEN[s.gen]?GEN[s.gen](s):[]):[s]);
+
+/* ---------------- content model ---------------- */
+const UNITS=SPEC.units.map((u,ui)=>Object.assign({},u,{ui,color:u.color||COLORS[ui%COLORS.length]}));
+const LESSONS=[];
+UNITS.forEach(u=>{u.items=(u.lessons||[]).map((l,li)=>{
+  const L=Object.assign({},l,{ui:u.ui,li,unit:u,id:l.id||(l.no!=null?'q'+l.no:`u${u.ui}l${li}`)});
+  L.name=l.title||(l.no!=null?'Câu '+l.no:'Bài '+(li+1));L.ex=expand(l.steps);L.gi=LESSONS.length;LESSONS.push(L);return L})});
+const r3=x=>Math.round(x*1000)/1000;
+const TOTALPTS=SPEC.total_points||r3(LESSONS.reduce((s,l)=>s+(+l.points||0),0));
+const unlocked=l=>!SEQ||l.gi===0||!!P.done[l.id]||!!P.done[LESSONS[l.gi-1].id];
+const curLesson=()=>LESSONS.find(l=>!P.done[l.id]&&unlocked(l))||null;
+const unitDone=u=>u.items.every(l=>P.done[l.id]);
+const donePts=()=>r3(LESSONS.reduce((s,l)=>s+(P.done[l.id]?(+l.points||0):0),0));
+
+/* ---------------- hearts / xp / streak ---------------- */
+function regen(){
+  if(!HEARTS)return;const now=Date.now();
+  if(P.hearts>=MAXH){P.hearts=MAXH;P.heartTs=now;return}
+  const n=Math.floor((now-P.heartTs)/REGEN);
+  if(n>0){P.hearts=Math.min(MAXH,P.hearts+n);P.heartTs+=n*REGEN;if(P.hearts>=MAXH)P.heartTs=now;save()}
+}
+function loseHeart(){regen();if(P.hearts>=MAXH)P.heartTs=Date.now();P.hearts=Math.max(0,P.hearts-1)}
+const streakNow=()=>(P.lastDay===today()||P.lastDay===yesterday())?P.streak:0;
+function addXP(x){
+  P.xp+=x;const t=today();
+  if(P.daily.day!==t)P.daily={day:t,xp:0};P.daily.xp+=x;
+  if(P.lastDay!==t){P.streak=P.lastDay===yesterday()?P.streak+1:1;P.lastDay=t}
+}
+
+/* ---------------- tab-leave tracking (stored only, never penalised) ---------------- */
+let hiddenAt=0,unloading=false;
+addEventListener('pagehide',()=>{unloading=true});
+addEventListener('beforeunload',()=>{unloading=true});
+addEventListener('pageshow',()=>{unloading=false;hiddenAt=0});
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){
+    if(unloading||hiddenAt)return;
+    hiddenAt=Date.now();P.leaves++;
+    const inL=!!(L&&L.active);if(inL)L.leaves++;
+    P.leaveLog.push({t:hiddenAt,where:inL?(L.test?L.test.title:L.les.name):scrName(),sec:null});
+    if(P.leaveLog.length>300)P.leaveLog=P.leaveLog.slice(-300);
+    save();hush();
+  }else if(hiddenAt){
+    const s=Math.max(0,Math.round((Date.now()-hiddenAt)/1000));hiddenAt=0;P.leaveSec+=s;
+    const e=P.leaveLog[P.leaveLog.length-1];if(e&&e.sec==null)e.sec=s;
+    save();updLeaves(true);if(screen==='me'&&!(L&&L.el))renderProfile();
+  }
+});
+/* show the tab-leave count everywhere it is visible (top bar chip + lesson header) */
+function updLeaves(bump){
+  document.querySelectorAll('.st-l .lvn').forEach(e=>e.textContent=String(P.leaves));
+  if(L&&L.lv){L.lv.textContent='🚪 '+(L.active?L.leaves+'/'+P.leaves:P.leaves);
+    if(bump){L.lv.classList.remove('bump');void L.lv.offsetWidth;L.lv.classList.add('bump')}}
+}
+const scrName=()=>({map:'Bản đồ',test:'Trang thi thử',me:'Hồ sơ',onb:'Màn chào'})[screen]||screen;
+
+/* ---------------- modal / confetti ---------------- */
+function modal(...kids){
+  const m=h('div',{class:'modal'}),b=h('div',{class:'mbox'},...kids);m.append(b);document.body.append(m);
+  const close=()=>m.remove();m.addEventListener('click',e=>{if(e.target===m)close()});return close;
+}
+function confetti(n=40){const em=['🎉','⭐','✨','💜','🎊','🌟'];
+  for(let i=0;i<n;i++){const c=h('div',{class:'conf',style:`left:${Math.random()*100}vw;animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.6}s`},pick(em));
+    document.body.append(c);setTimeout(()=>c.remove(),4800)}}
+
+/* ======================= screens ======================= */
+let screen='map';
+function topBar(){
+  regen();
+  const st=streakNow();
+  return h('header',{class:'top'},
+    h('div',{class:'brand'},h('span',{class:'mini mimo mood-idle',html:MIMO_SVG}),h('span',{class:'bt'},SPEC.short||SPEC.title||'Mimo')),
+    h('div',{class:'stats'},
+      h('button',{class:'chip st-f'+(st?'':' off'),title:'Chuỗi ngày học liên tiếp',onclick:()=>info('🔥 Chuỗi ngày',`Bạn đã học <b>${st}</b> ngày liên tiếp. Mỗi ngày hoàn thành ít nhất 1 bài để giữ chuỗi nhé!`)},'🔥',String(st)),
+      h('button',{class:'chip st-g',title:'Đá quý',onclick:()=>info('💎 Đá quý',`Bạn có <b>${P.gems}</b> đá quý. Hoàn thành bài để nhận thêm. Dùng ${REFILL} 💎 để hồi đầy tim.`)},'💎',String(P.gems)),
+      HEARTS?h('button',{class:'chip st-h',title:'Tim',onclick:heartsInfo},'❤️',String(P.hearts)):null,
+      h('button',{class:'chip st-l',title:'Số lần rời khỏi tab',onclick:()=>info('🚪 Rời khỏi tab',`Bạn đã rời khỏi tab game <b>${P.leaves}</b> lần (tổng ${dur(P.leaveSec)} ở ngoài).<br>Mimo chỉ ghi lại để bố mẹ/thầy cô xem, <b>không trừ điểm</b>. Xem chi tiết ở tab Hồ sơ.`)},'🚪',h('span',{class:'lvn'},String(P.leaves))),
+      h('button',{class:'chip st-x',title:'Điểm kinh nghiệm',onclick:()=>info('⚡ XP',`Tổng XP: <b>${P.xp}</b>. Hôm nay: <b>${P.daily.day===today()?P.daily.xp:0}</b> / ${GOAL} XP.`)},'⚡',String(P.xp))));
+}
+function info(t,html){modal(h('h2',{},t),h('p',{html}),h('button',{class:'btn',onclick:e=>e.target.closest('.modal').remove()},'OK'))}
+function heartsInfo(){
+  regen();
+  const full=P.hearts>=MAXH,mins=Math.ceil((REGEN-(Date.now()-P.heartTs))/60000);
+  let close;
+  close=modal(h('h2',{},'❤️ '+P.hearts+' / '+MAXH+' tim'),
+    h('p',{html:full?'Tim đã đầy! Mỗi lần trả lời sai sẽ mất 1 tim.':`Tim tiếp theo sẽ hồi sau khoảng <b>${mins} phút</b>.`}),
+    full?null:h('button',{class:'btn blue',disabled:P.gems<REFILL?'':null,onclick:()=>{P.gems-=REFILL;P.hearts=MAXH;P.heartTs=Date.now();save();close();rerender()}},`Hồi đầy tim · 💎 ${REFILL}`),
+    h('button',{class:'btn ghost',onclick:()=>close()},'Đóng'));
+}
+function tabs(cur){
+  const t=(ic,lb,k,fn)=>h('button',{class:'tab'+(cur===k?' on':''),onclick:()=>{sTap();fn()}},h('span',{class:'ti'},ic),lb);
+  return h('nav',{class:'tabs'},t('🏠','HỌC','map',()=>renderMap(true)),t('📝','THI THỬ','test',renderTestTab),t('👤','HỒ SƠ','me',renderProfile));
+}
+const rerender=()=>{if(screen==='map')renderMap();else if(screen==='test')renderTestTab();else if(screen==='me')renderProfile()};
+
+/* ---------------- map ---------------- */
+function renderMap(scroll){
+  screen='map';app.innerHTML='';app.append(topBar());
+  const main=h('main',{class:'map'});
+  const cur=curLesson(),pts=donePts();
+  const hm=h('div',{class:'hm mimo mood-idle',html:MIMO_SVG});
+  main.append(h('div',{class:'hello'},hm,h('div',{class:'grow'},
+    h('h2',{},`${PR.avatar||'👋'} Chào ${PR.name||'bạn'}!`),
+    h('div',{class:'small'},`${SPEC.title||''} · đã học ${LESSONS.filter(l=>P.done[l.id]).length}/${LESSONS.length} câu · ${fmtPts(pts)}/${fmtPts(TOTALPTS)} điểm`),
+    h('div',{class:'meter g'},h('i',{style:`width:${TOTALPTS?Math.round(100*pts/TOTALPTS):0}%`})))));
+  UNITS.forEach(u=>{
+    const sec=h('section',{class:'unit',style:`--uc:${u.color};--ud:${darken(u.color)}`});
+    sec.append(h('div',{class:'ubanner'},h('div',{},h('div',{class:'uk'},`Phần ${u.ui+1}`+(u.desc?' · '+u.desc:'')),h('div',{class:'ut'},(u.emoji?u.emoji+' ':'')+u.title)),
+      h('button',{class:'ubtn',onclick:()=>openTestPop(u)},'📝 KIỂM TRA')));
+    const path=h('div',{class:'path'});
+    u.items.forEach((l,i)=>{
+      const x=OFF[i%OFF.length],row=nodeRow(l,x,cur);
+      if(i===Math.min(2,u.items.length-1)){const side=x>0?'left':'right';row.append(h('div',{class:'pmimo mimo mood-idle',style:`position:absolute;${side}:max(4%,calc(50% - 210px))`,html:MIMO_SVG}))}
+      path.append(row);
+    });
+    path.append(chestRow(u,OFF[u.items.length%OFF.length]));
+    sec.append(path);main.append(sec);
+  });
+  main.append(h('div',{class:'foot-note'},'Mimo · học từng bước nhỏ mỗi ngày 💜'));
+  app.append(main,tabs('map'));
+  if(scroll){const c=app.querySelector('.node.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),30);else scrollTo(0,0)}
+}
+function nodeRow(l,x,cur){
+  const st=P.done[l.id],un=unlocked(l);
+  const row=h('div',{class:'nrow'});
+  const b=h('button',{class:'node'+(st?' done':'')+(un?'':' locked')+(l===cur?' cur':''),style:`--x:${x}px`,'aria-label':l.name,onclick:e=>{e.stopPropagation();togglePop(row,()=>lessonPop(l,un))}},
+    h('span',{class:'nl'},!un?'🔒':st?'✓':String(l.icon||l.no||l.li+1)),
+    st&&st.perfect?h('span',{class:'crown'},'👑'):null,
+    h('span',{class:'nno'},l.name));
+  if(l===cur)b.append(h('span',{class:'tip'},P.done[l.id]?'ÔN LẠI':'BẮT ĐẦU'));
+  row.append(b);return row;
+}
+function chestRow(u,x){
+  const un=!SEQ||unitDone(u),t=P.tests['u'+u.ui];
+  const row=h('div',{class:'nrow'});
+  row.append(h('button',{class:'node chest'+(t?' done':'')+(un?'':' locked'),style:`--x:${x}px`,onclick:e=>{e.stopPropagation();togglePop(row,()=>testPop(u,un))}},
+    h('span',{class:'nl'},t?'🏆':un?'🎁':'🔒'),h('span',{class:'nno'},'Kiểm tra')));
+  return row;
+}
+function togglePop(row,make){
+  const old=document.querySelector('.pop'),same=old&&old.parentNode===row;
+  if(old)old.remove();if(same)return;sTap();row.append(make());
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.pop')&&!e.target.closest('.node')){const p=document.querySelector('.pop');if(p)p.remove()}});
+function lessonPop(l,un){
+  const st=P.done[l.id];
+  const nsteps=l.ex.length+1;
+  return h('div',{class:'pop'+(un?'':' lk')},
+    h('div',{class:'pt'},l.name+(l.topic?' · '+l.topic:'')),
+    l.problem?h('div',{class:'pp',html:T(l.problem)}):null,
+    h('div',{class:'pm'},`${l.points!=null?fmtPts(l.points)+' điểm · ':''}${nsteps} bước`+(st?` · đã học ${st.n} lần`:'')),
+    un?h('button',{class:'btn white',onclick:()=>startLesson(l,st?'practice':'learn')},st?'Luyện lại +5 XP':'Bắt đầu +10 XP')
+      :h('div',{},'🔒 Hoàn thành câu trước để mở khóa nhé!'));
+}
+function testPop(u,un){
+  const t=P.tests['u'+u.ui],mx=u.items.reduce((s,l)=>s+(+l.points||0),0);
+  return h('div',{class:'pop'+(un?'':' lk')},
+    h('div',{class:'pt'},`Kiểm tra Phần ${u.ui+1}`),
+    h('div',{class:'pp'},`Làm lại ${u.items.length} câu hỏi chính như đi thi: không gợi ý, không mất tim.`),
+    h('div',{class:'pm'},t?`Kỷ lục: ${fmtPts(t.best)}/${fmtPts(mx)} điểm`:`Tối đa ${fmtPts(mx)} điểm`),
+    un?h('button',{class:'btn white',onclick:()=>openTest(u)},'Bắt đầu kiểm tra +XP'):h('div',{},'🔒 Học xong các câu của phần này để mở khóa.'));
+}
+function openTestPop(u){
+  const un=!SEQ||unitDone(u);
+  if(un)openTest(u);else info('📝 Kiểm tra Phần '+(u.ui+1),'Học xong tất cả các câu của phần này để mở khóa bài kiểm tra nhé!');
+}
+function testOf(u){
+  const ls=u?u.items:LESSONS;
+  return {key:u?'u'+u.ui:'all',title:u?`Kiểm tra Phần ${u.ui+1}`:'Thi thử toàn bộ đề',items:ls.map(l=>({ex:l.final,les:l,final:true}))};
+}
+const openTest=u=>startLesson(null,'test',testOf(u));
+
+/* ---------------- test tab ---------------- */
+function renderTestTab(){
+  screen='test';app.innerHTML='';app.append(topBar());
+  const m=h('main',{class:'page'});
+  m.append(h('div',{class:'row'},mascot(86),h('div',{class:'grow'},h('h2',{style:'margin:0'},'Thi thử'),
+    h('div',{class:'small'},'Làm các câu hỏi chính như khi đi thi: không gợi ý, không mất tim. Câu nào đúng ngay lần đầu mới được tính điểm.'))));
+  const card=(title,sub,t,mx,fn,lock)=>h('div',{class:'card'},h('div',{class:'row'},h('div',{class:'grow'},h('h3',{},title),h('div',{class:'small'},sub),
+      t?h('div',{class:'small'},`🏆 Kỷ lục ${fmtPts(t.best)}/${fmtPts(mx)} · lần gần nhất ${fmtPts(t.last)} (${when(t.t)})`):null),
+    h('button',{class:'btn sm',disabled:lock?'':null,onclick:fn},lock?'🔒':'Bắt đầu')));
+  m.append(card('📋 Toàn bộ đề',`${LESSONS.length} câu · ${fmtPts(TOTALPTS)} điểm`,P.tests.all,TOTALPTS,()=>openTest(null),false));
+  UNITS.forEach(u=>{const mx=u.items.reduce((s,l)=>s+(+l.points||0),0),lock=SEQ&&!unitDone(u);
+    m.append(card(`${u.emoji||'📝'} Phần ${u.ui+1}: ${u.title}`,`${u.items.length} câu · ${fmtPts(mx)} điểm`+(lock?' · học xong phần này để mở':''),P.tests['u'+u.ui],mx,()=>openTest(u),lock))});
+  app.append(m,tabs('test'));scrollTo(0,0);
+}
+
+/* ---------------- profile ---------------- */
+function renderProfile(){
+  screen='me';app.innerHTML='';app.append(topBar());
+  const m=h('main',{class:'page'});
+  const nDone=LESSONS.filter(l=>P.done[l.id]).length,acc=P.checks?Math.round(100*P.firstOk/P.checks):0;
+  const best=P.tests.all;
+  m.append(h('div',{class:'row'},h('div',{style:'font-size:3.2rem'},PR.avatar||'🙂'),h('div',{class:'grow'},h('h2',{style:'margin:0'},PR.name||'Bạn nhỏ'),h('div',{class:'small'},SPEC.title||'')),
+    h('button',{class:'btn ghost sm',onclick:()=>onboarding(true)},'✏️ Sửa')));
+  const sg=(e,v,l)=>h('div',{class:'sg'},h('span',{class:'se'},e),h('div',{},h('b',{},String(v)),h('span',{},l)));
+  m.append(h('div',{class:'sgrid'},
+    sg('🔥',streakNow(),'ngày liên tiếp'),sg('⚡',P.xp,'tổng XP'),sg('💎',P.gems,'đá quý'),HEARTS?sg('❤️',P.hearts+'/'+MAXH,'tim'):null,
+    sg('✅',nDone+'/'+LESSONS.length,'câu đã học'),sg('🎯',acc+'%','đúng ngay lần đầu'),
+    sg('📘',fmtPts(donePts())+'/'+fmtPts(TOTALPTS),'điểm đã ôn'),sg('🏆',best?fmtPts(best.best)+'/'+fmtPts(TOTALPTS):'—','thi thử cao nhất'),
+    sg('🚪',P.leaves+' lần',`rời tab · ${dur(P.leaveSec)}`)));
+  const dx=P.daily.day===today()?P.daily.xp:0;
+  m.append(h('div',{class:'card'},h('h3',{},'🎯 Mục tiêu hôm nay'),h('div',{class:'small'},`${dx} / ${GOAL} XP`),h('div',{class:'meter'},h('i',{style:`width:${Math.min(100,Math.round(100*dx/GOAL))}%`}))));
+  const lg=P.leaveLog.slice(-15).reverse();
+  m.append(h('div',{class:'card'},h('h3',{},'🚪 Lịch sử rời khỏi tab'),
+    h('div',{class:'small'},`Tổng cộng ${P.leaves} lần, ${dur(P.leaveSec)} ở ngoài. Chỉ ghi lại để phụ huynh/thầy cô xem, không trừ điểm.`),
+    lg.length?h('table',{class:'log'},h('tr',{},h('th',{},'Lúc'),h('th',{},'Đang ở'),h('th',{},'Rời bao lâu')),
+      lg.map(e=>h('tr',{},h('td',{},when(e.t)),h('td',{},e.where),h('td',{},e.sec==null?'…':dur(e.sec))))):h('p',{class:'small'},'Chưa rời tab lần nào. 👍')));
+  const hs=P.hist.slice(-15).reverse();
+  if(hs.length)m.append(h('div',{class:'card'},h('h3',{},'📒 Bài đã làm gần đây'),h('table',{class:'log'},
+    h('tr',{},h('th',{},'Lúc'),h('th',{},'Bài'),h('th',{},'Kết quả'),h('th',{},'Rời tab')),
+    hs.map(e=>h('tr',{},h('td',{},when(e.t)),h('td',{},e.name),h('td',{},e.mode==='test'?`${fmtPts(e.score)}/${fmtPts(e.max)} điểm`:`${e.acc}% · ${e.mist} lỗi`),h('td',{},String(e.leaves)))))));
+  const sw=(lb,k)=>h('div',{class:'tgl'},h('span',{},lb),h('button',{class:'sw'+(P[k]?' on':''),onclick:e=>{P[k]=!P[k];save();e.currentTarget.classList.toggle('on',P[k]);if(!P.voice)hush()}}));
+  m.append(h('div',{class:'card'},h('h3',{},'⚙️ Cài đặt'),sw('🔈 Âm thanh hiệu ứng','sound'),sw('🗣️ Mimo đọc đề (giọng tiếng Việt)','voice'),
+    h('button',{class:'btn bad wide',style:'margin-top:14px',onclick:()=>{let c;c=modal(mascot(100,'sad'),h('h2',{},'Học lại từ đầu?'),h('p',{},'Toàn bộ XP, tim, chuỗi ngày, kết quả và lịch sử rời tab của game này sẽ bị xóa.'),
+      h('button',{class:'btn bad',onclick:()=>{const s=P.sound,v=P.voice;P=DEF();P.sound=s;P.voice=v;save();c();renderMap(true)}},'Xóa và học lại'),h('button',{class:'btn ghost',onclick:()=>c()},'Hủy'))}},'Học lại từ đầu')));
+  app.append(m,tabs('me'));scrollTo(0,0);
+}
+
+/* ---------------- onboarding ---------------- */
+function onboarding(edit){
+  screen='onb';app.innerHTML='';
+  let av=PR.avatar||AVATARS[0];
+  const inp=h('input',{class:'tinput',placeholder:'Tên của bạn',maxlength:'24',value:PR.name||''});
+  const avs=h('div',{class:'avs'});
+  AVATARS.forEach(a=>{const b=h('button',{class:a===av?'sel':'',onclick:()=>{av=a;avs.querySelectorAll('button').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');sTap()}},a);avs.append(b)});
+  const go=()=>{PR.name=inp.value.trim()||'bạn';PR.avatar=av;saveP();renderMap(true)};
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+  app.append(h('div',{class:'onb'},mascot(140,'happy'),h('h1',{},edit?'Sửa hồ sơ':'Chào bạn! Mình là Mimo 👋'),
+    h('p',{},edit?'Đổi tên và bạn đồng hành nhé.':`Cùng mình ôn ${SPEC.title||'bài'} theo từng bước nhỏ nhé! Bạn tên là gì?`),inp,
+    h('p',{class:'small'},'Chọn bạn đồng hành:'),avs,h('button',{class:'btn wide',onclick:go},edit?'Lưu':'Bắt đầu học')));
+  if(!edit)speak(`Chào bạn! Mình là Mimo. Cùng mình ôn bài theo từng bước nhỏ nhé!`);
+}
+
+/* ======================= lesson engine ======================= */
+let L=null;
+const HEAD={choice:'Chọn đáp án đúng',input:'Điền vào chỗ trống',tiles:'Sắp xếp các thẻ',match:'Nối các cặp tương ứng',info:'Mẹo của Mimo'};
+const PRAISE=['Tuyệt vời!','Chính xác!','Giỏi quá!','Xuất sắc!','Đúng rồi!','Hay lắm!'];
+const OOPS=['Chưa đúng rồi, xem đáp án bên dưới nhé.','Ôi, sai mất rồi! Mimo sẽ hỏi lại câu này sau.','Không sao, mình học từ lỗi sai nào!'];
+
+function startLesson(les,mode,test){
+  if(L&&L.el)L.el.remove();
+  regen();
+  if(HEARTS&&mode==='learn'&&P.hearts<=0){outOfHearts(false);return}
+  const items=test?test.items:[...les.ex.map(ex=>({ex,les})),{ex:les.final,les,final:true}];
+  L={mode,les,test,queue:items.map(x=>Object.assign({},x)),orig:items.length,pos:0,okN:0,mist:0,soft:0,hint:0,combo:0,
+    fc:0,fok:0,t0:Date.now(),leaves:0,score:0,max:test?r3(test.items.reduce((s,it)=>s+(+it.les.points||0),0)):0,results:[],phase:'answer',active:true};
+  const pop=document.querySelector('.pop');if(pop)pop.remove();
+  const el=h('div',{class:'lesson'});
+  L.bar=h('i');L.hearts=h('div',{class:'lh'});L.lv=h('div',{class:'lh lv',title:'Số lần rời khỏi tab (bài này / tổng)'});
+  el.append(h('div',{class:'lhead'},h('button',{class:'xbtn',title:'Thoát',onclick:quitAsk},'✕'),h('div',{class:'pbar'},L.bar),L.lv,L.hearts));
+  L.body=h('div',{class:'lbody'});L.foot=h('div',{class:'lfoot'});
+  el.append(L.body,L.foot);L.el=el;
+  document.body.append(el);document.body.classList.add('noscroll');
+  showItem();
+}
+function updHead(){
+  const p=L.mode==='test'?L.pos/L.queue.length:L.okN/L.orig;
+  L.bar.style.width=Math.round(100*Math.min(1,p))+'%';
+  updLeaves();
+  L.hearts.textContent=(HEARTS&&L.mode==='learn')?'❤️ '+P.hearts:(L.mode==='test'?'📝 '+(L.pos+1)+'/'+L.queue.length:'💪');
+}
+function probCard(les,noFig){
+  const c=h('div',{class:'prob'+(L.probHidden?' hid':'')});
+  c.append(h('div',{class:'ph'},h('span',{class:'pk'},les.name+(les.points!=null?' · '+fmtPts(les.points)+' điểm':'')),
+    les.problem?spk(()=>speak(les.problem)):null,
+    h('button',{class:'ptog',title:'Ẩn/hiện đề',onclick:()=>{L.probHidden=!L.probHidden;c.classList.toggle('hid',L.probHidden)}},'▾')),
+    h('div',{class:'pb'},les.problem?h('div',{class:'ptext',html:T(les.problem)}):null,les.fig&&!noFig?h('div',{class:'fig',html:figHTML(les.fig)}):null,
+      les.orig?h('details',{class:'orig'},h('summary',{},'Đề gốc'),h('div',{html:T(les.orig)})):null));
+  return c;
+}
+function showItem(){
+  const it=L.queue[L.pos],ex=it.ex,les=it.les;L.phase='answer';
+  updHead();
+  const body=L.body;body.innerHTML='';body.scrollTop=0;
+  const inner=h('div',{class:'linner'});body.append(inner);
+  if(les.problem||les.fig)inner.append(probCard(les,!!ex.fig));
+  const tags=h('div',{class:'etags'});
+  if(it.retry)tags.append(h('span',{class:'tag re'},'↻ LÀM LẠI'));
+  if(it.final&&L.mode!=='test')tags.append(h('span',{class:'tag fin'},'⭐ ĐÁP SỐ CỦA ĐỀ'));
+  inner.append(tags,h('div',{class:'eh'},ex.head||HEAD[ex.t]||''));
+  L.mimo=mascot();L.bub=h('div',{class:'bub',html:T(ex.q||'')});
+  L.bub.append(spk(()=>speak(ex.q||'')));
+  inner.append(h('div',{class:'say'},L.mimo,L.bub));
+  if(ex.fig)inner.append(h('div',{class:'fig',html:figHTML(ex.fig)}));
+  const area=h('div',{class:'area'});inner.append(area);
+  L.ctl=renderEx(ex,area,updFoot);
+  footAnswer(ex);
+  if(P.voice)speak((L.pos===0&&les.problem&&L.mode!=='test'?les.problem+'. ':'')+(ex.q||''));
+}
+function footAnswer(ex){
+  const f=L.foot;f.className='lfoot';f.innerHTML='';
+  const left=h('div',{class:'fleft'});
+  if(ex.t!=='info'){
+    if(ex.hint&&L.mode!=='test')left.append(h('button',{class:'btn ghost',title:'Gợi ý',onclick:()=>showHint(ex)},'💡'));
+    left.append(h('button',{class:'btn ghost',onclick:giveUp},L.mode==='test'?'Bỏ qua':'Không biết'));
+  }
+  L.chk=h('button',{class:'btn ok',onclick:doCheck},ex.t==='info'?'Tiếp tục':'Kiểm tra');
+  f.append(h('div',{class:'finner'},left,L.chk));updFoot();
+}
+function updFoot(){if(L&&L.chk&&L.phase==='answer')L.chk.disabled=!L.ctl.ready()}
+function showHint(ex){L.hint++;L.bub.className='bub think';L.bub.innerHTML=T('💡 '+ex.hint);L.bub.append(spk(()=>speak(ex.hint)));setMood(L.mimo,'think');speak(ex.hint)}
+function nudge(msg){
+  L.bub.className='bub think';L.bub.innerHTML=T('🤔 '+msg);setMood(L.mimo,'think');speak(msg);
+  L.chk.classList.remove('shake');void L.chk.offsetWidth;L.chk.classList.add('shake');
+}
+function doCheck(){
+  if(!L||!L.active)return;
+  if(L.phase==='fb'){next();return}
+  const it=L.queue[L.pos],ex=it.ex;
+  if(ex.t==='info'){L.okN++;next();return}
+  if(!L.ctl.ready())return;
+  const r=L.ctl.check();
+  if(r.res==='form'){nudge(r.msg);return}
+  judge(r.res==='ok',r);
+}
+function giveUp(){if(L&&L.active&&L.phase==='answer')judge(false,{res:'bad',skipped:true})}
+function judge(ok,r){
+  const it=L.queue[L.pos],ex=it.ex,first=!it.retry;
+  L.ctl.lock(ok);L.phase='fb';
+  if(first){L.fc++;P.checks++}
+  if(ok){
+    if(first){L.fok++;P.firstOk++}
+    L.okN++;L.combo++;sOk();setMood(L.mimo,'happy');
+    if(L.mode==='test'&&first)L.score=Math.round((L.score+(+it.les.points||0))*1000)/1000;
+  }else{
+    L.mist++;L.combo=0;sBad();setMood(L.mimo,'sad');
+    if(HEARTS&&L.mode==='learn'){loseHeart();L.hearts.classList.remove('pulse');void L.hearts.offsetWidth;L.hearts.classList.add('pulse')}
+    if(L.mode!=='test')L.queue.push(Object.assign({},it,{retry:true}));
+  }
+  if(L.mode==='test')L.results.push({les:it.les,ok});
+  save();updHead();feedback(ok,ex,r);
+}
+function feedback(ok,ex,r){
+  const f=L.foot;f.className='lfoot '+(ok?'ok':'bad');f.innerHTML='';
+  const fb=h('div',{class:'fb'},h('div',{class:'fbt'},h('span',{class:'fbi'},ok?'✔':'✖'),ok?pick(PRAISE):(r.skipped?'Cùng xem đáp án nhé':'Chưa đúng rồi')));
+  if(!ok){const a=L.ctl.answer();if(a)fb.append(h('div',{class:'fba'},h('b',{},'Đáp án đúng: '),h('span',{html:a})))}
+  if(!ok&&r.why)fb.append(h('div',{class:'fbx',html:T(r.why)}));
+  if(ex.exp)fb.append(h('div',{class:'fbx',html:T(ex.exp)}));
+  if(ok&&L.combo>=3)fb.append(h('div',{class:'combo'},`🔥 ${L.combo} câu đúng liên tiếp!`));
+  if(!ok&&L.mode!=='test')fb.append(h('div',{class:'fbx'},'↻ Mimo sẽ hỏi lại câu này ở cuối bài.'));
+  const b=h('button',{class:'btn '+(ok?'ok':'bad'),onclick:next},'Tiếp tục');
+  f.append(h('div',{class:'finner'},fb,b));
+  speak(ok?pick(PRAISE):(r.why||'Chưa đúng rồi.'));
+  setTimeout(()=>{try{L.foot.scrollIntoView({block:'end'})}catch(e){}},30);
+}
+function next(){
+  if(!L)return;
+  L.pos++;
+  if(HEARTS&&L.mode==='learn'&&P.hearts<=0&&L.pos<L.queue.length){outOfHearts(true);return}
+  if(L.pos>=L.queue.length)finishLesson();else showItem();
+}
+function outOfHearts(mid){
+  regen();
+  const mins=Math.ceil((REGEN-(Date.now()-P.heartTs))/60000);
+  const done=LESSONS.filter(l=>P.done[l.id]);
+  let close;
+  const quit=()=>{close();closeLesson();renderMap(true)};
+  close=modal(mascot(110,'sad'),h('h2',{},'Hết tim rồi! 💔'),
+    h('p',{html:`Tim tự hồi 1 ❤️ sau khoảng <b>${mins} phút</b>. Hoặc bạn có thể:`}),
+    h('button',{class:'btn blue',disabled:P.gems<REFILL?'':null,onclick:()=>{P.gems-=REFILL;P.hearts=MAXH;P.heartTs=Date.now();save();close();
+      if(mid){updHead();showItem()}else startLesson(curLesson()||LESSONS[0],'learn')}},`Hồi đầy tim · 💎 ${REFILL} (bạn có ${P.gems})`),
+    done.length?h('button',{class:'btn ok',onclick:()=>{close();closeLesson();startLesson(pick(done),'practice')}},'Luyện bài cũ để nhận +1 ❤️'):null,
+    h('button',{class:'btn ghost',onclick:mid?quit:()=>close()},mid?'Thoát bài':'Để sau'));
+}
+function quitAsk(){
+  if(!L)return;
+  if(!L.active){closeLesson();renderMap(true);return}
+  let c;c=modal(mascot(100,'sad'),h('h2',{},'Khoan đã!'),h('p',{},'Nếu thoát bây giờ, tiến độ của bài này sẽ mất đó.'),
+    h('button',{class:'btn',onclick:()=>c()},'Học tiếp'),h('button',{class:'btn ghost',onclick:()=>{c();closeLesson();rerenderAfter()}},'Thoát'));
+}
+function rerenderAfter(){if(screen==='test')renderTestTab();else if(screen==='me')renderProfile();else renderMap(true)}
+function closeLesson(){if(L&&L.el)L.el.remove();L=null;document.body.classList.remove('noscroll');hush()}
+function finishLesson(){
+  const sec=Math.round((Date.now()-L.t0)/1000),acc=L.fc?Math.round(100*L.fok/L.fc):100;
+  const perfect=L.mist===0&&L.hint===0&&L.soft===0;
+  let xp=0,gems=0,heart=0,title,name;
+  if(L.mode==='test'){
+    name=L.test.title;
+    xp=10+Math.round(20*(L.max?L.score/L.max:0));gems=L.score>=L.max*.8?10:3;
+    const t=P.tests[L.test.key];P.tests[L.test.key]={best:Math.max(t?t.best:0,L.score),last:L.score,max:L.max,t:Date.now()};
+    title=L.max&&L.score/L.max>=.8?'Xuất sắc! 🏆':'Hoàn thành bài thi!';
+  }else{
+    name=L.les.name;const first=!P.done[L.les.id];
+    xp=(L.mode==='learn'?10:5)+(perfect?5:0);gems=first?(perfect?10:5):(perfect?2:1);
+    if(L.mode==='practice'&&HEARTS&&P.hearts<MAXH){P.hearts++;heart=1;if(P.hearts>=MAXH)P.heartTs=Date.now()}
+    const d=P.done[L.les.id]||{n:0,best:0,perfect:false};
+    P.done[L.les.id]={n:d.n+1,best:Math.max(d.best,acc),perfect:d.perfect||perfect,t:Date.now()};
+    title=perfect?'Hoàn hảo! 👑':'Hoàn thành bài học!';
+  }
+  P.gems+=gems;addXP(xp);
+  P.hist.push({t:Date.now(),name,mode:L.mode,sec,acc,mist:L.mist,hint:L.hint,leaves:L.leaves,score:L.score,max:L.max});
+  if(P.hist.length>300)P.hist=P.hist.slice(-300);
+  save();L.active=false;L.bar.style.width='100%';
+  const inner=h('div',{class:'linner res'});
+  const m=mascot(0,'happy');m.classList.add('dance');
+  const box=(lb,v,c)=>h('div',{class:'sbox',style:`--c:${c}`},h('div',{class:'sl'},lb),h('div',{class:'sv'},v));
+  inner.append(m,h('h1',{},title),h('div',{class:'small'},name),
+    h('div',{class:'boxes'},box('TỔNG XP','⚡ '+xp,'#eab308'),
+      L.mode==='test'?box('ĐIỂM',`${fmtPts(L.score)}/${fmtPts(L.max)}`,'#8b5cf6'):box('CHÍNH XÁC','🎯 '+acc+'%','#22c55e'),
+      box('THỜI GIAN','⏱ '+mmss(sec),'#0ea5e9'),box('RỜI TAB','🚪 '+L.leaves,'#94a3b8')),
+    h('div',{style:'font-weight:900'},`+${gems} 💎`+(heart?' · +1 ❤️':'')+(streakNow()?` · 🔥 ${streakNow()} ngày`:'')));
+  if(L.mode==='test')inner.append(h('div',{class:'rlist'},L.results.map(r=>h('span',{class:r.ok?'y':'n'},(r.ok?'✓ ':'✗ ')+r.les.name))));
+  L.body.innerHTML='';L.body.append(inner);
+  const f=L.foot;f.className='lfoot';f.innerHTML='';
+  const wasTest=L.mode==='test';
+  f.append(h('div',{class:'finner',style:'justify-content:flex-end'},h('button',{class:'btn',onclick:()=>{closeLesson();if(wasTest&&screen==='test')renderTestTab();else renderMap(true)}},'Tiếp tục')));
+  sWin();confetti();speak(title.replace(/[^\p{L}\s!]/gu,''));
+}
+
+/* ======================= exercise types ======================= */
+function renderEx(ex,area,onCh){
+  const f={choice:exChoice,input:exInput,tiles:exTiles,match:exMatch}[ex.t]||exInfo;
+  return f(ex,area,onCh);
+}
+function exInfo(ex,area){
+  if(ex.body)area.append(h('div',{class:'info',html:T(ex.body)}));
+  return {ready:()=>true,check:()=>({res:'ok'}),lock(){},answer:()=>'',fill(){}};
+}
+function exChoice(ex,area,onCh){
+  let sel=-1,locked=false;
+  const wrap=h('div',{class:'opts'+(ex.cols?' c'+ex.cols:'')});
+  /* options are shuffled on every render unless keep_order; indices below stay the ORIGINAL ones */
+  const order=ex.keep_order?ex.opts.map((o,i)=>i):shuffle(ex.opts.map((o,i)=>i));
+  const btns=[],disp=[];
+  order.forEach((i,k)=>{const o=ex.opts[i];const b=h('button',{class:'opt',onclick:()=>{if(locked)return;sel=i;btns.forEach(x=>x&&x.classList.toggle('sel',x===b));sTap();onCh()}},
+    h('span',{class:'k'},String(k+1)),h('span',{class:'ot',html:figHTML(String(o))}));btns[i]=b;disp.push(b);wrap.append(b)});
+  area.append(wrap);
+  return {ready:()=>sel>=0,
+    check:()=>({res:sel===ex.ans?'ok':'bad',why:ex.why?ex.why[sel]:null}),
+    lock:ok=>{locked=true;btns.forEach(b=>b.disabled=true);if(sel>=0)btns[sel].classList.add(ok?'right':'wrong')},
+    answer:()=>figHTML(String(ex.opts[ex.ans])),
+    fill:()=>btns[ex.ans].click(),fillWrong:()=>btns[(ex.ans+1)%btns.length].click(),
+    key:k=>{const n=+k;if(n>=1&&n<=disp.length)disp[n-1].click()}};
+}
+/* ---- blanks: [[12]] [[12,5|12.5]] [[3/4]] [[2 1/3]] [[~text|alt]] ---- */
+function specNum(x){x=String(x).trim();return x.includes(',')?Number(x.replace(/\./g,'').replace(',','.')):Number(x)}
+function userNums(s){
+  s=String(s).replace(/\s/g,'').replace(/−/g,'-');if(!s)return [];const c=[];
+  if(/^-?\d+$/.test(s))c.push(+s);
+  if(/^-?\d+[.,]\d+$/.test(s))c.push(+s.replace(',','.'));
+  if(/^-?\d{1,3}([.,]\d{3})+$/.test(s))c.push(+s.replace(/[.,]/g,''));
+  if(/^-?\d{1,3}(\.\d{3})+,\d+$/.test(s))c.push(+s.replace(/\./g,'').replace(',','.'));
+  if(/^-?\d{1,3}(,\d{3})+\.\d+$/.test(s))c.push(+s.replace(/,/g,''));
+  if(/^-?[.,]\d+$/.test(s))c.push(+s.replace(',','.'));
+  return c.filter(x=>isFinite(x));
+}
+const norm=s=>String(s).trim().toLowerCase().replace(/\s+/g,' ');
+const strip=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d');
+function parseBlank(s){
+  s=s.trim();let m;
+  if(s[0]==='~')return {k:'text',alts:s.slice(1).split('|').map(x=>x.trim())};
+  if((m=s.match(/^(\d+)\s+(\d+)\/(\d+)$/)))return {k:'mixed',w:+m[1],n:+m[2],d:+m[3]};
+  if((m=s.match(/^(\d+)\/(\d+)$/)))return {k:'frac',n:+m[1],d:+m[2]};
+  const raw=s.split('|').map(x=>x.trim());
+  return {k:'num',raw:raw[0],alts:raw.map(specNum)};
+}
+function blankShow(B){
+  if(B.k==='num')return esc(B.raw);if(B.k==='text')return esc(B.alts[0]);
+  if(B.k==='frac')return fr('',B.n,B.d);return fr(B.w,B.n,B.d);
+}
+function evalBlank(B){
+  const v=B.el.map(e=>e.value.trim());
+  if(B.k==='text'){const u=norm(v[0]);return B.alts.some(a=>norm(a)===u||strip(norm(a))===strip(u))?'ok':'bad'}
+  if(B.k==='num'){const c=userNums(v[0]);return c.some(x=>B.alts.some(a=>Math.abs(x-a)<1e-9))?'ok':'bad'}
+  const I=s=>/^\d+$/.test(s)?+s:NaN;
+  const mixed=B.k==='mixed',w=mixed?(v[0]===''?0:I(v[0])):0,n=I(mixed?v[1]:v[0]),d=I(mixed?v[2]:v[1]);
+  if([w,n,d].some(isNaN)||d===0)return 'bad';
+  const ew=mixed?B.w:0;
+  if((w*d+n)*B.d!==(ew*B.d+B.n)*d)return 'bad';
+  const lowest=gcd(B.n,B.d)===1;
+  if(!lowest){if(n===B.n&&d===B.d&&w===ew)return 'ok';return `Đúng giá trị rồi! Nhưng ở bước này hãy viết với mẫu số <b>${B.d}</b> nhé.`}
+  if(mixed&&n>=d)return 'Đúng giá trị rồi! Hãy viết thành <b>hỗn số</b>: phần phân số phải bé hơn 1 nhé.';
+  if(!mixed&&w===0&&B.n<B.d&&n>=d)return 'bad';
+  if(n!==0&&gcd(n,d)!==1)return 'Đúng giá trị rồi! Hãy <b>rút gọn</b> phân số đến tối giản nhé.';
+  return 'ok';
+}
+function exInput(ex,area,onCh){
+  const line=h('div',{class:'iline'}),blanks=[];
+  const fw=x=>Math.max(2,String(x).length*.62+1.3);
+  String(ex.line||'').split(/\[\[(.+?)\]\]/).forEach((p,i)=>{
+    if(i%2===0){if(p.trim())line.append(h('span',{html:T(p)}));return}
+    const B=parseBlank(p);
+    const mk=w=>{const e=h('input',{class:'blank',autocomplete:'off',autocapitalize:'off',spellcheck:'false',inputmode:B.k==='text'?'text':(B.k==='num'?'decimal':'numeric'),style:`width:${w}em`});
+      e.addEventListener('input',onCh);return e};
+    if(B.k==='num'||B.k==='text'){B.el=[mk(Math.max(2.4,String(B.k==='num'?B.raw:B.alts[0]).length*.66+1.4))];line.append(B.el[0])}
+    else if(B.k==='frac'){B.el=[mk(fw(B.n)),mk(fw(B.d))];line.append(h('span',{class:'mx'},h('span',{class:'fr'},B.el[0],B.el[1])))}
+    else{B.el=[mk(fw(B.w)),mk(fw(B.n)),mk(fw(B.d))];line.append(h('span',{class:'mx'},B.el[0],h('span',{class:'fr'},B.el[1],B.el[2])))}
+    blanks.push(B);
+  });
+  area.append(line);
+  if(matchMedia('(pointer:fine)').matches)setTimeout(()=>{const f=line.querySelector('input');if(f)f.focus({preventScroll:true})},60);
+  const setV=(e,v)=>{e.value=String(v);e.dispatchEvent(new Event('input'))};
+  const fillB=B=>{if(B.k==='num')setV(B.el[0],B.raw);else if(B.k==='text')setV(B.el[0],B.alts[0]);
+    else if(B.k==='frac'){setV(B.el[0],B.n);setV(B.el[1],B.d)}else{setV(B.el[0],B.w);setV(B.el[1],B.n);setV(B.el[2],B.d)}};
+  return {
+    ready:()=>blanks.length>0&&blanks.every(B=>B.el.every((e,j)=>e.value.trim()!==''||(B.k==='mixed'&&j===0))),
+    check:()=>{let res='ok',msg='';
+      for(const B of blanks){const r=evalBlank(B);B.r=r==='ok'?'ok':r==='bad'?'bad':'form';
+        if(r==='bad')res='bad';else if(r!=='ok'&&res==='ok'){res='form';msg=r}}
+      return res==='form'?{res,msg}:{res}},
+    lock:()=>blanks.forEach(B=>B.el.forEach(e=>{e.disabled=true;e.classList.add(B.r==='ok'?'yes':'no')})),
+    answer:()=>{let k=0;return T(String(ex.line).replace(/\[\[(.+?)\]\]/g,()=>`<b class="ansv">${blankShow(blanks[k++])}</b>`))},
+    fill:()=>blanks.forEach(fillB),
+    fillWrong:()=>{blanks.forEach(fillB);const B=blanks[0];
+      if(B.k==='num')setV(B.el[0],String(B.alts[0]+7));else if(B.k==='text')setV(B.el[0],'zzz');else setV(B.el[B.el.length-1],String(B.d*7+1))}
+  };
+}
+function exTiles(ex,area,onCh){
+  const all=(ex.tiles&&ex.tiles.length)?ex.tiles.map(String):ex.ans.map(String).concat((ex.extra||[]).map(String));
+  const line=h('div',{class:'tline'}),bank=h('div',{class:'bank'}),chosen=[],bankBtn={};let locked=false;
+  shuffle(all.map((t,i)=>i)).forEach(i=>{
+    const b=h('button',{class:'tile',html:T(all[i]),onclick:()=>{
+      if(locked||b.classList.contains('ghost'))return;b.classList.add('ghost');
+      const c=h('button',{class:'tile',html:T(all[i]),onclick:()=>{if(locked)return;c.remove();chosen.splice(chosen.indexOf(i),1);b.classList.remove('ghost');sTap();onCh()}});
+      line.append(c);chosen.push(i);sTap();onCh()}});
+    bankBtn[i]=b;bank.append(b)});
+  area.append(line,bank);
+  const keys=[ex.ans].concat(ex.alts||[]).map(a=>a.map(x=>String(x).trim()));
+  return {ready:()=>chosen.length>0,
+    check:()=>{const got=chosen.map(i=>all[i].trim());return {res:keys.some(k=>k.length===got.length&&k.every((x,j)=>x===got[j]))?'ok':'bad'}},
+    lock:ok=>{locked=true;line.classList.add(ok?'yes':'no')},
+    answer:()=>ex.ans.map(x=>T(String(x))).join(' '),
+    fill:()=>{[...line.children].forEach(c=>c.click());const used=new Set();
+      ex.ans.forEach(a=>{const i=all.findIndex((t,j)=>!used.has(j)&&t.trim()===String(a).trim());used.add(i);bankBtn[i].click()})}};
+}
+function exMatch(ex,area,onCh){
+  const P2=ex.pairs,n=P2.length;let sl=null,sr=null,done=0;
+  const grid=h('div',{class:'match'}),lb=[],rb=[];
+  const lo=shuffle(P2.map((p,i)=>i)),ro=shuffle(P2.map((p,i)=>i));
+  const tryPair=()=>{
+    if(sl==null||sr==null)return;
+    const a=lb[sl],b=rb[sr];
+    if(sl===sr||String(P2[sl][1])===String(P2[sr][1])){
+      [a,b].forEach(x=>{x.classList.remove('sel');x.classList.add('good');setTimeout(()=>{x.classList.remove('good');x.classList.add('done')},350);x.disabled=true});
+      done++;sOk();if(done===n)onCh();
+    }else{
+      [a,b].forEach(x=>{x.classList.remove('sel','flash');void x.offsetWidth;x.classList.add('flash');setTimeout(()=>x.classList.remove('flash'),500)});
+      if(L)L.soft++;sBad();
+    }
+    sl=sr=null;
+  };
+  for(let k=0;k<n;k++){
+    const i=lo[k],j=ro[k];
+    lb[i]=h('button',{class:'mt',html:figHTML(String(P2[i][0])),onclick:()=>{if(lb[i].disabled)return;lb.forEach(x=>x&&x.classList.remove('sel'));sl=i;lb[i].classList.add('sel');sTap();tryPair()}});
+    rb[j]=h('button',{class:'mt',html:figHTML(String(P2[j][1])),onclick:()=>{if(rb[j].disabled)return;rb.forEach(x=>x&&x.classList.remove('sel'));sr=j;rb[j].classList.add('sel');sTap();tryPair()}});
+  }
+  for(let k=0;k<n;k++)grid.append(lb[lo[k]],rb[ro[k]]);
+  area.append(grid);
+  return {ready:()=>done===n,check:()=>({res:'ok'}),lock(){},answer:()=>'',
+    fill:()=>{for(let i=0;i<n;i++)if(!lb[i].disabled){lb[i].click();rb[i].click()}}};
+}
+
+/* ---------------- keyboard ---------------- */
+document.addEventListener('keydown',e=>{
+  if(!L||!L.active||document.querySelector('.modal'))return;
+  if(e.key==='Enter'){e.preventDefault();doCheck();return}
+  if(/^[1-9]$/.test(e.key)&&!(e.target&&e.target.tagName==='INPUT')&&L.phase==='answer'&&L.ctl.key)L.ctl.key(e.key);
+});
+
+/* ---------------- boot + test hooks ---------------- */
+window.MIMO={SPEC,LESSONS,UNITS,get P(){return P},get L(){return L},startLesson,doCheck,giveUp,openTest,testOf,renderMap,renderProfile,renderTestTab,
+  fill:()=>L.ctl.fill(),fillWrong:()=>L.ctl.fillWrong&&L.ctl.fillWrong(),KEY};
+if(!PR.name)onboarding(false);else renderMap(true);
+</script>
+</body>
+</html>
