@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P2, MY-Python, MY-Numba</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap">
+<style>
+html, body { margin: 0; height: 100%; background: #0B141C; overflow: hidden; }
+#viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#stage { position: relative; width: 1920px; height: 1080px; flex: none; transform-origin: center center; overflow: hidden; box-shadow: 0 10px 60px rgba(0,0,0,.5); }
+#stage * { margin: 0; }
+#stage p, #stage li, #stage td, #stage th { overflow-wrap: break-word; }
+/* ===== deck.css (giống bản Slides) ===== */
+:root {
+  --ink: #142033;
+  --body: #475266;
+  --muted: #6B7486;
+  --paper: #F6F5F1;
+  --paper2: #ECEAE3;
+  --line: #D9D6CC;
+  --hf: #2E6BD1;
+  --p2: #D9822B;
+  --p2ink: #A65A12;
+  --ok: #1F7A4D;
+  --night: #142033;
+  --nightText: #EEF0F4;
+  --nightBody: #B9C3D6;
+  --hfLight: #8DB4F5;
+  --p2Light: #F0A660;
+}
+
+body { font-family: 'Inter', Arial, sans-serif; color: #142033; }
+
+section {
+  padding: 128px 128px 160px;
+  background: #F6F5F1;
+  counter-increment: page;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+section.alt { background: #ECEAE3; }
+section.dark { background: #142033; color: #EEF0F4; }
+
+h1, h2, h3 { font-family: 'Be Vietnam Pro', Arial, sans-serif; }
+h1 { font-size: 88px; font-weight: 700; line-height: 1.08; letter-spacing: -1.5px; color: #F3F1EC; }
+h2 { font-size: 60px; font-weight: 700; line-height: 1.1; letter-spacing: -1px; color: #142033; }
+.dark h2 { color: #F3F1EC; }
+h3 { font-size: 32px; font-weight: 600; line-height: 1.2; color: #142033; }
+.dark h3 { color: #F3F1EC; }
+
+.head { display: flex; flex-direction: column; gap: 12px; }
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: #2E6BD1; }
+.dark .eyebrow { color: #8DB4F5; }
+.lead { font-size: 32px; line-height: 1.4; color: #475266; }
+.dark .lead { color: #B9C3D6; }
+.txt { font-size: 28px; line-height: 1.4; color: #475266; }
+.dark .txt { color: #B9C3D6; }
+.small { font-size: 24px; line-height: 1.35; color: #6B7486; }
+.dark .small { color: #B9C3D6; }
+
+.foot {
+  position: absolute; left: 128px; bottom: 64px; width: 1664px;
+  display: flex; justify-content: space-between;
+  font-size: 24px; color: #6B7486;
+}
+.dark .foot { color: #8C97AD; }
+.pg::after { content: counter(page); }
+
+/* cards and tiles */
+.row { display: flex; gap: 32px; }
+.col { display: flex; flex-direction: column; gap: 24px; }
+.card {
+  background: #FBFAF7; border: 1px solid #D9D6CC; border-radius: 16px;
+  padding: 32px; display: flex; flex-direction: column; gap: 12px;
+}
+.alt .card { background: #F6F5F1; }
+.dark .card { background: #1C2A41; border: 1px solid rgba(255,255,255,.12); }
+.big { font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 112px; font-weight: 700; line-height: 1; letter-spacing: -2px; }
+.mid { font-family: 'Be Vietnam Pro', Arial, sans-serif; font-size: 64px; font-weight: 700; line-height: 1.05; letter-spacing: -1px; }
+.c-hf { color: #2E6BD1; }
+.c-p2 { color: #A65A12; }
+.c-ok { color: #1F7A4D; }
+.dark .c-hf { color: #8DB4F5; }
+.dark .c-p2 { color: #F0A660; }
+.chip { width: 56px; height: 56px; border-radius: 28px; background: #1F7A4D; display: flex; align-items: center; justify-content: center; }
+.chip x-icon { width: 36px; height: 36px; color: #F6F5F1; }
+
+/* tables */
+table { font-size: 28px; color: #142033; }
+.tsmall { font-size: 26px; }
+
+/* bars */
+.track { overflow: hidden; height: 52px; border-radius: 6px; }
+.fill { height: 52px; border-radius: 6px; }
+.fill.hf { background: #2E6BD1; }
+.fill.p2 { background: #D9822B; }
+.barlab { font-size: 26px; color: #475266; }
+.vtrack { overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; }
+.vfill { background: #2E6BD1; border-radius: 6px 6px 0 0; }
+.vfill.zero { background: #142033; }
+
+/* motion: the plain rule is the finished look */
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes barin { from { transform: translateX(-100%); } }
+@keyframes colin { from { transform: translateY(100%); } }
+@property --n { syntax: '<integer>'; inherits: false; initial-value: 0 }
+@keyframes count { from { --n: 0 } }
+
+.a { animation: rise .6s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+.f { animation: fade .7s ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+.grow { animation: barin 1s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+.up { animation: colin .9s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 60ms); }
+.n { animation: count 1.2s ease-out both; }
+
+/* ===== tương đương các phần tử riêng của Slides ===== */
+#stage table { width: 100%; border-collapse: separate; border-spacing: 0; border: solid #0002; border-width: 2px 0 0 2px; }
+#stage th, #stage td { padding: .35em .6em; text-align: left; border: solid #0002; border-width: 0 2px 2px 0; }
+#stage th { font-weight: 600; }
+#stage ul { padding-left: 1.2em; }
+x-shape { display: block; }
+x-shape[kind="arrow-right"] { clip-path: polygon(0 30%, 60% 30%, 60% 0, 100% 50%, 60% 100%, 60% 70%, 0 70%); }
+x-icon { display: flex; align-items: center; justify-content: center; }
+x-icon[name="Check"]::after { content: "\2713"; font: 700 34px/1 Arial, sans-serif; }
+@keyframes countpct { from { opacity: .2; } }
+/* ===== trình chiếu ===== */
+#stage > section { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; box-sizing: border-box; display: none; }
+#stage > section.active { display: flex; }
+#stage > section > aside { display: none; }
+.pg::after { content: none; }
+#bar { position: fixed; left: 0; bottom: 0; height: 4px; background: #F0A660; transition: width .3s; z-index: 5; }
+#hud { position: fixed; right: 16px; bottom: 12px; z-index: 6; display: flex; gap: 8px; font: 14px Inter, Arial, sans-serif; }
+#hud button { background: rgba(20,33,46,.85); color: #E4ECFB; border: 1px solid #3A4B5C; border-radius: 6px; padding: 6px 10px; cursor: pointer; font: inherit; }
+#notes { position: fixed; left: 16px; right: 16px; bottom: 56px; max-height: 30vh; overflow: auto; background: rgba(20,33,46,.95); color: #E4ECFB; font: 18px/1.5 Inter, Arial, sans-serif; padding: 16px 20px; border-radius: 10px; z-index: 6; display: none; }
+#refs { position: fixed; top: 16px; right: 16px; width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 100px); overflow: auto; background: #FCFAF5; color: #1B2836; font: 16px/1.5 Inter, Arial, sans-serif; padding: 18px 22px; border-radius: 12px; z-index: 7; display: none; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+#refs h4 { margin: 0 0 8px; font: 600 18px 'Be Vietnam Pro', Arial, sans-serif; }
+#refs ul { margin: 0; padding-left: 20px; }
+#refs a { color: #2558B8; }
+#refs p { margin: 10px 0 0; color: #4A5866; font-size: 14px; }
+.show { display: block !important; }
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<section id="cover" class="dark" data-transition="fade" style="justify-content:space-between">
+<div class="head" style="gap:28px">
+<p class="eyebrow a" style="--i:0">EXP-HB-009 và EXP-HB-010 · FitPrivate · 2026-11-30</p>
+<h1 class="a" style="--i:1; width:1600px">Cùng thuật toán, ba cách cài đặt: P2, MY-Python và MY-Numba</h1>
+<p class="lead a" style="--i:2; width:1500px">Bước 5 của pipeline busnet trên đồ thị thời gian xe buýt TP.HCM, khung giờ 07–10: igraph (C) trong hb_runnable_v2, heap Python thuần của v6-2026 và cùng heap đó biên dịch bằng Numba.</p>
+</div>
+<div class="row">
+<div class="card a" style="--i:3; flex:1">
+<p class="big" style="color:#7FD1A6">100%</p>
+<p class="txt">record, path và metric trùng P2 ở cả hai bản MY</p>
+</div>
+<div class="card a" style="--i:4; flex:1">
+<p class="big c-hf">0,07×</p>
+<p class="txt">thời gian kernel toàn khung của MY-Numba so với P2 (49,2 s so với 658,2 s)</p>
+</div>
+<div class="card a" style="--i:5; flex:1">
+<p class="big c-p2">23×</p>
+<p class="txt">MY-Numba nhanh hơn MY-Python ở toàn khung (49,2 s so với 1.141,9 s)</p>
+</div>
+</div>
+<div class="foot"><p>RUN_ID M-20261130 (MY-Python) · M-20261130-nb (MY-Numba) · hb_my_python@7995d71 · hb_runnable_v2@40efbcb</p><p class="pg"></p></div>
+<aside>Bộ slide so sánh ba cách cài đặt cùng một bước tìm đường. P2 là hb_runnable_v2 dùng igraph viết bằng C. MY-Python là pipeline v6-2026 với heap mô phỏng igraph viết bằng Python thuần, đo ở EXP-HB-009. MY-Numba là cùng heap đó, chép từng câu lệnh và biên dịch bằng Numba, đo ở EXP-HB-010. Cả hai bản MY trùng P2 tuyệt đối. Ở toàn khung, MY-Numba chỉ tốn 0,07 lần thời gian kernel của P2 và nhanh hơn MY-Python 23 lần.</aside>
+</section>
+<section id="impl">
+<div class="head">
+<p class="eyebrow">Ba cách cài đặt</p>
+<h2>Cùng thuật toán và cùng độ phức tạp; chỉ ngôn ngữ cài đặt khác nhau</h2>
+</div>
+<div class="row" style="align-items:stretch">
+<div class="card a" style="--i:0; flex:1; border-color:#D9822B">
+<p class="eyebrow" style="color:#A65A12">P2 · hb_runnable_v2</p>
+<h3>igraph get_shortest_paths</h3>
+<p class="small">Dijkstra viết bằng C, heap 2 nhánh có chỉ mục. Đồ thị igraph cả ngày kèm thuộc tính, DataFrame pandas. Thêm cạnh chuyển tuyến của khung mỗi lần chạy.</p>
+</div>
+<div class="card a" style="--i:1; flex:1; border-color:#8FA9D6">
+<p class="eyebrow" style="color:#5D7BB0">MY-Python · K1 · EXP-HB-009</p>
+<h3>Heap mô phỏng igraph, Python thuần</h3>
+<p class="small">Chép nguyên từ hbfpy/dijkstra.py; đồ thị dạng mảng CSR theo thứ tự incidence của igraph; nạp từ graph.npz.</p>
+</div>
+<div class="card a" style="--i:2; flex:1; border-color:#2E6BD1">
+<p class="eyebrow">MY-Numba · K5 · EXP-HB-010</p>
+<h3>Cùng heap, biên dịch bằng Numba</h3>
+<p class="small">Chép từng câu lệnh của K1 sang mảng numpy cấp phát sẵn; một luồng; thời gian JIT (0,65–2,06 s) tính vào thời gian nạp.</p>
+</div>
+</div>
+<table class="tsmall f" style="--i:4">
+<tr><th style="width:28%">Khía cạnh</th><th style="width:24%">P2</th><th style="width:24%">MY-Python</th><th style="width:24%">MY-Numba</th></tr>
+<tr><td>Ngôn ngữ của kernel</td><td>C (igraph 0.11.9)</td><td>Python 3.13.7</td><td>LLVM (numba 0.68.1)</td></tr>
+<tr><td>Độ phức tạp mỗi lần tìm kiếm</td><td>O((V + E) log V)</td><td>O((V + E) log V)</td><td>O((V + E) log V)</td></tr>
+<tr><td>Thứ tự phá hoà</td><td>heap của igraph</td><td>mô phỏng igraph</td><td>giống hệt K1</td></tr>
+</table>
+<div class="foot"><p>Đồ thị khung 07–10: 1.579.972 đỉnh, 15.934.582 cạnh ở cả ba bản</p><p class="pg"></p></div>
+<aside>Ba bản chạy cùng một thuật toán Dijkstra trên cùng đồ thị, với cùng thứ tự phá hoà. Khác biệt nằm ở ngôn ngữ cài đặt kernel và cách lưu đồ thị. Vì vậy mọi chênh lệch thời gian trong bộ slide này là đóng góp của cài đặt, không phải của thuật toán; không nên trình bày đây là cải tiến thuật toán.</aside>
+</section>
+<section id="design" class="alt">
+<div class="head">
+<p class="eyebrow">Thiết kế thực nghiệm</p>
+<h2>Hai lần chạy cùng máy; P2 chạy lại trong mỗi lần để làm mốc</h2>
+</div>
+<table class="a" style="--i:0">
+<tr><th style="width:14%">Test</th><th style="width:30%">Mẫu</th><th style="width:28%">EXP-HB-009 (MY-Python)</th><th style="width:28%">EXP-HB-010 (MY-Numba)</th></tr>
+<tr><td>M1</td><td>10 stopFr × 4.350, 3 lần</td><td>seed 73</td><td>seed 97</td></tr>
+<tr><td>M2</td><td>40 stopFr × 4.350, 2 lần</td><td>seed 79</td><td>seed 101</td></tr>
+<tr><td>M3</td><td>toàn khung 4.350 × 4.350, 40 worker</td><td>seed 83</td><td>seed 103</td></tr>
+</table>
+<div class="row">
+<div class="card a" style="--i:2; flex:1">
+<h3>So trong cùng lần chạy</h3>
+<p class="small">M1, M2 dùng mẫu khác nhau giữa hai lần chạy. Tỉ số MY/P2 chỉ tính trong cùng lần chạy; giữa các lần chạy, so bằng tỉ số đó và bằng hồi quy theo số lần tìm kiếm.</p>
+</div>
+<div class="card a" style="--i:3; flex:1">
+<h3>M3 cùng khối lượng</h3>
+<p class="small">M3 luôn gồm đủ 4.350 × 4.350 cặp, chỉ khác thứ tự giao việc. Đây là phép so trực tiếp nhất giữa MY-Python và MY-Numba.</p>
+</div>
+<div class="card a" style="--i:4; flex:1">
+<h3>P2 dao động giữa các lần chạy</h3>
+<p class="small">Kernel M3 của P2: 816,9 s (EXP-HB-009) và 658,2 s (EXP-HB-010); lần trước chậm hơn 24%.</p>
+</div>
+</div>
+<div class="foot"><p>FitPrivate: Xeon Gold 6330N, 50 CPU, 125 GB RAM; numpy 2.3.3, pandas 2.3.3; M1/M2 ghim CPU 2, chạy xen kẽ</p><p class="pg"></p></div>
+<aside>Hai experiment chạy trên cùng máy, cùng môi trường, cách nhau khoảng 2 giờ. Vì EXP-HB-010 dùng seed mới, mẫu M1 và M2 khác EXP-HB-009, nên không so trực tiếp thời gian tuyệt đối của M1, M2 giữa hai lần chạy. P2 được chạy lại trong mỗi lần chạy và làm mốc. Kernel M3 của P2 ở lần chạy trước chậm hơn lần này 24%, cho thấy biến thiên giữa các lần chạy toàn khung là đáng kể.</aside>
+</section>
+<section id="correct" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Tính đúng</p>
+<h2>Cả hai bản MY trùng P2 tuyệt đối; kernel Numba trùng kernel Python từng phần tử</h2>
+</div>
+<table class="tsmall a" style="--i:0">
+<tr><th style="width:16%">Test</th><th style="width:21%">Record (009 / 010)</th><th style="width:31%">Path trùng (009 / 010)</th><th style="width:16%">Metric lệch</th><th style="width:16%">Phép so đạt</th></tr>
+<tr><td>M1</td><td>42.146 / 42.583</td><td>100% / 100%</td><td>0 / 0 cột</td><td>3 + 3</td></tr>
+<tr><td>M2</td><td>164.353 / 168.262</td><td>100% / 100%</td><td>0 / 0 cột</td><td>2 + 2</td></tr>
+<tr><td>M3</td><td>17.659.581 / 17.659.581</td><td>17.644.535 / 17.644.535</td><td>0 / 0 cột</td><td>1 + 1</td></tr>
+<tr><td>Mx (smoke)</td><td>94 / 49</td><td>100% / 100%</td><td>0 / 0 cột</td><td>1 + 1</td></tr>
+</table>
+<div class="row">
+<div class="card a" style="--i:2; width:520px; justify-content:center">
+<p class="big n c-ok">0</p>
+<p class="txt">sai khác giữa K5 và K1 (dist, parent, thứ tự đỉnh, path)</p>
+</div>
+<div class="col" style="flex:1; justify-content:center; gap:20px">
+<div class="row a" style="--i:3; align-items:center; gap:24px"><div class="chip"><x-icon name="Check"></x-icon></div><p class="txt">929 lần tìm kiếm trên 300 đồ thị tổng hợp, trọng số 0/1, nhiều hoà, có cạnh song song</p></div>
+<div class="row a" style="--i:4; align-items:center; gap:24px"><div class="chip"><x-icon name="Check"></x-icon></div><p class="txt">6 nguồn trên đồ thị thật, chạy trước mọi test ở cả smoke và lượt chính</p></div>
+</div>
+</div>
+<div class="foot"><p>Nguồn: compare_M*.json và kernel_check.json của RUN_ID M-20261130 và M-20261130-nb</p><p class="pg"></p></div>
+<aside>Ở cả hai experiment, mọi phép so đều đạt: cùng tập khoá, 0 lệch ở 7 trường, 100% path trùng và metric trùng hàm gốc của hb_runnable. Riêng EXP-HB-010 có thêm bước kiểm kernel: trước mọi test, kernel Numba được so với kernel Python từng phần tử trên đồ thị tổng hợp và trên đồ thị thật; có sai khác thì chuỗi test dừng.</aside>
+</section>
+<section id="m3">
+<div class="head">
+<p class="eyebrow">Thời gian kernel toàn khung (M3, 40 worker)</p>
+<h2>MY-Numba hoàn tất toàn khung trong 49 giây</h2>
+</div>
+<div class="col" style="gap:30px">
+<div class="row a" style="--i:0; align-items:center; gap:24px"><p class="barlab" style="width:300px">MY-Python (009)</p><div style="width:1100px"><div class="track" style="width:1100px"><div class="fill grow" style="--i:1; background:#8FA9D6"></div></div></div><p class="barlab"><b>1.141,9 s</b></p></div>
+<div class="row a" style="--i:1; align-items:center; gap:24px"><p class="barlab" style="width:300px">P2 (009)</p><div style="width:1100px"><div class="track" style="width:787px"><div class="fill p2 grow" style="--i:2"></div></div></div><p class="barlab"><b>816,9 s</b></p></div>
+<div class="row a" style="--i:2; align-items:center; gap:24px"><p class="barlab" style="width:300px">P2 (010)</p><div style="width:1100px"><div class="track" style="width:634px"><div class="fill p2 grow" style="--i:3"></div></div></div><p class="barlab"><b>658,2 s</b></p></div>
+<div class="row a" style="--i:3; align-items:center; gap:24px"><p class="barlab" style="width:300px">MY-Numba (010)</p><div style="width:1100px"><div class="track" style="width:47px"><div class="fill hf grow" style="--i:4"></div></div></div><p class="barlab"><b class="c-hf">49,2 s</b></p></div>
+</div>
+<div class="row">
+<div class="card a" style="--i:5; flex:1"><p class="mid c-hf">0,07×</p><p class="small">MY-Numba / P2 trong cùng lần chạy (EXP-HB-010)</p></div>
+<div class="card a" style="--i:6; flex:1"><p class="mid" style="color:#5D7BB0">1,40×</p><p class="small">MY-Python / P2 trong cùng lần chạy (EXP-HB-009)</p></div>
+<div class="card a" style="--i:7; flex:1"><p class="mid c-p2">23×</p><p class="small">MY-Python / MY-Numba, cùng khối lượng toàn khung</p></div>
+</div>
+<div class="foot"><p>Kernel MY = wall của Pool, gồm cộng metric và ghi file; kernel P2 không gồm ghi output và không gồm metric</p><p class="pg"></p></div>
+<aside>Ở toàn khung, MY-Numba tốn 49,2 s, so với 658,2 s của P2 trong cùng lần chạy và 1.141,9 s của MY-Python ở lần chạy trước. Kernel của MY còn gồm phần cộng metric và ghi file, phần mà P2 để lại cho bước 6, nên so sánh này bất lợi cho MY. P2 ở hai lần chạy chênh nhau 24% (816,9 so với 658,2 s), vì vậy các tỉ số được lấy trong cùng lần chạy.</aside>
+</section>
+<section id="ratio" class="alt">
+<div class="head">
+<p class="eyebrow">Tỉ số kernel MY / P2 trong cùng lần chạy</p>
+<h2>Từ ngang P2 thành nhanh hơn P2 14–20 lần ở mọi quy mô mẫu</h2>
+</div>
+<div style="position:relative; width:1660px; height:540px">
+<div class="f" style="--i:6; position:absolute; left:1024px; top:0; width:3px; height:500px; background:#142033"></div>
+<p class="small f" style="--i:6; position:absolute; left:1037px; top:0; color:#142033">MY = P2 (tỉ số 1)</p>
+<div class="col" style="position:absolute; left:0; top:50px; gap:26px">
+<div class="row a" style="--i:0; align-items:center; gap:24px"><p class="barlab" style="width:260px"><b>M1</b> MY-Python</p><div class="track" style="width:836px"><div class="fill grow" style="--i:1; background:#8FA9D6"></div></div><p class="barlab">1,13× [1,00; 1,41]</p></div>
+<div class="row a" style="--i:0; align-items:center; gap:24px"><p class="barlab" style="width:260px">M1 MY-Numba</p><div class="track" style="width:37px"><div class="fill hf grow" style="--i:2"></div></div><p class="barlab"><b class="c-hf">0,05×</b> [0,05; 0,06]</p></div>
+<div class="row a" style="--i:2; align-items:center; gap:24px"><p class="barlab" style="width:260px"><b>M2</b> MY-Python</p><div class="track" style="width:673px"><div class="fill grow" style="--i:3; background:#8FA9D6"></div></div><p class="barlab" style="position:relative; z-index:1; background:#ECEAE3; padding:0 8px">0,91× [0,85; 0,99]</p></div>
+<div class="row a" style="--i:2; align-items:center; gap:24px"><p class="barlab" style="width:260px">M2 MY-Numba</p><div class="track" style="width:44px"><div class="fill hf grow" style="--i:4"></div></div><p class="barlab"><b class="c-hf">0,06×</b> [0,05; 0,06]</p></div>
+<div class="row a" style="--i:4; align-items:center; gap:24px"><p class="barlab" style="width:260px"><b>M3</b> MY-Python</p><div class="track" style="width:1036px"><div class="fill grow" style="--i:5; background:#8FA9D6"></div></div><p class="barlab">1,40×</p></div>
+<div class="row a" style="--i:4; align-items:center; gap:24px"><p class="barlab" style="width:260px">M3 MY-Numba</p><div class="track" style="width:52px"><div class="fill hf grow" style="--i:6"></div></div><p class="barlab"><b class="c-hf">0,07×</b></p></div>
+</div>
+</div>
+<div class="foot"><p>Thang ngang: 740 px ứng với tỉ số 1; M1 trung bình 3 cặp lần lặp, M2 2 cặp; [min, max] trên mọi tổ hợp lần lặp</p><p class="pg"></p></div>
+<aside>Tỉ số MY/P2 được tính trong cùng lần chạy nên không bị ảnh hưởng bởi biến thiên giữa các lần chạy. MY-Python dao động quanh mức của P2 (0,91 đến 1,40), còn MY-Numba nằm ổn định ở 0,05–0,07 lần thời gian của P2. Khoảng [min, max] của MY-Numba hẹp, không chứa giá trị nào gần 1.</aside>
+</section>
+<section id="regress">
+<div class="head">
+<p class="eyebrow">Vì sao nhanh hơn: hồi quy theo số lần tìm kiếm</p>
+<h2>MY-Numba giảm cả chi phí mỗi lần tìm kiếm lẫn chi phí cố định</h2>
+</div>
+<div class="row" style="gap:32px">
+<div style="position:relative; width:1000px; height:604px">
+<svg style="position:absolute; left:0; top:0" width="1000" height="600" viewBox="0 0 1000 600" aria-label="Lưới và trục"><g stroke="#D3CFC4" stroke-width="2"><line x1="60" y1="401" x2="980" y2="401"/><line x1="60" y1="241" x2="980" y2="241"/><line x1="60" y1="82" x2="980" y2="82"/></g><line x1="60" y1="560" x2="980" y2="560" stroke="#6B7486" stroke-width="2"/><line x1="60" y1="40" x2="60" y2="560" stroke="#6B7486" stroke-width="2"/></svg>
+<svg class="f" style="--i:1; position:absolute; left:0; top:0" width="1000" height="600" viewBox="0 0 1000 600" aria-label="Điểm P2 của hai lần chạy"><g fill="#D9822B" fill-opacity="0.6"><circle cx="67" cy="526" r="6"/><circle cx="70" cy="522" r="6"/><circle cx="72" cy="522" r="6"/><circle cx="75" cy="519" r="6"/><circle cx="77" cy="518" r="6"/><circle cx="79" cy="518" r="6"/><circle cx="82" cy="518" r="6"/><circle cx="84" cy="516" r="6"/><circle cx="87" cy="516" r="6"/><circle cx="89" cy="516" r="6"/><circle cx="91" cy="515" r="6"/><circle cx="94" cy="514" r="6"/><circle cx="96" cy="514" r="6"/><circle cx="99" cy="514" r="6"/><circle cx="101" cy="514" r="6"/><circle cx="103" cy="513" r="6"/><circle cx="106" cy="512" r="6"/><circle cx="108" cy="512" r="6"/><circle cx="111" cy="512" r="6"/><circle cx="113" cy="512" r="6"/><circle cx="115" cy="512" r="6"/><circle cx="118" cy="511" r="6"/><circle cx="120" cy="511" r="6"/><circle cx="123" cy="511" r="6"/><circle cx="125" cy="511" r="6"/><circle cx="127" cy="511" r="6"/><circle cx="130" cy="510" r="6"/><circle cx="132" cy="510" r="6"/><circle cx="135" cy="509" r="6"/><circle cx="137" cy="509" r="6"/><circle cx="139" cy="509" r="6"/><circle cx="142" cy="506" r="6"/><circle cx="144" cy="506" r="6"/><circle cx="147" cy="505" r="6"/><circle cx="149" cy="501" r="6"/><circle cx="151" cy="498" r="6"/><circle cx="154" cy="497" r="6"/><circle cx="156" cy="496" r="6"/><circle cx="159" cy="493" r="6"/><circle cx="161" cy="492" r="6"/><circle cx="163" cy="490" r="6"/><circle cx="166" cy="490" r="6"/><circle cx="168" cy="488" r="6"/><circle cx="171" cy="488" r="6"/><circle cx="173" cy="488" r="6"/><circle cx="175" cy="485" r="6"/><circle cx="161" cy="501" r="6"/><circle cx="163" cy="500" r="6"/><circle cx="166" cy="499" r="6"/><circle cx="168" cy="499" r="6"/><circle cx="171" cy="498" r="6"/><circle cx="173" cy="498" r="6"/><circle cx="175" cy="498" r="6"/><circle cx="178" cy="498" r="6"/><circle cx="180" cy="498" r="6"/><circle cx="183" cy="496" r="6"/><circle cx="185" cy="495" r="6"/><circle cx="187" cy="495" r="6"/><circle cx="190" cy="494" r="6"/><circle cx="192" cy="494" r="6"/><circle cx="195" cy="493" r="6"/><circle cx="197" cy="489" r="6"/><circle cx="199" cy="487" r="6"/><circle cx="202" cy="483" r="6"/><circle cx="204" cy="471" r="6"/><circle cx="227" cy="488" r="6"/><circle cx="230" cy="484" r="6"/><circle cx="232" cy="484" r="6"/><circle cx="234" cy="483" r="6"/><circle cx="237" cy="483" r="6"/><circle cx="239" cy="482" r="6"/><circle cx="242" cy="482" r="6"/><circle cx="244" cy="480" r="6"/><circle cx="246" cy="480" r="6"/><circle cx="249" cy="477" r="6"/><circle cx="251" cy="474" r="6"/><circle cx="254" cy="474" r="6"/><circle cx="256" cy="463" r="6"/><circle cx="258" cy="452" r="6"/><circle cx="261" cy="446" r="6"/><circle cx="296" cy="474" r="6"/><circle cx="298" cy="472" r="6"/><circle cx="301" cy="467" r="6"/><circle cx="303" cy="466" r="6"/><circle cx="305" cy="465" r="6"/><circle cx="308" cy="465" r="6"/><circle cx="310" cy="458" r="6"/><circle cx="313" cy="449" r="6"/><circle cx="315" cy="433" r="6"/><circle cx="363" cy="456" r="6"/><circle cx="365" cy="450" r="6"/><circle cx="368" cy="450" r="6"/><circle cx="370" cy="449" r="6"/><circle cx="427" cy="436" r="6"/><circle cx="429" cy="405" r="6"/><circle cx="489" cy="426" r="6"/><circle cx="611" cy="398" r="6"/><circle cx="613" cy="394" r="6"/><circle cx="917" cy="300" r="6"/><circle cx="920" cy="270" r="6"/></g></svg>
+<svg class="f" style="--i:3; position:absolute; left:0; top:0" width="1000" height="600" viewBox="0 0 1000 600" aria-label="Điểm MY-Python"><g fill="#8FA9D6" fill-opacity="0.8"><circle cx="95" cy="558" r="6"/><circle cx="97" cy="551" r="6"/><circle cx="100" cy="547" r="6"/><circle cx="102" cy="545" r="6"/><circle cx="105" cy="537" r="6"/><circle cx="107" cy="536" r="6"/><circle cx="109" cy="534" r="6"/><circle cx="112" cy="531" r="6"/><circle cx="114" cy="530" r="6"/><circle cx="117" cy="529" r="6"/><circle cx="119" cy="529" r="6"/><circle cx="121" cy="528" r="6"/><circle cx="124" cy="527" r="6"/><circle cx="126" cy="527" r="6"/><circle cx="129" cy="526" r="6"/><circle cx="131" cy="525" r="6"/><circle cx="133" cy="524" r="6"/><circle cx="136" cy="524" r="6"/><circle cx="138" cy="522" r="6"/><circle cx="141" cy="522" r="6"/><circle cx="143" cy="521" r="6"/><circle cx="145" cy="518" r="6"/><circle cx="148" cy="518" r="6"/><circle cx="175" cy="508" r="6"/><circle cx="178" cy="498" r="6"/><circle cx="180" cy="492" r="6"/><circle cx="183" cy="492" r="6"/><circle cx="185" cy="486" r="6"/><circle cx="187" cy="486" r="6"/><circle cx="190" cy="485" r="6"/><circle cx="233" cy="506" r="6"/><circle cx="236" cy="492" r="6"/><circle cx="238" cy="471" r="6"/><circle cx="240" cy="469" r="6"/><circle cx="243" cy="467" r="6"/><circle cx="245" cy="458" r="6"/><circle cx="248" cy="457" r="6"/><circle cx="250" cy="443" r="6"/><circle cx="252" cy="432" r="6"/><circle cx="255" cy="430" r="6"/><circle cx="298" cy="479" r="6"/><circle cx="301" cy="476" r="6"/><circle cx="303" cy="447" r="6"/><circle cx="305" cy="444" r="6"/><circle cx="308" cy="436" r="6"/><circle cx="310" cy="427" r="6"/><circle cx="313" cy="410" r="6"/><circle cx="367" cy="364" r="6"/><circle cx="428" cy="321" r="6"/><circle cx="919" cy="74" r="6"/></g></svg>
+<svg class="f" style="--i:5; position:absolute; left:0; top:0" width="1000" height="600" viewBox="0 0 1000 600" aria-label="Điểm MY-Numba"><g fill="#1F4E9E" fill-opacity="0.85"><circle cx="95" cy="558" r="6"/><circle cx="97" cy="558" r="6"/><circle cx="100" cy="558" r="6"/><circle cx="102" cy="558" r="6"/><circle cx="105" cy="558" r="6"/><circle cx="107" cy="558" r="6"/><circle cx="109" cy="558" r="6"/><circle cx="112" cy="558" r="6"/><circle cx="114" cy="558" r="6"/><circle cx="117" cy="558" r="6"/><circle cx="119" cy="558" r="6"/><circle cx="121" cy="558" r="6"/><circle cx="124" cy="558" r="6"/><circle cx="126" cy="558" r="6"/><circle cx="129" cy="558" r="6"/><circle cx="131" cy="558" r="6"/><circle cx="133" cy="558" r="6"/><circle cx="136" cy="558" r="6"/><circle cx="138" cy="558" r="6"/><circle cx="141" cy="558" r="6"/><circle cx="143" cy="558" r="6"/><circle cx="145" cy="557" r="6"/><circle cx="148" cy="557" r="6"/><circle cx="169" cy="557" r="6"/><circle cx="172" cy="557" r="6"/><circle cx="174" cy="557" r="6"/><circle cx="177" cy="557" r="6"/><circle cx="179" cy="557" r="6"/><circle cx="181" cy="556" r="6"/><circle cx="184" cy="556" r="6"/><circle cx="186" cy="556" r="6"/><circle cx="189" cy="556" r="6"/><circle cx="191" cy="556" r="6"/><circle cx="193" cy="556" r="6"/><circle cx="196" cy="556" r="6"/><circle cx="239" cy="556" r="6"/><circle cx="242" cy="556" r="6"/><circle cx="244" cy="556" r="6"/><circle cx="246" cy="555" r="6"/><circle cx="249" cy="552" r="6"/><circle cx="304" cy="555" r="6"/><circle cx="307" cy="555" r="6"/><circle cx="364" cy="555" r="6"/><circle cx="367" cy="554" r="6"/><circle cx="369" cy="552" r="6"/><circle cx="428" cy="553" r="6"/><circle cx="489" cy="550" r="6"/><circle cx="611" cy="551" r="6"/><circle cx="613" cy="549" r="6"/><circle cx="919" cy="541" r="6"/></g></svg>
+<svg class="f" style="--i:6; position:absolute; left:0; top:0" width="1000" height="600" viewBox="0 0 1000 600" aria-label="Ba đường hồi quy"><line x1="91" y1="517" x2="949" y2="292" stroke="#A65A12" stroke-width="4"/><line x1="91" y1="549" x2="949" y2="61" stroke="#5D7BB0" stroke-width="4"/><line x1="91" y1="558" x2="949" y2="542" stroke="#1F4E9E" stroke-width="5"/></svg>
+<p class="small" style="position:absolute; left:0; top:544px; width:44px; text-align:right">0</p>
+<p class="small" style="position:absolute; left:0; top:385px; width:44px; text-align:right">10</p>
+<p class="small" style="position:absolute; left:0; top:225px; width:44px; text-align:right">20</p>
+<p class="small" style="position:absolute; left:0; top:66px; width:44px; text-align:right">30</p>
+<p class="small" style="position:absolute; left:40px; top:570px; width:40px; text-align:center">0</p>
+<p class="small" style="position:absolute; left:163px; top:570px; width:40px; text-align:center">2</p>
+<p class="small" style="position:absolute; left:285px; top:570px; width:40px; text-align:center">4</p>
+<p class="small" style="position:absolute; left:408px; top:570px; width:40px; text-align:center">6</p>
+<p class="small" style="position:absolute; left:531px; top:570px; width:40px; text-align:center">8</p>
+<p class="small" style="position:absolute; left:653px; top:570px; width:40px; text-align:center">10</p>
+<p class="small" style="position:absolute; left:776px; top:570px; width:40px; text-align:center">12</p>
+<p class="small" style="position:absolute; left:899px; top:570px; width:40px; text-align:center">14</p>
+<p class="small" style="position:absolute; left:80px; top:0px; width:420px">giây mỗi stopFr</p>
+<p class="small f" style="--i:7; position:absolute; left:700px; top:490px; width:280px; color:#1F4E9E"><b>MY-Numba</b></p>
+<p class="small f" style="--i:7; position:absolute; left:760px; top:300px; width:220px; color:#A65A12"><b>P2</b></p>
+<p class="small f" style="--i:7; position:absolute; left:640px; top:120px; width:260px; color:#5D7BB0"><b>MY-Python</b></p>
+</div>
+<div class="col" style="flex:1; gap:20px">
+<div class="card a" style="--i:1; gap:10px">
+<h3>s = a + b · n_search</h3>
+<p class="small"><b class="c-p2">P2</b>: a = 1,96–2,78 s; b = 0,88–1,15 s</p>
+<p class="small"><b style="color:#5D7BB0">MY-Python</b>: a ≈ −0,2 s; b = 2,06–2,22 s</p>
+<p class="small"><b class="c-hf">MY-Numba</b>: a = 0,06–0,09 s; b = 0,057–0,077 s</p>
+</div>
+<p class="small a" style="--i:4">Theo hồi quy gộp, b của MY-Numba (0,073 s) nhỏ hơn MY-Python (2,19 s) khoảng 30 lần và nhỏ hơn P2 (1,01 s) khoảng 14 lần.</p>
+<p class="small a" style="--i:5">stopFr nặng nhất (14 lần tìm kiếm): P2 16,3–18,2 s, MY-Python 30,5 s, MY-Numba 1,21 s.</p>
+<p class="small a" style="--i:6">Một lần Dijkstra đo riêng trên đồ thị thật: K1 0,41 s, K5 0,013 s.</p>
+</div>
+</div>
+<div class="foot"><p>Mỗi bản 50 stopFr (M1 + M2), trung bình các lần lặp; P2 gộp 100 stopFr của hai lần chạy; a, b theo từng test</p><p class="pg"></p></div>
+<aside>Hồi quy thời gian mỗi stopFr theo số lần tìm kiếm. Với MY-Python, chi phí mỗi lần tìm kiếm khoảng 2,1 s, gấp đôi P2, nhưng chi phí cố định gần 0. MY-Numba giữ chi phí cố định nhỏ (0,06–0,09 s) và giảm chi phí mỗi lần tìm kiếm xuống 0,06–0,08 s, thấp hơn P2 khoảng 14 lần. Phần lớn chi phí mỗi lần tìm kiếm của P2 có thể không nằm trong lõi C của igraph mà ở phần Python bao quanh, như chuyển dữ liệu và dựng path cho hàng trăm nghìn đích; đây là suy luận, chưa profiling.</aside>
+</section>
+<section id="cpu" class="alt">
+<div class="head">
+<p class="eyebrow">Toàn khung M3 · CPU cộng dồn của 40 worker</p>
+<h2>MY-Numba dùng 1.478 giây CPU, so với 21.723 giây của P2</h2>
+</div>
+<div class="col" style="gap:26px">
+<div class="row a" style="--i:0; align-items:center; gap:24px"><p class="barlab" style="width:300px">MY-Python (009)</p><div class="track" style="width:1100px"><div class="grow" style="--i:1; display:flex; height:52px"><div style="width:1081px; background:#8FA9D6"></div><div style="width:19px; background:#142033"></div></div></div><p class="barlab">35.249 s</p></div>
+<div class="row a" style="--i:1; align-items:center; gap:24px"><p class="barlab" style="width:300px">P2 (009)</p><div class="track" style="width:884px"><div class="fill p2 grow" style="--i:2"></div></div><p class="barlab">28.342 s</p></div>
+<div class="row a" style="--i:2; align-items:center; gap:24px"><p class="barlab" style="width:300px">P2 (010)</p><div class="track" style="width:678px"><div class="fill p2 grow" style="--i:3"></div></div><p class="barlab">21.723 s</p></div>
+<div class="row a" style="--i:3; align-items:center; gap:24px"><p class="barlab" style="width:300px">MY-Numba (010)</p><div class="track" style="width:46px"><div class="grow" style="--i:4; display:flex; height:52px"><div style="width:33px; background:#2E6BD1"></div><div style="width:13px; background:#142033"></div></div></div><p class="barlab"><b class="c-hf">1.478 s</b></p></div>
+<div class="row f" style="--i:5; gap:36px; padding-left:324px">
+<div class="row" style="align-items:center; gap:12px"><div style="width:28px; height:28px; background:#142033; border-radius:4px"></div><p class="small">cộng metric (chỉ MY)</p></div>
+<div class="row" style="align-items:center; gap:12px"><div style="width:28px; height:28px; background:#D9822B; border-radius:4px"></div><div style="width:28px; height:28px; background:#8FA9D6; border-radius:4px"></div><div style="width:28px; height:28px; background:#2E6BD1; border-radius:4px"></div><p class="small">tìm đường</p></div>
+</div>
+</div>
+<table class="tsmall a" style="--i:6">
+<tr><th style="width:31%">Đại lượng M3</th><th style="width:17%">P2 (009)</th><th style="width:17%">MY-Python</th><th style="width:17%">P2 (010)</th><th style="width:18%">MY-Numba</th></tr>
+<tr><td>CPU cộng metric</td><td>-</td><td>606 s</td><td>-</td><td>430 s (29%)</td></tr>
+<tr><td>Hiệu suất song song</td><td>0,870</td><td>0,775</td><td>0,828</td><td>0,837</td></tr>
+<tr><td>Chunk chậm nhất</td><td>192,3 s</td><td>404,8 s</td><td>143,4 s</td><td>10,3 s</td></tr>
+</table>
+<div class="foot"><p>CPU P2 không gồm ghi output; MY-Python 34.643 s tìm đường + 606 s metric; MY-Numba 1.048 s + 430 s</p><p class="pg"></p></div>
+<aside>Tổng thời gian CPU của 40 worker ở toàn khung. MY-Numba dùng 1.048 s cho tìm đường và 430 s cho cộng metric, tổng 1.478 s, so với 21.723 s của P2 trong cùng lần chạy. Sau khi tăng tốc kernel, phần cộng metric viết bằng Python chiếm 29% CPU của MY-Numba và trở thành ứng viên tối ưu tiếp theo trong bước 5. Hiệu suất song song của MY-Numba tương đương P2; chunk chậm nhất chỉ còn 10,3 s.</aside>
+</section>
+<section id="mem">
+<div class="head">
+<p class="eyebrow">Bộ nhớ</p>
+<h2>Cả hai bản MY dùng dưới 1 GB mỗi process, so với 11,7 GB của P2</h2>
+</div>
+<div class="col" style="gap:24px">
+<p class="txt a" style="--i:0"><b>maxRSS lớn nhất của một process</b> (M1, M2 một process; M3 một worker)</p>
+<div class="row a" style="--i:1; align-items:center; gap:24px"><p class="barlab" style="width:300px">P2</p><div class="track" style="width:1100px"><div class="fill p2 grow" style="--i:2"></div></div><p class="barlab">11.680 MiB</p></div>
+<div class="row a" style="--i:2; align-items:center; gap:24px"><p class="barlab" style="width:300px">MY-Numba</p><div class="track" style="width:92px"><div class="fill hf grow" style="--i:3"></div></div><p class="barlab">528–977 MiB</p></div>
+<div class="row a" style="--i:3; align-items:center; gap:24px"><p class="barlab" style="width:300px">MY-Python</p><div class="track" style="width:45px"><div class="fill grow" style="--i:4; background:#8FA9D6"></div></div><p class="barlab">347–480 MiB</p></div>
+</div>
+<div class="row">
+<div class="card a" style="--i:5; flex:1"><p class="mid c-p2">46,0–50,1 GiB</p><p class="small">RAM toàn máy bị chiếm thêm khi P2 chạy M3 (hai lần chạy)</p></div>
+<div class="card a" style="--i:6; flex:1"><p class="mid" style="color:#5D7BB0">6,5 GiB</p><p class="small">khi MY-Python chạy M3</p></div>
+<div class="card a" style="--i:7; flex:1"><p class="mid c-hf">11,8 GiB</p><p class="small">khi MY-Numba chạy M3; lượt chạy chỉ 84 s, 17 mẫu memlog</p></div>
+</div>
+<div class="foot"><p>RAM toàn máy = mức giảm MemAvailable, lấy mẫu mỗi 5 s (memlog_M3.txt)</p><p class="pg"></p></div>
+<aside>MY-Numba dùng nhiều RAM hơn MY-Python khoảng 100–500 MiB mỗi process. Nguồn chênh lệch có thể là thư viện LLVM của Numba và các mảng trạng thái numpy; đây là suy luận, chưa đo theo thành phần. Dù vậy, mỗi process MY-Numba vẫn dùng ít hơn P2 khoảng 12–22 lần. Số đo RAM toàn máy của MY-Numba ở M3 kém tin cậy hơn vì lượt chạy quá ngắn.</aside>
+</section>
+<section id="e2e" data-transition="fade">
+<div class="head">
+<p class="eyebrow">Tổng thời gian toàn khung (nạp + chuẩn bị + kernel)</p>
+<h2>Kernel không còn là điểm nghẽn; bước chuẩn bị chiếm 99,5% thời gian của MY-Numba</h2>
+</div>
+<div class="col" style="gap:26px">
+<div class="row a" style="--i:0; align-items:center; gap:24px"><p class="barlab" style="width:300px">MY-Python</p><div class="track" style="width:1300px"><div class="grow" style="--i:1; display:flex; height:52px"><div style="width:1168px; background:#C3C8D2"></div><div style="width:132px; background:#8FA9D6"></div></div></div></div>
+<div class="row a" style="--i:1; align-items:center; gap:24px"><p class="barlab" style="width:300px">MY-Numba</p><div class="track" style="width:1174px"><div class="grow" style="--i:2; display:flex; height:52px"><div style="width:1168px; background:#C3C8D2"></div><div style="width:6px; background:#2E6BD1"></div></div></div></div>
+<div class="row a" style="--i:2; align-items:center; gap:24px"><p class="barlab" style="width:300px">P2 (010)</p><div class="track" style="width:88px"><div class="grow" style="--i:3; display:flex; height:52px"><div style="width:2px; background:#7C8597"></div><div style="width:10px; background:#C3C8D2"></div><div style="width:76px; background:#D9822B"></div></div></div></div>
+<div class="row f" style="--i:4; gap:36px; padding-left:324px">
+<div class="row" style="align-items:center; gap:12px"><div style="width:28px; height:28px; background:#C3C8D2; border-radius:4px"></div><p class="small">chuẩn bị đồ thị</p></div>
+<div class="row" style="align-items:center; gap:12px"><div style="width:28px; height:28px; background:#7C8597; border-radius:4px"></div><p class="small">nạp</p></div>
+<div class="row" style="align-items:center; gap:12px"><div style="width:28px; height:28px; background:#D9822B; border-radius:4px"></div><div style="width:28px; height:28px; background:#8FA9D6; border-radius:4px"></div><div style="width:28px; height:28px; background:#2E6BD1; border-radius:4px"></div><p class="small">kernel</p></div>
+</div>
+</div>
+<table class="tsmall a" style="--i:5">
+<tr><th style="width:28%">M3</th><th style="width:18%">Nạp</th><th style="width:18%">Chuẩn bị</th><th style="width:18%">Kernel</th><th style="width:18%">Tổng</th></tr>
+<tr><td>P2 (010)</td><td>19,1 s</td><td>90,5 s</td><td>658,2 s</td><td>767,9 s</td></tr>
+<tr><td>MY-Python (009)</td><td>0,6 s</td><td>10.142,1 s</td><td>1.141,9 s</td><td>11.284,5 s</td></tr>
+<tr><td>MY-Numba (010)</td><td>2,4 s</td><td>10.142,1 s</td><td>49,2 s</td><td>10.193,7 s</td></tr>
+</table>
+<div class="foot"><p>Chuẩn bị của MY chạy một lần cho mỗi bộ dữ liệu; không tính chuẩn bị, MY-Numba/P2 = 0,067×</p><p class="pg"></p></div>
+<aside>Khi tính cả bước chuẩn bị đồ thị, MY-Numba vẫn chậm hơn P2 13 lần ở toàn khung, vì bước sinh type34 bằng iterrows mất 9.820 s. Bước này chạy một lần cho mỗi bộ dữ liệu, nhưng là điểm nghẽn duy nhất còn lại. Không tính bước chuẩn bị, MY-Numba chỉ tốn 51,6 s so với 767,9 s của P2, tức 0,067 lần.</aside>
+</section>
+<section id="concl" class="dark">
+<div class="head">
+<p class="eyebrow">Kết luận</p>
+<h2>Biên dịch kernel đưa MY từ ngang P2 lên nhanh hơn 14–20 lần, vẫn bit-exact</h2>
+</div>
+<div class="row" style="align-items:stretch">
+<div class="card a" style="--i:0; flex:1">
+<p class="eyebrow" style="color:#7FD1A6">Tính đúng</p>
+<h3>Bit-exact ở cả hai bản MY</h3>
+<p class="small">17.659.581 record và 17.644.535 path trùng P2; K5 trùng K1 từng phần tử.</p>
+</div>
+<div class="card a" style="--i:1; flex:1">
+<p class="eyebrow">Thời gian</p>
+<h3>Kernel 0,05–0,07× P2</h3>
+<p class="small">b = 0,06–0,08 s mỗi lần tìm kiếm so với 0,88–1,15 s (P2) và 2,06–2,22 s (MY-Python).</p>
+</div>
+<div class="card a" style="--i:2; flex:1">
+<p class="eyebrow" style="color:#F0A660">Bộ nhớ</p>
+<h3>Dưới 1 GB mỗi process</h3>
+<p class="small">528–977 MiB so với 11.680 MiB của P2.</p>
+</div>
+</div>
+<div class="col a" style="--i:4; gap:16px">
+<h3>Việc tiếp theo (đề xuất)</h3>
+<ul class="txt" style="display:flex; flex-direction:column; gap:8px">
+<li>Bỏ CSV trung gian ở bước chuẩn bị: đọc thẳng dfAllTransfers.pkl và vector hoá; kiểm bằng sha256 của graph.npz</li>
+<li>Tối ưu phần cộng metric bằng Python (29% CPU của MY-Numba ở M3)</li>
+<li>Khi viết bài: trình bày đây là đóng góp cài đặt, không phải thuật toán</li>
+</ul>
+</div>
+<div class="foot"><p>EXP-HB-009 (M-20261130) và EXP-HB-010 (M-20261130-nb) · launcher FULL_EXIT=0 ở cả hai lần chạy</p><p class="pg"></p></div>
+<aside>Tóm tắt: cùng một thuật toán và cùng thứ tự phá hoà, việc biên dịch kernel bằng Numba đưa MY từ mức ngang P2 (0,91–1,40 lần) xuống 0,05–0,07 lần thời gian kernel của P2, trong khi kết quả vẫn trùng tuyệt đối và bộ nhớ vẫn dưới 1 GB mỗi process. Điểm nghẽn còn lại là bước chuẩn bị đồ thị. Các việc tiếp theo là đề xuất, chưa thực hiện.</aside>
+</section>
+</div></div>
+<div id="bar"></div>
+<div id="notes"></div>
+<div id="refs"><h4>Tài liệu liên quan (đường dẫn tương đối từ 08_chat/)</h4><ul>
+<li><a href="../04_experiments/plans/EXP-HB-009_m-tests-v2-vs-hb-my-python-v6.md">Kế hoạch EXP-HB-009</a></li>
+<li><a href="../04_experiments/plans/EXP-HB-010_m-tests-numba-kernel.md">Kế hoạch EXP-HB-010</a></li>
+<li><a href="../04_experiments/results/2026-11-30_hb_runnable_v2_vs_hb_my_python_v6_M1_M2_M3/p2_side/M-20261130/m_summary.md">m_summary.md (M-20261130, MY-Python)</a></li>
+<li><a href="../04_experiments/results/2026-11-30_hb_runnable_v2_vs_hb_my_python_v6_numba_EXP-HB-010/p2_side/M-20261130-nb/m_summary.md">m_summary.md (M-20261130-nb, MY-Numba)</a></li>
+<li><a href="../04_experiments/EXPERIMENT_LOG.md">EXPERIMENT_LOG.md</a></li>
+<li><a href="2026-11-30_2140_slide-ket-qua-m1-m2-m3-hb-runnable-v2-vs-hb-my-python-v6.html">Slide EXP-HB-009 (MY-Python so với P2)</a></li>
+<li><a href="2026-11-30_1555_chay-m-tests-fitprivate-va-slide-ket-qua-m1-m2-m3.md">Chat log</a></li>
+</ul><p>Phím: ← → chuyển slide, N ghi chú, L tài liệu, F toàn màn hình.</p></div>
+<div id="hud"><button id="bPrev" title="Slide trước">←</button><span id="cnt" style="color:#B9C6D2;align-self:center;min-width:56px;text-align:center"></span><button id="bNext" title="Slide sau">→</button><button id="bNotes" title="Ghi chú (N)">Ghi chú</button><button id="bRefs" title="Tài liệu (L)">Tài liệu</button><button id="bFs" title="Toàn màn hình (F)">⛶</button></div>
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  const S = Array.from(stage.querySelectorAll(':scope > section'));
+  S.forEach((s, i) => s.querySelectorAll('.pg').forEach(p => p.textContent = i + 1));
+  let cur = 0;
+  function fit() {
+    const k = Math.min(innerWidth / 1920, innerHeight / 1080);
+    stage.style.transform = 'scale(' + k + ')';
+  }
+  function frags(s) { return Array.from(s.querySelectorAll('.fragment')); }
+  function show(i, fromBack) {
+    i = Math.max(0, Math.min(S.length - 1, i));
+    S[cur].classList.remove('active');
+    cur = i;
+    const s = S[cur];
+    frags(s).forEach(f => f.classList.toggle('visible', !!fromBack));
+    void s.offsetWidth;
+    s.classList.add('active');
+    document.getElementById('cnt').textContent = (cur + 1) + ' / ' + S.length;
+    document.getElementById('bar').style.width = ((cur + 1) / S.length * 100) + '%';
+    const a = s.querySelector(':scope > aside');
+    document.getElementById('notes').textContent = a ? a.textContent.trim() : '(không có ghi chú)';
+    history.replaceState(null, '', '#' + (cur + 1));
+  }
+  function next() {
+    const hidden = frags(S[cur]).filter(f => !f.classList.contains('visible'));
+    if (hidden.length) { hidden[0].classList.add('visible'); return; }
+    if (cur < S.length - 1) show(cur + 1);
+  }
+  function prev() {
+    const vis = frags(S[cur]).filter(f => f.classList.contains('visible'));
+    if (vis.length) { vis[vis.length - 1].classList.remove('visible'); return; }
+    if (cur > 0) show(cur - 1, true);
+  }
+  const tog = id => document.getElementById(id).classList.toggle('show');
+  const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(S.length - 1, true);
+    else if (e.key === 'n' || e.key === 'N') tog('notes');
+    else if (e.key === 'l' || e.key === 'L') tog('refs');
+    else if (e.key === 'f' || e.key === 'F') fs();
+  });
+  stage.addEventListener('click', next);
+  document.getElementById('bPrev').onclick = prev;
+  document.getElementById('bNext').onclick = next;
+  document.getElementById('bNotes').onclick = () => tog('notes');
+  document.getElementById('bRefs').onclick = () => tog('refs');
+  document.getElementById('bFs').onclick = fs;
+  addEventListener('resize', fit);
+  fit();
+  const h = parseInt(location.hash.slice(1), 10);
+  S[0].classList.add('active');
+  show(isNaN(h) ? 0 : h - 1);
+})();
+</script>
+</body>
+</html>

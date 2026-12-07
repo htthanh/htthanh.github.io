@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EXP-HB-011: 140 khung giờ</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+html, body { margin: 0; height: 100%; background: #0B141C; overflow: hidden; }
+#viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#stage { position: relative; width: 1920px; height: 1080px; flex: none; transform-origin: center center; overflow: hidden; box-shadow: 0 10px 60px rgba(0,0,0,.5); }
+:where(#stage *) { margin: 0; }
+#stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; box-sizing: border-box; display: none; }
+#stage > section.active { display: flex; }
+#stage > section > aside { display: none; }
+#stage ol { padding-left: 1.4em; }
+#ctrl { position: fixed; right: 16px; bottom: 12px; display: flex; gap: 8px; align-items: center; font: 14px Arial, sans-serif; color: #C9D3E0; z-index: 10; }
+#ctrl button { background: #1F2C40; color: #E8EDF4; border: 1px solid #3A4A63; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+#bar { position: fixed; left: 0; bottom: 0; height: 4px; background: #C2560F; z-index: 10; }
+#notes { position: fixed; left: 16px; right: 16px; bottom: 52px; max-height: 30vh; overflow: auto; background: rgba(20,33,61,.95); color: #E8EDF4; font: 16px/1.5 Arial, sans-serif; padding: 14px 18px; border-radius: 8px; display: none; z-index: 10; }
+#notes.show { display: block; }
+/* ===== deck.css (giống bản Claude Slides) ===== */
+:root {
+  --ink: #14213D;
+  --soft: #4A5568;
+  --paper: #F7F5F0;
+  --paper2: #EDEAE2;
+  --accent: #C2560F;
+  --blue: #2B6CB0;
+  --line: #D5D9E0;
+}
+body { font-family: 'Be Vietnam Pro', Arial, sans-serif; color: var(--ink); }
+section { background: var(--paper); padding: 128px; display: flex; flex-direction: column; gap: 28px; counter-increment: page; }
+section.alt { background: var(--paper2); }
+section.dark { background: var(--ink); color: #F2EFE8; }
+section.foot { padding: 128px 128px 160px; }
+
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 2px; color: var(--accent); }
+.dark .eyebrow { color: #F0A46B; }
+h1 { font-size: 88px; font-weight: 700; line-height: 1.08; }
+h2 { font-size: 56px; font-weight: 700; line-height: 1.12; }
+h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
+.lead { font-size: 32px; color: var(--soft); line-height: 1.35; }
+.dark .lead { color: #C9D3E0; }
+.body { font-size: 28px; color: var(--soft); line-height: 1.4; }
+.small { font-size: 24px; color: var(--soft); line-height: 1.35; }
+.dark .small { color: #C9D3E0; }
+
+.pagenum { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: #7A8190; }
+
+/* big numbers */
+.stats { display: flex; gap: 32px; }
+.stat { flex: 1; display: flex; flex-direction: column; gap: 8px; border-top: 4px solid var(--accent); padding-top: 20px; }
+.stat .num { font-size: 72px; font-weight: 700; line-height: 1.05; }
+.stat .lbl { font-size: 24px; line-height: 1.3; }
+.dark .stat .lbl { color: #C9D3E0; }
+
+/* cards */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.card { background: #FBFAF6; border: 2px solid var(--line); border-radius: 16px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px; }
+.alt .card { background: var(--paper); }
+.card .kicker { font-size: 24px; font-weight: 600; color: var(--accent); }
+.card .txt { font-size: 26px; color: var(--soft); line-height: 1.38; }
+
+/* tables */
+table.t { font-size: 26px; color: var(--ink); width: 1664px; }
+table.t.sm { font-size: 24px; }
+
+/* share bar */
+.share { display: flex; height: 72px; border-radius: 10px; overflow: hidden; width: 1664px; }
+.seg { height: 72px; }
+.c-s2 { background: #B8C1CC; }
+.c-s3 { background: #2B6CB0; }
+.c-s4 { background: #8FB8DE; }
+.c-s5 { background: #C2560F; }
+.c-s2a { background: #14213D; }
+.legend { display: flex; gap: 36px; flex-wrap: wrap; }
+.key { display: flex; align-items: center; gap: 12px; }
+.sw { width: 28px; height: 28px; border-radius: 6px; }
+.key .small { color: var(--ink); }
+
+/* stacked bars */
+.bars { display: flex; align-items: flex-end; gap: 36px; height: 600px; }
+.bar { width: 120px; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
+.bar .tot { font-size: 24px; font-weight: 600; text-align: center; margin-bottom: 8px; }
+.bar .xl { font-size: 24px; text-align: center; margin-top: 10px; color: var(--soft); }
+
+/* chart hosts */
+.host { position: relative; }
+.axis { position: absolute; font-size: 24px; color: var(--soft); }
+.axis.r { text-align: right; }
+.axis.c { text-align: center; }
+
+/* motion */
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.rise { animation: rise 650ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+.fade { animation: fade 800ms ease both; animation-delay: calc(var(--i, 0) * 120ms); }
+.fragment { opacity: 0; transform: translateY(20px); transition: opacity 450ms ease, transform 450ms ease; }
+.fragment.visible { opacity: 1; transform: none; }
+
+/* explanation slides */
+.explain .card .txt { font-size: 25px; line-height: 1.36; }
+.explain .card { padding: 24px 30px; }
+table.gl td { vertical-align: top; padding-top: 10px; padding-bottom: 10px; }
+table.gl td, table.gl th { padding-right: 28px; text-align: left; }
+table.t th { text-align: left; vertical-align: bottom; }
+th .vi { display: block; font-size: 20px; font-weight: 400; color: var(--soft); }
+.crow { display: flex; align-items: center; gap: 12px; }
+.crow .lab { width: 260px; color: var(--ink); }
+.chip { width: 118px; height: 56px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 600; color: #fff; }
+.chip.in { background: #2B6CB0; }
+.chip.out { background: #C2560F; }
+.conv { display: flex; gap: 8px; }
+.cv { width: 136px; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; text-align: center; }
+.cv .c { font-size: 26px; font-weight: 600; background: #FBFAF6; padding: 6px 0; }
+.cv .j { font-size: 26px; padding: 6px 0; color: var(--blue); font-weight: 600; }
+.new { color: #C2560F; }
+
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<section id="cover" class="dark" data-transition="fade" style="justify-content:center; gap:40px;">
+<p class="eyebrow rise" style="--i:0">EXP-HB-011 · RUN_ID P-20261201-s2 · hb_my_python main 0747452</p>
+<h1 class="rise" style="--i:1; width:1500px;">Pipeline toàn ngày trên 140 khung giờ [t, t + s]</h1>
+<p class="lead rise" style="--i:2; width:1500px;">Kết quả trên FitPrivate: số process, thời gian từng bước của mỗi khung, và biến động của top-10 connectivity (tỉ lệ cặp stop đi qua stop)</p>
+<div class="stats rise" style="--i:4; margin-top:24px;">
+<div class="stat"><p class="num">140 / 140</p><p class="lbl">khung DONE, mã thoát 0</p></div>
+<div class="stat"><p class="num">11,4 giờ</p><p class="lbl">wall: 2026-12-01 11:08–22:31 UTC</p></div>
+<div class="stat"><p class="num">1.163.683</p><p class="lbl">lần tìm đường (tổng trên 140 khung)</p></div>
+<div class="stat"><p class="num">40</p><p class="lbl">worker cho bước tìm đường S3</p></div>
+</div>
+<aside>Lần chạy lại EXP-HB-011 với S2 dựng đồ thị cả ngày một lần (EXP-HB-013) và S1 dùng lại từ P-20261201. Lưới: t = 0…23, s thuộc {1, 2, 3, 4, 6, 8, 12, 24}, t + s ≤ 24. Mọi số liệu đọc trực tiếp từ pipeline_full/out/P-20261201-s2 trên server, không tải về máy cục bộ.</aside>
+</section>
+<!-- rq-slides 2026-12-05 -->
+<section id="rq" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">CÂU HỎI NGHIÊN CỨU · EXP-HB-011</p>
+<h2 class="rise" style="--i:1">Chạy được cả ngày không, và top-10 đổi thế nào theo t và s</h2>
+<p class="body rise" style="--i:2; width:1664px;"><b>RQ-011.</b> Pipeline hb_my_python có chạy được toàn bộ lưới 140 khung [t, t + s] với chi phí chấp nhận được không, và xếp hạng connectivity (Table 1–4 của HB2022) thay đổi thế nào theo giờ bắt đầu t, độ dài khung s và so với mạng topological?</p>
+<table class="t sm rise" style="--i:3; width:1664px;"><tr><th style="width:9%">ID<span class="vi">mã</span></th><th style="width:58%">Question, hypothesis<span class="vi">câu hỏi con, giả thuyết</span></th><th style="width:33%">Test<span class="vi">cách kiểm</span></th></tr><tr><td>RQ-011a</td><td>Khả thi và chi phí: số process, thời gian từng bước của mỗi khung</td><td>run_manifest.json, cost.csv</td></tr><tr><td>RQ-011b</td><td>Theo giờ (s = 3): top-1 và top-10 có giữ qua các khung không</td><td>Jaccard@10 giữa khung liền kề</td></tr><tr><td>RQ-011c</td><td>Theo độ dài khung: top-1 có phụ thuộc s không</td><td>top-1 trên lưới t × s</td></tr><tr><td>RQ-011d</td><td>Temporal so với topological (C2 của HB2022)</td><td>Jaccard@10 với top-10 topological</td></tr></table>
+<p class="pagenum">Câu hỏi phát biểu từ mục tiêu của plan EXP-HB-011 §1 (plan không có mục RQ riêng) · trang thêm ngày 2026-12-05</p>
+<aside>Deck này là phân tích mô tả trên top-10 do S5 ghi; kiểm định thống kê thuộc X4.</aside>
+</section>
+<section id="terms1" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">THUẬT NGỮ · PHẦN 1</p>
+<h2 class="rise" style="--i:1">Khung giờ, các bước và cách đo thời gian</h2>
+<table class="t sm gl rise" style="--i:2">
+<tr><th style="width:19%">Thuật ngữ</th><th style="width:49%">Ý nghĩa</th><th style="width:32%">Ví dụ</th></tr>
+<tr><td><b>Khung [t, t + s]</b></td><td>Khoảng thời gian trong ngày được phân tích; t là giờ bắt đầu (0–23), s là độ dài tính bằng giờ.</td><td>[7, 10]: t = 7, s = 3, từ 07:00 đến 10:00</td></tr>
+<tr><td><b>140 khung</b></td><td>Mọi cặp (t, s) với s thuộc {1, 2, 3, 4, 6, 8, 12, 24} và t + s ≤ 24.</td><td>s = 1 có 24 khung; s = 24 chỉ có [0, 24]</td></tr>
+<tr><td><b>Ban ngày, chuyển tiếp, đêm</b></td><td>Phân loại theo số stop có chuyến khởi hành trong khung 1 giờ: ban ngày 05:00–20:00 (3.906–4.350 stop); chuyển tiếp 04:00–05:00 và 20:00–22:00 (992–2.148 stop); đêm 22:00–04:00 (32–157 stop).</td><td>00:00–01:00: 51 stop, chỉ route 199 (hai chiều)</td></tr>
+<tr><td><b>S1–S5</b></td><td>Các bước của pipeline: S1 sinh dữ liệu chuyến, S2a/S2 dựng và cắt đồ thị theo khung, S3 tìm path, S4 chuẩn hoá metric, S5 vẽ bảng và hình.</td><td>S3 là bước duy nhất chạy song song</td></tr>
+<tr><td><b>Wall time, CPU time, CPU/wall</b></td><td>Wall time: thời gian thực theo đồng hồ. CPU time: tổng thời gian các CPU core bận. CPU/wall: số CPU core bận trung bình.</td><td>S3: 315.267 s CPU / 9.652,9 s wall = 32,7 CPU core</td></tr>
+<tr><td><b>Process, worker, chunk</b></td><td>Process: chương trình chạy độc lập. Worker: process con của Pool. Chunk: nhóm origin stop (stopFr) giao cho một worker mỗi lần.</td><td>S3: 40 worker, chunk = 10 stop</td></tr>
+<tr><td><b>maxRSS, MemAvailable</b></td><td>maxRSS: đỉnh RAM của một process. MemAvailable: RAM còn trống của máy.</td><td>S3: 1.070 MiB mỗi worker</td></tr>
+</table>
+<p class="pagenum">Thuật ngữ của phần thời gian chạy · ranh giới giờ lấy từ cột n_win_stops của windows.csv (các khung s = 1)</p>
+<aside>Ranh giới ban ngày, chuyển tiếp, đêm được xác định từ dữ liệu của chính lần chạy: số stop có chuyến khởi hành trong từng khung 1 giờ. FitPrivate báo 50 CPU (logical CPU theo nproc); CPU core trong bộ slide hiểu theo nghĩa này.</aside>
+</section>
+<section id="setup" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">THIẾT LẬP</p>
+<h2 class="rise" style="--i:1">Số process của từng bước</h2>
+<table class="t rise" style="--i:2">
+<tr><th style="width:22%">Bước</th><th style="width:34%">Việc</th><th style="width:26%">Số process</th><th style="width:18%">Số lần chạy</th></tr>
+<tr><td>S1 generator</td><td>sinh type12.csv, type34.csv</td><td>1</td><td>1 (dùng lại)</td></tr>
+<tr><td>S2a</td><td>dựng CSR cả ngày</td><td>1</td><td>1</td></tr>
+<tr><td>S2 slice</td><td>lọc cạnh theo khung</td><td>1 (numpy, CPU/wall 2,8)</td><td>140</td></tr>
+<tr><td>S3 search</td><td>tìm đường, DPD/OPD/BC</td><td>40 worker, chunk = 10 stop</td><td>140</td></tr>
+<tr><td>S4 postproc</td><td>chuẩn hoá metric</td><td>1</td><td>140</td></tr>
+<tr><td>S5 figures</td><td>bảng top-10, Fig. 5–8, route usage</td><td>1</td><td>140</td></tr>
+</table>
+<p class="small rise" style="--i:3">Các khung chạy tuần tự; trong một khung, các bước chạy tuần tự. Chỉ S3 chạy song song (Pool 40 worker, giao việc động, kernel Numba K5). CPU/wall của S3: 315.267 / 9.652,9 s = 32,7 CPU core bận trung bình.</p>
+<p class="pagenum">FitPrivate: Intel Xeon Gold 6330N, 50 CPU, 125 GB RAM · htt_env · nguồn: run_manifest.json, aggregate/cost.csv</p>
+<aside>S1 được đo trong lần chạy P-20261201 (10.628,6 s, đỉnh RAM 55.034 MiB) và được dùng lại qua --s1-from; không tính vào tổng của lần chạy này. CPU/wall của S2 bằng 2,8 do numpy dùng nhiều luồng. S4 và S5 là một process (CPU/wall 1,4 và 1,2).</aside>
+</section>
+<section id="x-setup" class="foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BẢNG SỐ PROCESS</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc bảng số process của từng bước</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Mỗi hàng là một bước của pipeline. Cột "Số process" là số process chạy đồng thời trong bước; cột "Số lần chạy" là số lần bước được gọi trong cả lần chạy 140 khung.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">"140": bước chạy lại cho từng khung. "1": chạy một lần cho cả ngày, kết quả dùng chung cho 140 khung. "1 (dùng lại)": S1 không chạy lại; kết quả lấy từ lần chạy P-20261201.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Hàng S3, "40 worker, chunk = 10 stop": trong mỗi khung, Pool khởi tạo 40 worker; mỗi worker nhận một chunk gồm 10 origin stop (stopFr), tìm path từ các stop này đến mọi stop, xong thì nhận chunk tiếp theo. Khung 07:00–10:00 có 4.350 stop, tức 435 chunk.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Chỉ S3 dùng nhiều CPU core (trung bình 32,7 CPU core bận). S2, S4, S5 là một process (S2 dùng thêm luồng của numpy), nên thời gian của các bước này không giảm khi máy có thêm CPU core.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc bảng "Số process của từng bước"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="overview" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">THỜI GIAN · TỔNG QUAN</p>
+<h2 class="rise" style="--i:1">Tổng chi phí của lần chạy</h2>
+<div class="stats rise" style="--i:2">
+<div class="stat"><p class="num">39.585,5 s</p><p class="lbl">tổng các bước của lần chạy (11,00 giờ)</p></div>
+<div class="stat"><p class="num">50.214,2 s</p><p class="lbl">cộng S1 dùng lại (13,95 giờ)</p></div>
+<div class="stat"><p class="num">291,6 s</p><p class="lbl">trung bình mỗi khung (35,0–712,5 s)</p></div>
+</div>
+<p class="body rise" style="--i:3; margin-top:24px;">Tỉ lệ của từng bước trong 39.585,5 s</p>
+<div class="share rise" style="--i:4">
+<div class="seg c-s5" style="width:1149px"></div>
+<div class="seg c-s3" style="width:406px"></div>
+<div class="seg c-s4" style="width:82px"></div>
+<div class="seg c-s2" style="width:20px"></div>
+<div class="seg c-s2a" style="width:7px"></div>
+</div>
+<div class="legend rise" style="--i:5">
+<div class="key"><div class="sw c-s5"></div><p class="small">S5 figures 27.342,6 s (69,1%)</p></div>
+<div class="key"><div class="sw c-s3"></div><p class="small">S3 search 9.652,9 s (24,4%)</p></div>
+<div class="key"><div class="sw c-s4"></div><p class="small">S4 1.947,0 s (4,9%)</p></div>
+<div class="key"><div class="sw c-s2"></div><p class="small">S2 470,6 s (1,2%)</p></div>
+<div class="key"><div class="sw c-s2a"></div><p class="small">S2a 172,4 s (0,4%)</p></div>
+</div>
+<p class="pagenum">Nguồn: aggregate/cost.csv, shared_stages.csv của P-20261201-s2</p>
+<aside>Wall đồng hồ của cả lần chạy là 11:08:07 đến 22:31:54 UTC, tức 41.027 s, gồm thêm thời gian của driver và bước aggregate. S1 (10.628,6 s) được đo trong P-20261201 và không chạy lại. Kết luận: bước vẽ hình S5 chiếm hơn hai phần ba thời gian; tìm đường S3 chỉ chiếm một phần tư.</aside>
+</section>
+<section id="x-overview" class="alt foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · TỔNG CHI PHÍ</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc ba con số và thanh tỉ lệ</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Ba số lớn là tổng thời gian của lần chạy. Thanh màu chia tổng 39.585,5 s thành phần của từng bước; cả thanh là 100%.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Chiều dài mỗi đoạn màu tỉ lệ với thời gian của bước. 39.585,5 s là tổng wall time của S2a, S2, S3, S4, S5 trên 140 khung; 50.214,2 s cộng thêm 10.628,6 s của S1 đo ở lần chạy trước.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">291,6 s là thời gian trung bình (mean) của một khung. Khung nhanh nhất là 23:00–24:00 với 35,0 s; khung chậm nhất là [0, 24] với 712,5 s. Đoạn cam S5 dài 1.149 trên 1.664 điểm ảnh, tức 69,1%.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">S5 (vẽ bảng và hình) chiếm 69,1% tổng thời gian, S3 (tìm path) chiếm 24,4%. Để giảm tổng thời gian, cần tối ưu S5 trước S3.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Tổng chi phí của lần chạy"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="stagestats" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">THỜI GIAN · THỐNG KÊ</p>
+<h2 class="rise" style="--i:1">Thời gian từng bước trên 140 khung</h2>
+<table class="t rise" style="--i:2">
+<tr><th style="width:15%">Bước</th><th style="width:11%">Mean (s)<span class="vi">trung bình</span></th><th style="width:11%">SD (s)<span class="vi">độ lệch chuẩn</span></th><th style="width:12%">Median (s)<span class="vi">trung vị</span></th><th style="width:9%">Min (s)<span class="vi">nhỏ nhất</span></th><th style="width:9%">Max (s)<span class="vi">lớn nhất</span></th><th style="width:14%">Total (s)<span class="vi">tổng 140 khung</span></th><th style="width:19%">maxRSS lớn nhất<span class="vi">đỉnh RAM</span></th></tr>
+<tr><td>S2 slice</td><td>3,4</td><td>0,6</td><td>3,2</td><td>2,4</td><td>6,1</td><td>470,6</td><td>2.322 MiB</td></tr>
+<tr><td>S3 search</td><td>68,9</td><td>75,7</td><td>44,9</td><td>1,8</td><td>384,4</td><td>9.652,9</td><td>1.070 MiB/worker</td></tr>
+<tr><td>S4 postproc</td><td>13,9</td><td>5,4</td><td>16,3</td><td>0,3</td><td>17,8</td><td>1.947,0</td><td>40 MiB</td></tr>
+<tr><td>S5 figures</td><td>195,3</td><td>98,4</td><td>245,3</td><td>29,2</td><td>316,4</td><td>27.342,6</td><td>1.851 MiB</td></tr>
+<tr><td>Cả khung</td><td>291,6</td><td>—</td><td>322,3</td><td>35,0</td><td>712,5</td><td>40.820,8</td><td>—</td></tr>
+</table>
+<div class="cards rise" style="--i:3; grid-template-columns:1fr 1fr 1fr;">
+<div class="card"><p class="kicker">Bộ nhớ của S3</p><p class="txt">MemAvailable giảm tối đa 14,0 GiB (40 worker cộng lại)</p></div>
+<div class="card"><p class="kicker">Parallel efficiency của S3</p><p class="txt">Median 0,838; thấp nhất 0,463 ở khung 21:00–22:00 (992 stop)</p></div>
+<div class="card"><p class="kicker">SD (độ lệch chuẩn)</p><p class="txt">Phản ánh khác biệt giữa các khung; mỗi khung chỉ chạy một lần</p></div>
+</div>
+<p class="pagenum">SD = độ lệch chuẩn giữa 140 khung · nguồn: aggregate/runs.csv, windows.csv</p>
+<aside>Tổng theo khung (40.820,8 s) lớn hơn tổng các bước (39.585,5 s trừ S2a) do thời gian của driver giữa các bước. maxRSS của S3 là của worker lớn nhất, không phải tổng; tổng bộ nhớ thực tế được ước lượng bằng mức giảm MemAvailable. Chưa có lần lặp nào, nên chưa có nhiễu đo; đây là việc G1 của X5.</aside>
+</section>
+<section id="x-stagestats" class="foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BẢNG THỐNG KÊ THỜI GIAN</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc bảng thống kê trên 140 khung</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Mỗi hàng là một bước. Mỗi khung đóng góp một số đo thời gian; các cột là thống kê của 140 số đo đó. Hàng "Cả khung" là tổng mọi bước của một khung.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Mean: trung bình. SD: độ lệch chuẩn, đo mức khác nhau giữa các khung, không phải sai số khi lặp lại. Median: trung vị, một nửa số khung nhanh hơn giá trị này. Min, Max: khung nhanh nhất, chậm nhất. Total: tổng 140 khung. maxRSS: đỉnh RAM của process lớn nhất.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">S3: mean 68,9 s nhưng median 44,9 s, tức đa số khung chạy dưới 45 s và một số khung dài (s lớn) kéo mean lên; max 384,4 s là khung [0, 24]. S5 ngược lại: median 245,3 s lớn hơn mean 195,3 s, vì các khung 1–2 giờ ngoài giờ ban ngày chạy rất nhanh và kéo mean xuống.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">S5 có total lớn nhất; S3 biến thiên mạnh nhất giữa các khung (SD 75,7 s, lớn hơn mean). Ý nghĩa của parallel efficiency (median 0,838) được trình bày ở hai trang tiếp theo.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc bảng "Thời gian từng bước trên 140 khung"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="eff" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">S3 · PARALLEL EFFICIENCY</p>
+<h2 class="rise" style="--i:1">Efficiency 0,836: worker chạy hết tốc độ, nhưng có lúc phải chờ</h2>
+<div style="display:flex; gap:64px; align-items:flex-start;"><div class="fade" style="--i:2;"><svg aria-label="Minh hoạ 6 worker: mỗi worker xử lý nhiều chunk màu xanh, phần màu xám ở cuối là thời gian chờ chunk cuối cùng của worker 5" width="830" height="384" viewBox="0 0 830 384"><text x="96" y="40" text-anchor="end" font-size="22" fill="#4A5568">worker 1</text><rect x="110.0" y="10" width="108.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="218.2" y="10" width="117.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="335.3" y="10" width="93.1" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="428.5" y="10" width="126.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="554.6" y="10" width="114.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="668.8" y="10" width="141.2" height="40" rx="4" fill="#D5D9E0"/><text x="96" y="96" text-anchor="end" font-size="22" fill="#4A5568">worker 2</text><rect x="110.0" y="66" width="132.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="242.2" y="66" width="96.1" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="338.3" y="66" width="111.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="449.5" y="66" width="105.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="554.6" y="66" width="255.4" height="40" rx="4" fill="#D5D9E0"/><text x="96" y="152" text-anchor="end" font-size="22" fill="#4A5568">worker 3</text><rect x="110.0" y="122" width="90.1" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="200.1" y="122" width="117.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="317.3" y="122" width="123.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="440.5" y="122" width="99.1" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="539.6" y="122" width="102.1" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="641.8" y="122" width="57.1" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="698.8" y="122" width="111.2" height="40" rx="4" fill="#D5D9E0"/><text x="96" y="208" text-anchor="end" font-size="22" fill="#4A5568">worker 4</text><rect x="110.0" y="178" width="114.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="224.2" y="178" width="132.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="356.4" y="178" width="105.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="461.5" y="178" width="138.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="599.7" y="178" width="210.3" height="40" rx="4" fill="#D5D9E0"/><text x="96" y="264" text-anchor="end" font-size="22" fill="#4A5568">worker 5</text><rect x="110.0" y="234" width="99.1" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="209.1" y="234" width="108.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="317.3" y="234" width="96.1" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="413.4" y="234" width="117.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="530.6" y="234" width="279.4" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><text x="96" y="320" text-anchor="end" font-size="22" fill="#4A5568">worker 6</text><rect x="110.0" y="290" width="123.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="233.2" y="290" width="102.1" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="335.3" y="290" width="114.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="449.5" y="290" width="93.1" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="542.6" y="290" width="108.2" height="40" rx="4" fill="#2B6CB0" stroke="#F7F5F0" stroke-width="3"/><rect x="650.8" y="290" width="159.2" height="40" rx="4" fill="#D5D9E0"/><line x1="810" y1="0" x2="810" y2="346" stroke="#C2560F" stroke-width="4" stroke-dasharray="10 8"/><text x="804" y="372" text-anchor="end" font-size="22" fill="#C2560F">S3 kết thúc khi chunk cuối cùng xong</text></svg><div class="legend" style="margin-top:8px; gap:28px;"><div class="key"><div class="sw" style="background:#2B6CB0;"></div><p class="small">xử lý chunk</p></div><div class="key"><div class="sw" style="background:#D5D9E0;"></div><p class="small">chờ, không còn chunk</p></div><p class="small">(minh hoạ, không theo số liệu)</p></div></div><div class="rise" style="--i:3;"><table class="t sm" style="width:740px;"><tr><th style="width:64%">Khung 07:00–10:00, S3</th><th>Giá trị</th></tr><tr><td>Busy: tổng thời gian 40 worker xử lý chunk</td><td>1.627,9 s</td></tr><tr><td>Wall time của Pool</td><td>48,7 s</td></tr><tr><td>Wall time nếu chia đều tuyệt đối: 1.627,9 / 40</td><td>40,7 s</td></tr><tr><td>Thời gian chờ: 48,7 − 40,7</td><td>8,0 s (16,4%)</td></tr><tr><td>Chunk lâu nhất</td><td>10,2 s</td></tr><tr><td>Efficiency = 1.627,9 / (48,7 × 40)</td><td><b>0,836</b></td></tr></table></div></div>
+<p class="body rise" style="--i:4;">Efficiency = busy / (wall × số worker) (v6_search.py). Khi có chunk, worker chạy hết tốc độ của một CPU core; 16,4% còn lại là thời gian worker không có việc, chủ yếu ở cuối S3.</p>
+<p class="pagenum">Nguồn: windows/w_t07_s03/search_manifest.json (busy_s_sum, kernel_wall_s, chunk_s_max) của P-20261201-s2</p>
+<aside>Busy là tổng thời gian các worker thực sự xử lý chunk, đo trong _chunk_worker. Wall time tính từ lúc tạo Pool đến khi chunk cuối cùng trả kết quả, nên bao gồm cả thời gian fork và trao đổi kết quả.</aside>
+</section>
+<section id="eff2" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">S3 · PARALLEL EFFICIENCY</p>
+<h2 class="rise" style="--i:1">Giảm số worker không làm S3 nhanh hơn</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nguồn của thời gian chờ</p><p class="txt">Thứ nhất, ở cuối S3, các worker xong sớm không còn chunk để nhận và phải chờ chunk cuối cùng (khung 07:00–10:00: chunk lâu nhất 10,2 s). Thứ hai, khởi tạo Pool và trao đổi kết quả giữa các process. Trên 140 khung, thời gian chờ có median bằng 0,69 lần chunk lâu nhất, phù hợp với nguồn thứ nhất (suy luận).</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Thuê 40 người hay 32 người</p><p class="txt">Mỗi người làm hết sức khi có việc; 16,4% là thời gian chờ người cuối cùng làm xong. Tổng việc là 1.627,9 s và không đổi. Với 32 worker, wall time ít nhất là 1.627,9 / 32 = 50,9 s, lâu hơn 48,7 s hiện tại. Efficiency tăng nhưng S3 chậm hơn.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Khung có efficiency thấp</p><p class="txt">Thấp nhất là khung 21:00–22:00 (0,463): S3 chỉ có 100 chunk và wall time 0,91 s, nên chi phí cố định khoảng 0,5 s chiếm gần một nửa. Các khung có ít hơn 400 stop dùng ít hơn 40 worker (13 khung). Hiệu suất thấp ở đây không làm tăng đáng kể tổng thời gian.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Cách giảm thời gian chờ</p><p class="txt">Chia chunk nhỏ hơn ở cuối hàng đợi, hoặc giao trước các chunk dự kiến tốn nhiều thời gian (giả thuyết, chưa đo). Lợi ích tối đa ở khung 07:00–10:00 là 8,0 s, tức 16% của S3 và khoảng 2% của cả khung (333,6 s).</p></div>
+</div>
+<p class="pagenum">Nguồn: search_manifest.json của 140 khung; tổng busy 313.015 s, tổng wall của Pool 9.359 s, efficiency chung 0,836</p>
+<aside>Efficiency đo trên Pool, không gồm thời gian nạp đồ thị (khoảng 1,5 s) và biên dịch Numba (khoảng 0,7 s) trước khi tạo Pool.</aside>
+</section>
+<section id="bys" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">THỜI GIAN · THEO ĐỘ DÀI KHUNG</p>
+<h2 class="rise" style="--i:1">Thời gian trung bình mỗi khung theo s</h2>
+<div style="display:flex; gap:48px; align-items:flex-end;">
+<div class="bars">
+<div class="bar rise" style="--i:2"><p class="tot">93,5 s</p><div class="c-s5" style="height:49px"></div><div class="c-s4" style="height:7px"></div><div class="c-s3" style="height:6px"></div><div class="c-s2" style="height:3px"></div><p class="xl">s = 1</p></div>
+<div class="bar rise" style="--i:3"><p class="tot">188,7 s</p><div class="c-s5" style="height:107px"></div><div class="c-s4" style="height:8px"></div><div class="c-s3" style="height:15px"></div><div class="c-s2" style="height:2px"></div><p class="xl">s = 2</p></div>
+<div class="bar rise" style="--i:4"><p class="tot">240,8 s</p><div class="c-s5" style="height:133px"></div><div class="c-s4" style="height:9px"></div><div class="c-s3" style="height:24px"></div><div class="c-s2" style="height:2px"></div><p class="xl">s = 3</p></div>
+<div class="bar rise" style="--i:5"><p class="tot">271,0 s</p><div class="c-s5" style="height:144px"></div><div class="c-s4" style="height:10px"></div><div class="c-s3" style="height:33px"></div><div class="c-s2" style="height:2px"></div><p class="xl">s = 4</p></div>
+<div class="bar rise" style="--i:6"><p class="tot">365,2 s</p><div class="c-s5" style="height:179px"></div><div class="c-s4" style="height:12px"></div><div class="c-s3" style="height:63px"></div><div class="c-s2" style="height:2px"></div><p class="xl">s = 6</p></div>
+<div class="bar rise" style="--i:7"><p class="tot">436,8 s</p><div class="c-s5" style="height:197px"></div><div class="c-s4" style="height:11px"></div><div class="c-s3" style="height:95px"></div><div class="c-s2" style="height:2px"></div><p class="xl">s = 8</p></div>
+<div class="bar rise" style="--i:8"><p class="tot">521,6 s</p><div class="c-s5" style="height:200px"></div><div class="c-s4" style="height:12px"></div><div class="c-s3" style="height:151px"></div><div class="c-s2" style="height:3px"></div><p class="xl">s = 12</p></div>
+<div class="bar rise" style="--i:9"><p class="tot">695,6 s</p><div class="c-s5" style="height:203px"></div><div class="c-s4" style="height:12px"></div><div class="c-s3" style="height:269px"></div><div class="c-s2" style="height:3px"></div><p class="xl">s = 24</p></div>
+</div>
+<div class="rise" style="--i:10; width:404px; display:flex; flex-direction:column; gap:24px; margin-bottom:48px;">
+<div class="key"><div class="sw c-s5"></div><p class="small">S5 figures</p></div>
+<div class="key"><div class="sw c-s4"></div><p class="small">S4 postproc</p></div>
+<div class="key"><div class="sw c-s3"></div><p class="small">S3 search</p></div>
+<div class="key"><div class="sw c-s2"></div><p class="small">S2 slice</p></div>
+<p class="small" style="margin-top:16px;">S3 tăng theo s: 9,2 s (s = 1) lên 384,4 s (s = 24).</p>
+<p class="small">S5 gần bão hoà: 281–290 s khi s ≥ 8.</p>
+<p class="small">S2 gần như không đổi: 3,2–3,9 s.</p>
+</div>
+</div>
+<p class="pagenum">Trung bình trên các khung cùng s (số khung: 24, 23, 22, 21, 19, 17, 13, 1) · nguồn: aggregate/runs.csv</p>
+<aside>Trung bình theo s, đơn vị giây: S2 3,6 / 3,2 / 3,2 / 3,2 / 3,3 / 3,3 / 3,8 / 3,9; S3 9,2 / 21,4 / 33,8 / 47,5 / 89,6 / 135,9 / 215,6 / 384,4; S4 10,4 / 11,9 / 13,3 / 14,6 / 16,5 / 16,3 / 16,5 / 17,3; S5 70,3 / 152,2 / 190,5 / 205,7 / 255,8 / 281,3 / 285,7 / 290,0. Khung s = 24 chỉ có một khung, nên không có độ lệch chuẩn.</aside>
+</section>
+<section id="x-bys" class="alt foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BIỂU ĐỒ CỘT THEO s</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc biểu đồ cột chồng theo độ dài khung</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Mỗi cột ứng với một độ dài khung s. Chiều cao cột là thời gian trung bình (mean) của một khung có độ dài s; mỗi đoạn màu là phần của một bước.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Số trên đỉnh cột là tổng của cột. Mean lấy trên các khung cùng s: 24 khung với s = 1, ..., 1 khung với s = 24. Mọi cột dùng chung thang đo, nên có thể so sánh chiều cao trực tiếp.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Cột s = 3: 240,8 s mỗi khung, gồm S5 190,5 s (cam), S3 33,8 s (xanh đậm), S4 13,3 s (xanh nhạt), S2 3,2 s (xám).</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Đoạn xanh đậm S3 dài ra khi s tăng: 9,2 s lên 384,4 s, gấp khoảng 42 lần. Đoạn cam S5 gần như ngừng tăng từ s = 8. Ở s = 24, S3 (384,4 s) vượt S5 (290,0 s).</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Thời gian trung bình mỗi khung theo s"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="heat" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">THỜI GIAN · TỪNG KHUNG</p>
+<h2 class="rise" style="--i:1">Thời gian mỗi khung theo t và s</h2>
+<div class="host fade" style="--i:2; width:1664px; height:500px;">
+<svg aria-label="Heatmap thời gian của 140 khung, hàng là s, cột là t; màu đậm hơn là chạy lâu hơn" width="1438" height="430" viewBox="0 0 1438 430" style="margin-left:96px;"><defs><rect id="c" width="58" height="52" rx="4"/></defs><use href="#c" x="0" y="0" fill="#EEF2F7"/><use href="#c" x="60" y="0" fill="#EBEFF4"/><use href="#c" x="120" y="0" fill="#EDF1F6"/><use href="#c" x="180" y="0" fill="#EEF2F7"/><use href="#c" x="240" y="0" fill="#ECF0F5"/><use href="#c" x="300" y="0" fill="#DEE3E9"/><use href="#c" x="360" y="0" fill="#CBD0D9"/><use href="#c" x="420" y="0" fill="#D0D5DD"/><use href="#c" x="480" y="0" fill="#CED4DC"/><use href="#c" x="540" y="0" fill="#CFD4DD"/><use href="#c" x="600" y="0" fill="#CCD2DA"/><use href="#c" x="660" y="0" fill="#CFD4DC"/><use href="#c" x="720" y="0" fill="#CDD2DB"/><use href="#c" x="780" y="0" fill="#CFD4DC"/><use href="#c" x="840" y="0" fill="#CED3DB"/><use href="#c" x="900" y="0" fill="#CFD4DD"/><use href="#c" x="960" y="0" fill="#CFD4DD"/><use href="#c" x="1020" y="0" fill="#C7CDD6"/><use href="#c" x="1080" y="0" fill="#CED3DC"/><use href="#c" x="1140" y="0" fill="#DBE0E7"/><use href="#c" x="1200" y="0" fill="#E9EDF3"/><use href="#c" x="1260" y="0" fill="#ECF0F6"/><use href="#c" x="1320" y="0" fill="#ECF0F6"/><use href="#c" x="1380" y="0" fill="#EEF2F7"/><use href="#c" x="0" y="54" fill="#EEF2F7"/><use href="#c" x="60" y="54" fill="#EDF1F6"/><use href="#c" x="120" y="54" fill="#EDF1F6"/><use href="#c" x="180" y="54" fill="#ECF0F5"/><use href="#c" x="240" y="54" fill="#D9DEE5"/><use href="#c" x="300" y="54" fill="#A9B0BC"/><use href="#c" x="360" y="54" fill="#9DA4B2"/><use href="#c" x="420" y="54" fill="#A0A7B4"/><use href="#c" x="480" y="54" fill="#98A0AE"/><use href="#c" x="540" y="54" fill="#9BA2B0"/><use href="#c" x="600" y="54" fill="#979FAD"/><use href="#c" x="660" y="54" fill="#9CA3B1"/><use href="#c" x="720" y="54" fill="#9EA5B3"/><use href="#c" x="780" y="54" fill="#9EA6B3"/><use href="#c" x="840" y="54" fill="#989FAD"/><use href="#c" x="900" y="54" fill="#9BA3B0"/><use href="#c" x="960" y="54" fill="#9BA2B0"/><use href="#c" x="1020" y="54" fill="#A1A8B5"/><use href="#c" x="1080" y="54" fill="#AEB4C0"/><use href="#c" x="1140" y="54" fill="#CBD0D9"/><use href="#c" x="1200" y="54" fill="#E6EBF0"/><use href="#c" x="1260" y="54" fill="#ECF0F5"/><use href="#c" x="1320" y="54" fill="#EEF2F7"/><use href="#c" x="0" y="108" fill="#EDF1F6"/><use href="#c" x="60" y="108" fill="#EDF1F7"/><use href="#c" x="120" y="108" fill="#E9EDF3"/><use href="#c" x="180" y="108" fill="#D8DDE4"/><use href="#c" x="240" y="108" fill="#A6ADB9"/><use href="#c" x="300" y="108" fill="#878F9F"/><use href="#c" x="360" y="108" fill="#848D9D"/><use href="#c" x="420" y="108" fill="#8E96A5"/><use href="#c" x="480" y="108" fill="#8B93A3"/><use href="#c" x="540" y="108" fill="#8E96A5"/><use href="#c" x="600" y="108" fill="#858D9D"/><use href="#c" x="660" y="108" fill="#8B93A3"/><use href="#c" x="720" y="108" fill="#8890A0"/><use href="#c" x="780" y="108" fill="#8992A1"/><use href="#c" x="840" y="108" fill="#8C94A3"/><use href="#c" x="900" y="108" fill="#8890A0"/><use href="#c" x="960" y="108" fill="#858E9E"/><use href="#c" x="1020" y="108" fill="#929AA9"/><use href="#c" x="1080" y="108" fill="#A8AFBC"/><use href="#c" x="1140" y="108" fill="#CCD1DA"/><use href="#c" x="1200" y="108" fill="#E5E9EF"/><use href="#c" x="1260" y="108" fill="#E9EDF3"/><use href="#c" x="0" y="162" fill="#EEF2F7"/><use href="#c" x="60" y="162" fill="#ECF0F5"/><use href="#c" x="120" y="162" fill="#D8DDE4"/><use href="#c" x="180" y="162" fill="#A7AEBA"/><use href="#c" x="240" y="162" fill="#949BAA"/><use href="#c" x="300" y="162" fill="#7F8798"/><use href="#c" x="360" y="162" fill="#838C9C"/><use href="#c" x="420" y="162" fill="#8991A1"/><use href="#c" x="480" y="162" fill="#848D9D"/><use href="#c" x="540" y="162" fill="#838C9C"/><use href="#c" x="600" y="162" fill="#848C9D"/><use href="#c" x="660" y="162" fill="#838B9C"/><use href="#c" x="720" y="162" fill="#858E9E"/><use href="#c" x="780" y="162" fill="#858D9E"/><use href="#c" x="840" y="162" fill="#838C9C"/><use href="#c" x="900" y="162" fill="#828B9B"/><use href="#c" x="960" y="162" fill="#87909F"/><use href="#c" x="1020" y="162" fill="#949CAA"/><use href="#c" x="1080" y="162" fill="#A2AAB7"/><use href="#c" x="1140" y="162" fill="#CBD1D9"/><use href="#c" x="1200" y="162" fill="#E5E9EF"/><use href="#c" x="0" y="216" fill="#D7DCE3"/><use href="#c" x="60" y="216" fill="#A7AEBB"/><use href="#c" x="120" y="216" fill="#9199A8"/><use href="#c" x="180" y="216" fill="#828A9B"/><use href="#c" x="240" y="216" fill="#7C8596"/><use href="#c" x="300" y="216" fill="#666F83"/><use href="#c" x="360" y="216" fill="#6C7588"/><use href="#c" x="420" y="216" fill="#767E90"/><use href="#c" x="480" y="216" fill="#727B8D"/><use href="#c" x="540" y="216" fill="#616B7F"/><use href="#c" x="600" y="216" fill="#70798B"/><use href="#c" x="660" y="216" fill="#737C8E"/><use href="#c" x="720" y="216" fill="#727B8D"/><use href="#c" x="780" y="216" fill="#6B7487"/><use href="#c" x="840" y="216" fill="#656F82"/><use href="#c" x="900" y="216" fill="#778091"/><use href="#c" x="960" y="216" fill="#7D8697"/><use href="#c" x="1020" y="216" fill="#959CAB"/><use href="#c" x="1080" y="216" fill="#A6ADBA"/><use href="#c" x="0" y="270" fill="#8B93A3"/><use href="#c" x="60" y="270" fill="#7F8798"/><use href="#c" x="120" y="270" fill="#767F90"/><use href="#c" x="180" y="270" fill="#70798B"/><use href="#c" x="240" y="270" fill="#667083"/><use href="#c" x="300" y="270" fill="#515C71"/><use href="#c" x="360" y="270" fill="#555F75"/><use href="#c" x="420" y="270" fill="#616B7F"/><use href="#c" x="480" y="270" fill="#555F74"/><use href="#c" x="540" y="270" fill="#4F596F"/><use href="#c" x="600" y="270" fill="#606A7E"/><use href="#c" x="660" y="270" fill="#616B7F"/><use href="#c" x="720" y="270" fill="#5F697D"/><use href="#c" x="780" y="270" fill="#636C80"/><use href="#c" x="840" y="270" fill="#636D81"/><use href="#c" x="900" y="270" fill="#7A8394"/><use href="#c" x="960" y="270" fill="#848C9C"/><use href="#c" x="0" y="324" fill="#6B7587"/><use href="#c" x="60" y="324" fill="#566176"/><use href="#c" x="120" y="324" fill="#596478"/><use href="#c" x="180" y="324" fill="#525D72"/><use href="#c" x="240" y="324" fill="#444F66"/><use href="#c" x="300" y="324" fill="#485269"/><use href="#c" x="360" y="324" fill="#28344E"/><use href="#c" x="420" y="324" fill="#465167"/><use href="#c" x="480" y="324" fill="#2F3B54"/><use href="#c" x="540" y="324" fill="#36425A"/><use href="#c" x="600" y="324" fill="#586277"/><use href="#c" x="660" y="324" fill="#5C667A"/><use href="#c" x="720" y="324" fill="#5E687D"/><use href="#c" x="0" y="378" fill="#14213D"/></svg>
+<p class="axis r" style="left:0; top:10px; width:80px;">s = 1</p>
+<p class="axis r" style="left:0; top:64px; width:80px;">s = 2</p>
+<p class="axis r" style="left:0; top:118px; width:80px;">s = 3</p>
+<p class="axis r" style="left:0; top:172px; width:80px;">s = 4</p>
+<p class="axis r" style="left:0; top:226px; width:80px;">s = 6</p>
+<p class="axis r" style="left:0; top:280px; width:80px;">s = 8</p>
+<p class="axis r" style="left:0; top:334px; width:80px;">s = 12</p>
+<p class="axis r" style="left:0; top:388px; width:80px;">s = 24</p>
+<p class="axis c" style="left:95px; top:446px; width:60px;">0</p>
+<p class="axis c" style="left:275px; top:446px; width:60px;">3</p>
+<p class="axis c" style="left:455px; top:446px; width:60px;">6</p>
+<p class="axis c" style="left:635px; top:446px; width:60px;">9</p>
+<p class="axis c" style="left:815px; top:446px; width:60px;">12</p>
+<p class="axis c" style="left:995px; top:446px; width:60px;">15</p>
+<p class="axis c" style="left:1175px; top:446px; width:60px;">18</p>
+<p class="axis c" style="left:1355px; top:446px; width:60px;">21</p>
+</div>
+<div class="legend rise" style="--i:4">
+<div class="key"><div class="sw" style="background:#EEF2F7; border:2px solid #D5D9E0;"></div><p class="small">35 s</p></div>
+<div class="key"><div class="sw" style="background:#8B93A3;"></div><p class="small">khoảng 370 s</p></div>
+<div class="key"><div class="sw" style="background:#14213D;"></div><p class="small">712,5 s ([0, 24])</p></div>
+<p class="small">Trục ngang: giờ bắt đầu t. Ô trống: t + s &gt; 24, không chạy. Khung lâu nhất sau [0, 24]: [6, 18] 652,2 s, [8, 20] 627,6 s.</p>
+</div>
+<p class="pagenum">Màu = tổng thời gian của khung (S2 + S3 + S4 + S5 + driver) · nguồn: aggregate/windows.csv</p>
+<aside>Dải đậm nằm ở các khung có phần ban ngày (khoảng 5 đến 18 giờ) và ở s lớn. Các khung 1 giờ trong 22:00–04:00 chạy 35,0–45,0 s vì chỉ có 32–157 stop có chuyến khởi hành.</aside>
+</section>
+<section id="x-heat" class="foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · HEATMAP THỜI GIAN</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc heatmap 140 khung</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Mỗi ô là một khung [t, t + s], tổng cộng 140 ô. Màu của ô là tổng thời gian chạy của khung đó.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Hàng là s, từ 1 giờ (trên) đến 24 giờ (dưới); cột là giờ bắt đầu t, từ 0 (trái) đến 23 (phải). Màu càng đậm, khung chạy càng lâu. Ô trống ở góc phải: t + s > 24, khung vượt quá một ngày nên không chạy; hàng s = 24 chỉ có một ô.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Hàng s = 3, cột t = 7 là khung 07:00–10:00 (cấu hình của HB2022), chạy 333,6 s. Ô duy nhất của hàng s = 24 là khung cả ngày, đậm nhất với 712,5 s.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Ô đậm tập trung ở khung chứa giờ ban ngày (05:00–20:00) và ở s lớn. Các khung 1 giờ trong 22:00–04:00 chỉ mất 35,0–45,0 s vì chỉ 32–157 stop có chuyến khởi hành. Danh sách chi tiết ở trang tiếp theo.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Thời gian mỗi khung theo t và s"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="nightday" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">THỜI GIAN · CHI TIẾT</p>
+<h2 class="rise" style="--i:1">Khung chạy lâu nhất và các khung ngoài giờ ban ngày</h2>
+<div style="display:flex; gap:64px;"><div class="rise" style="--i:2;"><p class="small" style="margin-bottom:8px;"><b>Khung chạy lâu nhất</b> (5 khung đầu: tổng 140 khung; 3 dòng cuối: lâu nhất của s = 3 và s = 1)</p><table class="t sm" style="width:720px;"><tr><th style="width:40%">Khung</th><th style="width:12%">s</th><th style="width:24%">Wall (s)</th><th style="width:24%">S3 (s)</th></tr><tr><td>[0, 24]</td><td>24</td><td>712,5</td><td>384,4</td></tr><tr><td>[6, 18]</td><td>12</td><td>652,2</td><td>332,7</td></tr><tr><td>[8, 20]</td><td>12</td><td>627,6</td><td>307,9</td></tr><tr><td>[9, 21]</td><td>12</td><td>606,0</td><td>281,3</td></tr><tr><td>[4, 16]</td><td>12</td><td>564,0</td><td>212,4</td></tr><tr><td>06:00–09:00</td><td>3</td><td>364,2</td><td>52,0</td></tr><tr><td>10:00–13:00</td><td>3</td><td>363,0</td><td>66,9</td></tr><tr><td>17:00–18:00</td><td>1</td><td>155,5</td><td>16,3</td></tr></table></div><div class="rise" style="--i:3;"><p class="small" style="margin-bottom:8px;"><b>Khung 1 giờ ngoài giờ ban ngày</b></p><table class="t sm" style="width:880px;"><tr><th style="width:29%">Khung (s = 1)</th><th style="width:24%">Stop có chuyến</th><th style="width:17%">dirRoute</th><th style="width:30%">Wall (s)</th></tr><tr><td>20:00–21:00</td><td>2.148</td><td>131</td><td>51,3</td></tr><tr><td>21:00–22:00</td><td>992</td><td>51</td><td>40,4</td></tr><tr><td>22:00–23:00</td><td>157</td><td>12</td><td>40,1</td></tr><tr><td>23:00–24:00</td><td>51</td><td>2</td><td>35,0 (ít nhất)</td></tr><tr><td>00:00–01:00</td><td>51</td><td>2</td><td>36,4</td></tr><tr><td>01:00–02:00</td><td>51</td><td>2</td><td>45,0 (nhiều nhất)</td></tr><tr><td>02:00–03:00</td><td>32</td><td>2</td><td>37,0</td></tr><tr><td>03:00–04:00</td><td>42</td><td>3</td><td>35,7</td></tr><tr><td>04:00–05:00</td><td>1.150</td><td>66</td><td>42,1</td></tr></table></div></div>
+<p class="small rise" style="--i:4;">Từ 23:00 đến 03:00, chỉ route 199 (hai chiều 199_0, 199_1) xuất hiện trong path; 03:00–04:00 thêm 114_0 và 24_0; 22:00–23:00 có 12 dirRoute thuộc các route 199, 35, 76, 130, 21, 6, 22. Thời gian các khung 1 giờ trong 22:00–04:00 gần như không đổi (35,0–45,0 s) vì S5 chiếm khoảng 30 s cố định.</p>
+<p class="pagenum">dirRoute = route theo chiều xuất hiện trong ít nhất một path (n_routes_used) · nguồn: aggregate/windows.csv, top_routes_by_window.csv</p>
+<aside>Khung chạy lâu nhất đều có s lớn và chứa giờ ban ngày. Với s = 1, khung lâu nhất là 17:00–18:00 (155,5 s). Ngoài giờ ban ngày, mạng vẫn có route 199 hoạt động suốt đêm; số dirRoute là số route có trong path, có thể nhỏ hơn số route thực sự chạy nếu một route không nằm trên path nào.</aside>
+</section>
+<section id="s3line" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">THỜI GIAN · KHUNG 3 GIỜ (CẤU HÌNH CỦA HB2022)</p>
+<h2 class="rise" style="--i:1">Thời gian từng bước theo giờ bắt đầu, s = 3</h2>
+<div class="legend rise" style="--i:2">
+<div class="key"><div class="sw" style="background:#14213D;"></div><p class="small">Cả khung</p></div>
+<div class="key"><div class="sw c-s5"></div><p class="small">S5 figures</p></div>
+<div class="key"><div class="sw c-s3"></div><p class="small">S3 search</p></div>
+<div class="key"><div class="sw c-s4"></div><p class="small">S4 postproc</p></div>
+<div class="key"><div class="sw c-s2"></div><p class="small">S2 slice</p></div>
+</div>
+<div class="host fade" style="--i:3; width:1664px; height:580px;">
+<svg aria-label="Đường thời gian của từng bước theo t với s = 3: cả khung cao nhất khoảng 320 đến 364 giây từ 5 đến 17 giờ, S5 chiếm phần lớn, S3 khoảng 40 đến 67 giây" width="1400" height="520" viewBox="0 0 1400 520" style="margin-left:96px;">
+<line x1="40" y1="500" x2="1360" y2="500" stroke="#9AA3B0" stroke-width="2"/>
+<line x1="40" y1="374" x2="1360" y2="374" stroke="#D5D9E0" stroke-width="1"/>
+<line x1="40" y1="247" x2="1360" y2="247" stroke="#D5D9E0" stroke-width="1"/>
+<line x1="40" y1="121" x2="1360" y2="121" stroke="#D5D9E0" stroke-width="1"/>
+<polyline points="40,497 103,496 166,496 229,496 291,496 354,496 417,496 480,496 543,496 606,496 669,496 731,496 794,495 857,496 920,496 983,497 1046,496 1109,496 1171,496 1234,494 1297,496 1360,496" fill="none" stroke="#9AA5B1" stroke-width="4" stroke-dasharray="10 8"/>
+<polyline points="40,499 103,499 166,495 229,483 291,480 354,478 417,479 480,478 543,479 606,479 669,479 731,480 794,479 857,479 920,480 983,479 1046,479 1109,479 1171,479 1234,481 1297,491 1360,496" fill="none" stroke="#8FB8DE" stroke-width="5" stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="1.4s" begin="0s"/></polyline>
+<polyline points="40,498 103,498 166,497 229,490 291,468 354,424 417,434 480,436 543,438 606,437 669,415 731,440 794,442 857,440 920,437 983,433 1046,438 1109,451 1171,470 1234,483 1297,494 1360,497" fill="none" stroke="#2B6CB0" stroke-width="5" stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="1.4s" begin="0s"/></polyline>
+<polyline points="40,459 103,461 166,450 229,407 291,241 354,169 417,152 480,184 543,170 606,181 669,168 731,168 794,155 857,161 920,172 983,161 1046,149 1109,189 1171,250 1234,370 1297,441 1360,449" fill="none" stroke="#C2560F" stroke-width="5" stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="1.6s" begin="0s"/></polyline>
+<polyline points="40,453 103,454 166,437 229,371 291,172 354,50 417,40 480,79 543,67 606,77 669,41 731,68 794,55 857,61 920,70 983,54 1046,44 1109,95 1171,183 1234,322 1297,420 1360,437" fill="none" stroke="#14213D" stroke-width="6" stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="1.8s" begin="0s"/></polyline>
+</svg>
+<p class="axis r" style="left:0; top:484px; width:120px;">0 s</p>
+<p class="axis r" style="left:0; top:358px; width:120px;">100 s</p>
+<p class="axis r" style="left:0; top:231px; width:120px;">200 s</p>
+<p class="axis r" style="left:0; top:105px; width:120px;">300 s</p>
+<p class="axis c" style="left:106px; top:528px; width:60px;">0</p>
+<p class="axis c" style="left:295px; top:528px; width:60px;">3</p>
+<p class="axis c" style="left:483px; top:528px; width:60px;">6</p>
+<p class="axis c" style="left:672px; top:528px; width:60px;">9</p>
+<p class="axis c" style="left:860px; top:528px; width:60px;">12</p>
+<p class="axis c" style="left:1049px; top:528px; width:60px;">15</p>
+<p class="axis c" style="left:1237px; top:528px; width:60px;">18</p>
+<p class="axis c" style="left:1426px; top:528px; width:60px;">21</p>
+</div>
+<p class="pagenum">Trục ngang: giờ bắt đầu t của khung [t, t + 3] · nguồn: aggregate/runs.csv</p>
+<aside>Từ 5 đến 17 giờ, tổng thời gian mỗi khung gần như phẳng (320,9 đến 364,2 s). S3 nằm trong khoảng 39,1 đến 66,9 s, cao nhất ở t = 10. Các khung bắt đầu lúc 0, 1 và 21 giờ mất 36,8 đến 50,0 s. Ba khung của HB2022: 07–10 là 333,6 s, 12–15 là 352,1 s, 17–20 là 320,9 s.</aside>
+</section>
+<section id="x-s3line" class="alt foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BIỂU ĐỒ ĐƯỜNG, s = 3</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc biểu đồ đường của khung 3 giờ</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Chỉ xét 22 khung có s = 3 (t = 0 đến 21), là độ dài khung HB2022 dùng. Mỗi đường là thời gian của một bước theo giờ bắt đầu t.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Trục ngang là t; điểm tại t = 7 là khung 07:00–10:00. Trục đứng là giây. Đường đen là tổng của khung; cam là S5, xanh đậm S3, xanh nhạt S4, xám đứt nét S2. Các đường không chồng lên nhau; khoảng cách giữa đường đen và đường cam là phần của các bước còn lại.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Tại t = 7, đường đen ở 333,6 s. Tại t = 10, đường xanh đậm S3 đạt cao nhất 66,9 s. Tại t = 0 (khung 00:00–03:00), cả khung chỉ khoảng 37 s.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Từ t = 5 đến t = 17, tổng thời gian gần như phẳng (320,9–364,2 s) và S5 chiếm phần lớn. Ba khung của HB2022 (07:00–10:00, 12:00–15:00, 17:00–20:00) có chi phí tương đương nhau.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Thời gian từng bước theo giờ bắt đầu, s = 3"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="hbwhy" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HB2022 · LỰA CHỌN THIẾT KẾ</p>
+<h2 class="rise" style="--i:1">Lý do HB2022 chọn t = 07, 12, 17 và s = 3</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">t = 07, 12, 17 (đã công bố)</p><p class="txt">HB2022 chọn ba giờ khởi hành đại diện: cao điểm sáng (07:00), thấp điểm (12:00) và cao điểm chiều (17:00) (Introduction và Section 3). Giờ 10 là giờ kết thúc của khung 07:00–10:00, không phải giờ khởi hành. Khung 21:00–24:00 trong bộ slide là lựa chọn bổ sung, HB2022 không có.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">s = 3 (đã công bố)</p><p class="txt">Arrival phải nằm trong 3 giờ sau giờ khởi hành, nên ba khung là 07:00–10:00, 12:00–15:00, 17:00–20:00. Tác giả viết: "we effectively assumed a maximum total travel time of 3 hours for a bus trip in HCMC" (Section 3, Calculations).</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Chi phí tính toán (đã công bố)</p><p class="txt">Temporal mất khoảng 85 giờ (trung bình) với 56 core Xeon 6230R, so với khoảng 5 giờ trên 1 core cho topological. Transfer edge chỉ được thêm cho ba khung để giảm bộ nhớ (Section 3). Vì vậy tác giả chỉ chạy ba giờ khởi hành.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Đối chiếu với lần chạy này (suy luận)</p><p class="txt">Với t = 7, connectivity của 1239 tăng từ 1,55% (s = 1) lên 11,20% (s = 3), sau đó chỉ tăng thêm 0,54 điểm phần trăm đến s = 12 (11,74%). Phần lớn path qua An Sương hoàn tất trong 3 giờ, phù hợp với giả định của HB2022.</p></div>
+</div>
+<p class="pagenum">Nguồn: Huynh & Barthelemy (2022), International Journal of Transportation Science and Technology; số liệu: stop_attribs của P-20261201-s2</p>
+<aside>Ba lý do đầu là trích dẫn trực tiếp từ bài báo. Lý do cuối là suy luận từ số liệu của lần chạy này; cần thí nghiệm X1 (horizon w1 + H) để kiểm chứng.</aside>
+</section>
+<section id="timeobs" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">THỜI GIAN · NHẬN XÉT</p>
+<h2 class="rise" style="--i:1">Bốn nhận xét về chi phí của pipeline</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">S5 vẽ hình là nút nghẽn</p><p class="txt">27.342,6 s, tức 69,1% tổng thời gian; chạy một process, trung bình 195,3 s mỗi khung. Chạy song song nhiều khung ở S5, hoặc chỉ vẽ hình cho khung chọn, là cách giảm thời gian lớn nhất (suy luận, chưa đo).</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">S3 tăng theo độ dài khung</p><p class="txt">9,2 s (s = 1) lên 384,4 s (s = 24) với 40 worker; CPU cộng dồn 315.267 s. Tương quan giữa thời gian S3 và số lần tìm kiếm chỉ 0,45, nên số lần tìm kiếm không đủ giải thích thời gian.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">S2 không còn là nút nghẽn</p><p class="txt">3,4 s mỗi khung so với 124,9 s ở lần chạy P-20261201 (builder cũ); S2a dựng đồ thị cả ngày một lần trong 172,4 s (EXP-HB-013).</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Bộ nhớ</p><p class="txt">S3: tối đa 1.070 MiB mỗi worker, MemAvailable giảm tối đa 14,0 GiB. Đỉnh RAM của cả pipeline vẫn là S1 (55.034 MiB), nhưng S1 chỉ chạy một lần và được dùng lại.</p></div>
+</div>
+<p class="pagenum">Số liệu từ một lần chạy duy nhất trên FitPrivate; chưa có lặp lại (việc G1 của X5)</p>
+<aside>Hồi quy tuyến tính đơn giản: S3 xấp xỉ 0,0099 s nhân số lần tìm kiếm trừ 13,4 s, hệ số tương quan 0,445. Thời gian mỗi lần tìm kiếm phụ thuộc kích thước vùng đến được trong đồ thị, vốn tăng theo s; cần phân tích co giãn theo số cạnh và số node đến được (G4 của X5).</aside>
+</section>
+<section id="terms2" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">THUẬT NGỮ · PHẦN 2</p>
+<h2 class="rise" style="--i:1">Connectivity của stop và các phép so sánh top-10</h2>
+<table class="t sm gl rise" style="--i:2">
+<tr><th style="width:19%">Thuật ngữ</th><th style="width:49%">Ý nghĩa</th><th style="width:32%">Ví dụ</th></tr>
+<tr><td><b>Connectivity (%)</b></td><td>Tỉ lệ cặp stop (origin, destination) có path tìm được ở S3 đi qua stop; cùng metric với Table 1–4 của HB2022 (cột normBetwCentral).</td><td>1239 BX An Sương, khung 07:00–10:00: 11,20%</td></tr>
+<tr><td><b>Top-10, top-1</b></td><td>Mười stop có connectivity cao nhất của một khung; top-1 là stop đứng đầu.</td><td>Top-1 của khung 07:00–10:00: 1239</td></tr>
+<tr><td><b>Stop ID, station</b></td><td>Một station (bến, vị trí vật lý) có thể gồm nhiều stop ID, ví dụ theo chiều đi hoặc theo bến con.</td><td>Bến xe An Sương: stop 1239, 1115, 1116</td></tr>
+<tr><td><b>Temporal, topological</b></td><td>Temporal: chỉ dùng các chuyến chạy trong khung; path đi theo đúng giờ. Topological: mạng tĩnh của các route, không xét giờ chạy.</td><td>Topological có một kết quả duy nhất, không phụ thuộc t, s</td></tr>
+<tr><td><b>Jaccard@10</b></td><td>Số stop chung chia cho số stop khác nhau của hai top-10; bằng c / (20 − c) khi có c stop chung. Ví dụ chi tiết ở trang Jaccard@10.</td><td>10 stop chung: 1,00; 5 stop chung: 0,33</td></tr>
+<tr><td><b>Right-censoring (cắt phải)</b></td><td>Path phải đến nơi trước giờ cuối khung t + s; path xuất phát gần cuối khung bị loại.</td><td>s = 1: chỉ path dưới 1 giờ được tính</td></tr>
+</table>
+<p class="pagenum">Thuật ngữ của phần connectivity (các trang tiếp theo)</p>
+<aside>Connectivity là tỉ lệ cặp stop mà path đi qua stop, tức một dạng betweenness chuẩn hoá. Right-censoring là đặc điểm của cách tính HB2022 và là lý do đề xuất thí nghiệm X1.</aside>
+</section>
+<section id="top1" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">CONNECTIVITY · TOP-1</p>
+<h2 class="rise" style="--i:1">Stop đứng đầu thay đổi theo cả t và s</h2>
+<div class="host fade" style="--i:2; width:1664px; height:500px;">
+<svg aria-label="Lưới stop top-1 của 140 khung, hàng là s, cột là t; màu cam là bến xe An Sương 1239, chiếm các khung ban ngày khi s từ 3 trở lên" width="1436" height="442" viewBox="0 0 1436 442" style="margin-left:96px;"><defs><rect id="d" width="56" height="50" rx="4"/></defs><use href="#d" x="0" y="0" fill="#E3DED3"/><use href="#d" x="60" y="0" fill="#E3DED3"/><use href="#d" x="120" y="0" fill="#E3DED3"/><use href="#d" x="180" y="0" fill="#E3DED3"/><use href="#d" x="240" y="0" fill="#C2560F"/><use href="#d" x="300" y="0" fill="#14213D"/><use href="#d" x="360" y="0" fill="#5FA8A0"/><use href="#d" x="420" y="0" fill="#5FA8A0"/><use href="#d" x="480" y="0" fill="#5FA8A0"/><use href="#d" x="540" y="0" fill="#5FA8A0"/><use href="#d" x="600" y="0" fill="#14213D"/><use href="#d" x="660" y="0" fill="#5FA8A0"/><use href="#d" x="720" y="0" fill="#5FA8A0"/><use href="#d" x="780" y="0" fill="#5FA8A0"/><use href="#d" x="840" y="0" fill="#5FA8A0"/><use href="#d" x="900" y="0" fill="#5FA8A0"/><use href="#d" x="960" y="0" fill="#5FA8A0"/><use href="#d" x="1020" y="0" fill="#E3DED3"/><use href="#d" x="1080" y="0" fill="#5FA8A0"/><use href="#d" x="1140" y="0" fill="#5FA8A0"/><use href="#d" x="1200" y="0" fill="#E3DED3"/><use href="#d" x="1260" y="0" fill="#E3DED3"/><use href="#d" x="1320" y="0" fill="#E3DED3"/><use href="#d" x="1380" y="0" fill="#E3DED3"/><use href="#d" x="0" y="56" fill="#E3DED3"/><use href="#d" x="60" y="56" fill="#E3DED3"/><use href="#d" x="120" y="56" fill="#E3DED3"/><use href="#d" x="180" y="56" fill="#C2560F"/><use href="#d" x="240" y="56" fill="#14213D"/><use href="#d" x="300" y="56" fill="#14213D"/><use href="#d" x="360" y="56" fill="#14213D"/><use href="#d" x="420" y="56" fill="#A9C8E8"/><use href="#d" x="480" y="56" fill="#A9C8E8"/><use href="#d" x="540" y="56" fill="#A9C8E8"/><use href="#d" x="600" y="56" fill="#14213D"/><use href="#d" x="660" y="56" fill="#14213D"/><use href="#d" x="720" y="56" fill="#C2560F"/><use href="#d" x="780" y="56" fill="#C2560F"/><use href="#d" x="840" y="56" fill="#C2560F"/><use href="#d" x="900" y="56" fill="#14213D"/><use href="#d" x="960" y="56" fill="#14213D"/><use href="#d" x="1020" y="56" fill="#E3DED3"/><use href="#d" x="1080" y="56" fill="#14213D"/><use href="#d" x="1140" y="56" fill="#A9C8E8"/><use href="#d" x="1200" y="56" fill="#E3DED3"/><use href="#d" x="1260" y="56" fill="#E3DED3"/><use href="#d" x="1320" y="56" fill="#E3DED3"/><use href="#d" x="0" y="112" fill="#E3DED3"/><use href="#d" x="60" y="112" fill="#E3DED3"/><use href="#d" x="120" y="112" fill="#C2560F"/><use href="#d" x="180" y="112" fill="#14213D"/><use href="#d" x="240" y="112" fill="#14213D"/><use href="#d" x="300" y="112" fill="#C2560F"/><use href="#d" x="360" y="112" fill="#C2560F"/><use href="#d" x="420" y="112" fill="#C2560F"/><use href="#d" x="480" y="112" fill="#C2560F"/><use href="#d" x="540" y="112" fill="#C2560F"/><use href="#d" x="600" y="112" fill="#C2560F"/><use href="#d" x="660" y="112" fill="#C2560F"/><use href="#d" x="720" y="112" fill="#C2560F"/><use href="#d" x="780" y="112" fill="#C2560F"/><use href="#d" x="840" y="112" fill="#C2560F"/><use href="#d" x="900" y="112" fill="#C2560F"/><use href="#d" x="960" y="112" fill="#C2560F"/><use href="#d" x="1020" y="112" fill="#C2560F"/><use href="#d" x="1080" y="112" fill="#14213D"/><use href="#d" x="1140" y="112" fill="#A9C8E8"/><use href="#d" x="1200" y="112" fill="#E3DED3"/><use href="#d" x="1260" y="112" fill="#E3DED3"/><use href="#d" x="0" y="168" fill="#E3DED3"/><use href="#d" x="60" y="168" fill="#C2560F"/><use href="#d" x="120" y="168" fill="#14213D"/><use href="#d" x="180" y="168" fill="#14213D"/><use href="#d" x="240" y="168" fill="#14213D"/><use href="#d" x="300" y="168" fill="#C2560F"/><use href="#d" x="360" y="168" fill="#C2560F"/><use href="#d" x="420" y="168" fill="#C2560F"/><use href="#d" x="480" y="168" fill="#C2560F"/><use href="#d" x="540" y="168" fill="#C2560F"/><use href="#d" x="600" y="168" fill="#C2560F"/><use href="#d" x="660" y="168" fill="#C2560F"/><use href="#d" x="720" y="168" fill="#C2560F"/><use href="#d" x="780" y="168" fill="#C2560F"/><use href="#d" x="840" y="168" fill="#C2560F"/><use href="#d" x="900" y="168" fill="#C2560F"/><use href="#d" x="960" y="168" fill="#C2560F"/><use href="#d" x="1020" y="168" fill="#C2560F"/><use href="#d" x="1080" y="168" fill="#14213D"/><use href="#d" x="1140" y="168" fill="#A9C8E8"/><use href="#d" x="1200" y="168" fill="#E3DED3"/><use href="#d" x="0" y="224" fill="#14213D"/><use href="#d" x="60" y="224" fill="#14213D"/><use href="#d" x="120" y="224" fill="#14213D"/><use href="#d" x="180" y="224" fill="#C2560F"/><use href="#d" x="240" y="224" fill="#C2560F"/><use href="#d" x="300" y="224" fill="#C2560F"/><use href="#d" x="360" y="224" fill="#C2560F"/><use href="#d" x="420" y="224" fill="#C2560F"/><use href="#d" x="480" y="224" fill="#C2560F"/><use href="#d" x="540" y="224" fill="#C2560F"/><use href="#d" x="600" y="224" fill="#C2560F"/><use href="#d" x="660" y="224" fill="#C2560F"/><use href="#d" x="720" y="224" fill="#C2560F"/><use href="#d" x="780" y="224" fill="#C2560F"/><use href="#d" x="840" y="224" fill="#C2560F"/><use href="#d" x="900" y="224" fill="#C2560F"/><use href="#d" x="960" y="224" fill="#C2560F"/><use href="#d" x="1020" y="224" fill="#C2560F"/><use href="#d" x="1080" y="224" fill="#14213D"/><use href="#d" x="0" y="280" fill="#14213D"/><use href="#d" x="60" y="280" fill="#C2560F"/><use href="#d" x="120" y="280" fill="#C2560F"/><use href="#d" x="180" y="280" fill="#C2560F"/><use href="#d" x="240" y="280" fill="#C2560F"/><use href="#d" x="300" y="280" fill="#C2560F"/><use href="#d" x="360" y="280" fill="#C2560F"/><use href="#d" x="420" y="280" fill="#C2560F"/><use href="#d" x="480" y="280" fill="#C2560F"/><use href="#d" x="540" y="280" fill="#C2560F"/><use href="#d" x="600" y="280" fill="#C2560F"/><use href="#d" x="660" y="280" fill="#C2560F"/><use href="#d" x="720" y="280" fill="#C2560F"/><use href="#d" x="780" y="280" fill="#C2560F"/><use href="#d" x="840" y="280" fill="#C2560F"/><use href="#d" x="900" y="280" fill="#C2560F"/><use href="#d" x="960" y="280" fill="#C2560F"/><use href="#d" x="0" y="336" fill="#C2560F"/><use href="#d" x="60" y="336" fill="#C2560F"/><use href="#d" x="120" y="336" fill="#C2560F"/><use href="#d" x="180" y="336" fill="#C2560F"/><use href="#d" x="240" y="336" fill="#C2560F"/><use href="#d" x="300" y="336" fill="#C2560F"/><use href="#d" x="360" y="336" fill="#C2560F"/><use href="#d" x="420" y="336" fill="#C2560F"/><use href="#d" x="480" y="336" fill="#C2560F"/><use href="#d" x="540" y="336" fill="#C2560F"/><use href="#d" x="600" y="336" fill="#C2560F"/><use href="#d" x="660" y="336" fill="#C2560F"/><use href="#d" x="720" y="336" fill="#C2560F"/><use href="#d" x="0" y="392" fill="#C2560F"/></svg>
+<p class="axis r" style="left:0; top:9px; width:80px;">s = 1</p>
+<p class="axis r" style="left:0; top:65px; width:80px;">s = 2</p>
+<p class="axis r" style="left:0; top:121px; width:80px;">s = 3</p>
+<p class="axis r" style="left:0; top:177px; width:80px;">s = 4</p>
+<p class="axis r" style="left:0; top:233px; width:80px;">s = 6</p>
+<p class="axis r" style="left:0; top:289px; width:80px;">s = 8</p>
+<p class="axis r" style="left:0; top:345px; width:80px;">s = 12</p>
+<p class="axis r" style="left:0; top:401px; width:80px;">s = 24</p>
+<p class="axis c" style="left:94px; top:456px; width:60px;">0</p>
+<p class="axis c" style="left:274px; top:456px; width:60px;">3</p>
+<p class="axis c" style="left:454px; top:456px; width:60px;">6</p>
+<p class="axis c" style="left:634px; top:456px; width:60px;">9</p>
+<p class="axis c" style="left:814px; top:456px; width:60px;">12</p>
+<p class="axis c" style="left:994px; top:456px; width:60px;">15</p>
+<p class="axis c" style="left:1174px; top:456px; width:60px;">18</p>
+<p class="axis c" style="left:1354px; top:456px; width:60px;">21</p>
+</div>
+<div class="legend rise" style="--i:4; gap:28px;">
+<div class="key"><div class="sw" style="background:#C2560F;"></div><p class="small">1239 BX An Sương: 78</p></div>
+<div class="key"><div class="sw" style="background:#14213D;"></div><p class="small">174 Dệt Thành Công: 22</p></div>
+<div class="key"><div class="sw" style="background:#5FA8A0;"></div><p class="small">510 BV Q. Tân Bình: 12</p></div>
+<div class="key"><div class="sw" style="background:#A9C8E8;"></div><p class="small">271 KCN Tân Bình: 6</p></div>
+<div class="key"><div class="sw" style="background:#E3DED3;"></div><p class="small">11 stop khác: 22</p></div>
+</div>
+<p class="pagenum">Số sau tên stop = số khung (trên 140) stop đứng top-1 · trục ngang: t · ô trống: t + s &gt; 24</p>
+<aside>s = 1: An Sương chỉ đứng đầu ở 1 trong 24 khung (t = 4); stop 510 Bệnh viện Quận Tân Bình đứng đầu 12 khung. s = 3: An Sương đứng đầu liên tục từ t = 5 đến 17, khớp Table 1–3 của HB2022. s từ 8 trở lên: An Sương đứng đầu 30 trong 31 khung. Mười một stop khác gồm 192, 166, 423, 194, 8, 248, 189, 244, 245, 3655, 232, chủ yếu ở các khung bắt đầu từ 20 giờ đến 3 giờ, cùng hai khung [17, 18] và [17, 19].</aside>
+</section>
+<section id="x-top1" class="alt foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · LƯỚI TOP-1</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc lưới stop đứng đầu</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Bố cục giống heatmap thời gian: hàng là s, cột là t, mỗi ô là một khung. Màu của ô cho biết stop có connectivity cao nhất (top-1) trong khung đó.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Cam: 1239 BX An Sương. Xanh đen: 174 Dệt Thành Công. Xanh lục: 510 BV Q. Tân Bình. Xanh nhạt: 271 KCN Tân Bình. Be: 11 stop khác gộp chung. Số trong chú giải là số khung (trên 140) mà stop đứng đầu.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Hàng s = 3: ô cam liên tục từ t = 5 đến t = 17, tức trong 13 khung 3 giờ này, An Sương luôn đứng đầu; khớp Table 1–3 của HB2022.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Hàng s = 1 hầu như không có ô cam (chỉ t = 4) mà chủ yếu xanh lục (stop 510). Từ s = 8 trở xuống gần như toàn cam (30/31 khung). Stop đứng đầu phụ thuộc vào độ dài khung s, không chỉ vào giờ t. Nguyên nhân được phân tích ở trang tiếp theo.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Stop đứng đầu thay đổi theo cả t và s"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="why510" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">CONNECTIVITY · TOP-1 THEO s</p>
+<h2 class="rise" style="--i:1">Lý do s = 1 cho stop 510, còn s ≥ 3 cho stop 1239</h2>
+<div class="rise" style="--i:2;"><table class="t sm" style="width:1664px;"><tr><th style="width:31%">Stop (t = 7)</th><th style="width:9%">R (km)</th><th style="width:12%">s = 1</th><th style="width:12%">s = 2</th><th style="width:12%">s = 3</th><th style="width:12%">s = 12</th><th style="width:12%">s = 3 / s = 1</th></tr><tr><td>1239 BX An Sương (QL22)</td><td>7,20</td><td>1,55 (#17)</td><td>7,78 (#3)</td><td><b>11,20 (#1)</b></td><td><b>11,74 (#1)</b></td><td>× 7,2</td></tr><tr><td>510 BV Q. Tân Bình (Hoàng Văn Thụ)</td><td>0,75</td><td><b>2,36 (#1)</b></td><td>7,38 (#4)</td><td>9,03 (#5)</td><td>9,76 (#4)</td><td>× 3,8</td></tr><tr><td>271 KCN Tân Bình (Trường Chinh)</td><td>4,16</td><td>2,21 (#4)</td><td><b>7,81 (#1)</b></td><td>10,00 (#2)</td><td>10,80 (#2)</td><td>× 4,5</td></tr><tr><td>174 Dệt Thành Công (Trường Chinh)</td><td>4,19</td><td>2,33 (#2)</td><td>7,80 (#2)</td><td>9,98 (#3)</td><td>10,63 (#3)</td><td>× 4,3</td></tr></table></div>
+<div class="cards" style="grid-template-columns:1fr 1fr 1fr;">
+<div class="card rise" style="--i:3"><p class="kicker">s = 1: chênh lệch rất nhỏ</p><p class="txt">Chỉ path dưới 1 giờ được tính, nên connectivity của cả bốn stop chỉ 1,5–2,4%. Stop 510 gần tâm nhất (R = 0,75 km) nên nằm trên nhiều path ngắn; nó hơn 174 chỉ 0,03 điểm phần trăm.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">1239 tăng mạnh nhất theo s</p><p class="txt">Từ s = 1 đến s = 3, connectivity của 1239 tăng 7,2 lần, của 510 chỉ 3,8 lần. 1239 là bến xe ở rìa (R = 7,20 km), nên path qua 1239 thường dài hơn 1 giờ và chỉ được tính khi khung đủ dài (giả thuyết, kiểm bằng X1).</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">271 và 174 gần như một station</p><p class="txt">Hai stop cách nhau khoảng 50 m trên đường Trường Chinh. 271 đứng đầu ở s = 2 với 7,81%, hơn 174 (7,80%) và 1239 (7,78%) chỉ 0,01–0,03 điểm; top-1 như vậy chưa có ý nghĩa thống kê (X4).</p></div>
+</div>
+<p class="pagenum">Ô: connectivity (%) và hạng (#) trong 4.350 stop, đọc từ stop_attribs của từng khung · R: khoảng cách đến centroid của 4.350 stop (10,799° N, 106,660° E; cột R của geo_attribs)</p>
+<aside>Kết luận cho bài báo: câu "An Sương là stop quan trọng nhất" chỉ đúng khi khung đủ dài để path dài hơn 1 giờ hoàn tất. Với khung ngắn, các stop gần tâm và trên trục Trường Chinh dẫn đầu với chênh lệch rất nhỏ.</aside>
+</section>
+<section id="jacc" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">JACCARD@10 · VÍ DỤ</p>
+<h2 class="rise" style="--i:1">Jaccard@10 của hai khung 07:00–10:00 và 17:00–20:00</h2>
+<div class="rise" style="--i:2; display:flex; flex-direction:column; gap:14px;"><div class="crow"><p class="small lab">Top-10 07:00–10:00</p><div class="chip in">1239</div><div class="chip in">271</div><div class="chip in">174</div><div class="chip in">1152</div><div class="chip in">510</div><div class="chip in">1234</div><div class="chip in">169</div><div class="chip in">8</div><div class="chip out">273</div><div class="chip out">1160</div></div><div class="crow"><p class="small lab">Top-10 17:00–20:00</p><div class="chip in">1239</div><div class="chip in">174</div><div class="chip in">169</div><div class="chip in">8</div><div class="chip in">1234</div><div class="chip in">271</div><div class="chip in">510</div><div class="chip in">1152</div><div class="chip out">432</div><div class="chip out">437</div></div><div class="legend" style="gap:28px;"><div class="key"><div class="sw" style="background:#2B6CB0;"></div><p class="small">có trong cả hai danh sách (c = 8)</p></div><div class="key"><div class="sw" style="background:#C2560F;"></div><p class="small">chỉ có trong một danh sách</p></div></div></div>
+<p class="body rise" style="--i:3;"><b>Phép tính:</b> số stop chung c = 8; số stop khác nhau = 10 + 10 − 8 = 12; Jaccard@10 = 8 / 12 = 0,67. Thứ tự trong danh sách không ảnh hưởng đến Jaccard.</p>
+<div class="rise" style="--i:4;"><p class="small" style="margin-bottom:8px;"><b>Bảng quy đổi</b> (hàng trên: số stop chung c; hàng dưới: Jaccard@10 = c / (20 − c))</p><div class="conv"><div class="cv"><p class="c">10</p><p class="j">1,00</p></div><div class="cv"><p class="c">9</p><p class="j">0,82</p></div><div class="cv"><p class="c">8</p><p class="j">0,67</p></div><div class="cv"><p class="c">7</p><p class="j">0,54</p></div><div class="cv"><p class="c">6</p><p class="j">0,43</p></div><div class="cv"><p class="c">5</p><p class="j">0,33</p></div><div class="cv"><p class="c">4</p><p class="j">0,25</p></div><div class="cv"><p class="c">3</p><p class="j">0,18</p></div><div class="cv"><p class="c">2</p><p class="j">0,11</p></div><div class="cv"><p class="c">1</p><p class="j">0,05</p></div><div class="cv"><p class="c">0</p><p class="j">0,00</p></div></div></div>
+<p class="small rise" style="--i:5;">Jaccard giảm nhanh hơn tỉ lệ trùng c / 10: hai danh sách trùng một nửa (5 stop) chỉ có Jaccard 0,33. Khi trình bày, nên ghi kèm c, hoặc dùng overlap@10 = c / 10; X4 bổ sung Kendall τ-b và RBO để xét cả thứ tự.</p>
+<p class="pagenum">Danh sách theo hạng 1 đến 10, từ trái sang phải · nguồn: aggregate/top10_stops_by_window.csv</p>
+<aside>Hai stop của khung 07:00–10:00 không có ở 17:00–20:00 là 273 Chùa Vĩnh Phước và 1160 Ngã 3 Bùi Môn; hai stop mới của 17:00–20:00 là 432 Công viên Văn Lang và 437 Bệnh viện Chợ Rẫy (Quận 5).</aside>
+</section>
+<section id="stab" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">CONNECTIVITY · TOP-10, s = 3</p>
+<h2 class="rise" style="--i:1">Top-10 ổn định khi t = 5–15, thay đổi mạnh khi t ≤ 2 hoặc t ≥ 19</h2>
+<div class="legend rise" style="--i:2">
+<div class="key"><div class="sw" style="background:#2B6CB0;"></div><p class="small">Jaccard@10 với khung kế tiếp (t + 1)</p></div>
+<div class="key"><div class="sw" style="background:#C2560F; border-radius:14px;"></div><p class="small">Jaccard@10 với mạng topological</p></div>
+</div>
+<div class="host fade" style="--i:3; width:1664px; height:466px;">
+<svg aria-label="Biểu đồ Jaccard top-10 theo t với s bằng 3: cột xanh bằng 1 từ t bằng 5 đến 15 trừ 7 và 8, gần 0 khi t nhỏ hơn 3 hoặc từ 19 trở lên; điểm cam quanh 0,33 cho so sánh với topological" width="1440" height="420" viewBox="0 0 1440 420" style="margin-left:96px;">
+<line x1="0" y1="400" x2="1440" y2="400" stroke="#9AA3B0" stroke-width="2"/>
+<line x1="0" y1="210" x2="1440" y2="210" stroke="#D5D9E0" stroke-width="1"/>
+<line x1="0" y1="20" x2="1440" y2="20" stroke="#D5D9E0" stroke-width="1"/>
+<rect x="10" y="196" width="46" height="204" rx="3" fill="#2B6CB0"/><rect x="76" y="398" width="46" height="2" rx="1" fill="#2B6CB0"/><rect x="142" y="333" width="46" height="67" rx="3" fill="#2B6CB0"/><rect x="208" y="196" width="46" height="204" rx="3" fill="#2B6CB0"/><rect x="274" y="196" width="46" height="204" rx="3" fill="#2B6CB0"/><rect x="340" y="20" width="46" height="380" rx="3" fill="#2B6CB0"/><rect x="406" y="20" width="46" height="380" rx="3" fill="#2B6CB0"/><rect x="472" y="89" width="46" height="311" rx="3" fill="#2B6CB0"/><rect x="538" y="89" width="46" height="311" rx="3" fill="#2B6CB0"/><rect x="604" y="20" width="46" height="380" rx="3" fill="#2B6CB0"/><rect x="670" y="20" width="46" height="380" rx="3" fill="#2B6CB0"/><rect x="736" y="20" width="46" height="380" rx="3" fill="#2B6CB0"/><rect x="802" y="20" width="46" height="380" rx="3" fill="#2B6CB0"/><rect x="868" y="20" width="46" height="380" rx="3" fill="#2B6CB0"/><rect x="934" y="20" width="46" height="380" rx="3" fill="#2B6CB0"/><rect x="1000" y="20" width="46" height="380" rx="3" fill="#2B6CB0"/><rect x="1066" y="147" width="46" height="253" rx="3" fill="#2B6CB0"/><rect x="1132" y="89" width="46" height="311" rx="3" fill="#2B6CB0"/><rect x="1198" y="89" width="46" height="311" rx="3" fill="#2B6CB0"/><rect x="1264" y="305" width="46" height="95" rx="3" fill="#2B6CB0"/><rect x="1330" y="398" width="46" height="2" rx="1" fill="#2B6CB0"/>
+<polyline points="33,400 99,400 165,237 231,273 297,273 363,273 429,273 495,273 561,237 627,273 693,273 759,273 825,273 891,273 957,273 1023,273 1089,273 1155,273 1221,305 1287,305 1353,305 1419,400" fill="none" stroke="#C2560F" stroke-width="5" stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="1.6s" begin="0s"/></polyline>
+<circle cx="33" cy="400" r="8" fill="#C2560F"/><circle cx="99" cy="400" r="8" fill="#C2560F"/><circle cx="165" cy="237" r="8" fill="#C2560F"/><circle cx="231" cy="273" r="8" fill="#C2560F"/><circle cx="297" cy="273" r="8" fill="#C2560F"/><circle cx="363" cy="273" r="8" fill="#C2560F"/><circle cx="429" cy="273" r="8" fill="#C2560F"/><circle cx="495" cy="273" r="8" fill="#C2560F"/><circle cx="561" cy="237" r="8" fill="#C2560F"/><circle cx="627" cy="273" r="8" fill="#C2560F"/><circle cx="693" cy="273" r="8" fill="#C2560F"/><circle cx="759" cy="273" r="8" fill="#C2560F"/><circle cx="825" cy="273" r="8" fill="#C2560F"/><circle cx="891" cy="273" r="8" fill="#C2560F"/><circle cx="957" cy="273" r="8" fill="#C2560F"/><circle cx="1023" cy="273" r="8" fill="#C2560F"/><circle cx="1089" cy="273" r="8" fill="#C2560F"/><circle cx="1155" cy="273" r="8" fill="#C2560F"/><circle cx="1221" cy="305" r="8" fill="#C2560F"/><circle cx="1287" cy="305" r="8" fill="#C2560F"/><circle cx="1353" cy="305" r="8" fill="#C2560F"/><circle cx="1419" cy="400" r="8" fill="#C2560F"/>
+</svg>
+<p class="axis r" style="left:0; top:384px; width:80px;">0</p>
+<p class="axis r" style="left:0; top:194px; width:80px;">0,5</p>
+<p class="axis r" style="left:0; top:4px; width:80px;">1,0</p>
+<p class="axis c" style="left:99px; top:432px; width:60px;">0</p>
+<p class="axis c" style="left:297px; top:432px; width:60px;">3</p>
+<p class="axis c" style="left:495px; top:432px; width:60px;">6</p>
+<p class="axis c" style="left:693px; top:432px; width:60px;">9</p>
+<p class="axis c" style="left:891px; top:432px; width:60px;">12</p>
+<p class="axis c" style="left:1089px; top:432px; width:60px;">15</p>
+<p class="axis c" style="left:1287px; top:432px; width:60px;">18</p>
+<p class="axis c" style="left:1485px; top:432px; width:60px;">21</p>
+</div>
+<p class="body rise" style="--i:5">t = 5–15: 9 trong 11 cặp liền kề có Jaccard = 1,00, hai cặp còn lại 0,82. t = 0–2 và 19–20: 0–0,54. So với topological: 0,33–0,43 ở t = 2–17, tức chỉ 5 hoặc 6 trong 10 stop chung.</p>
+<p class="pagenum">Jaccard@10 = |A ∩ B| / |A ∪ B| của hai tập top-10 · nguồn: aggregate/top10_stops_by_window.csv</p>
+<aside>Hai cặp 0,82 là 7–8 và 8–9: stop 1160 Ngã 3 Bùi Môn đổi chỗ với 1115 Bến xe An Sương (F42) ở hạng 10. Đây là phân tích mô tả; X4 (rank_stability.py) sẽ bổ sung Kendall tau-b, RBO, bootstrap và gộp các stop ID của cùng một station.</aside>
+</section>
+<section id="x-stab" class="foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BIỂU ĐỒ JACCARD, s = 3</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc biểu đồ độ ổn định top-10</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Chỉ xét khung 3 giờ. Với mỗi giờ bắt đầu t, biểu đồ so sánh top-10 của khung [t, t + 3] với hai danh sách khác bằng Jaccard@10: 0 là không có stop chung, 1 là trùng hoàn toàn.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Cột xanh: so với top-10 của khung bắt đầu sau một giờ, [t + 1, t + 4]; cột cao nghĩa là top-10 không đổi khi dời khung. Điểm cam: so với top-10 của mạng topological. Quy đổi: 1,00 = 10 stop chung; 0,82 = 9; 0,67 = 8; 0,54 = 7; 0,43 = 6; 0,33 = 5.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">t = 10: cột xanh bằng 1,00, tức khung 10:00–13:00 và 11:00–14:00 có cùng 10 stop. Điểm cam bằng 0,33, tức khung 10:00–13:00 chỉ có 5 stop chung với mạng topological.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Khi t = 5–15, top-10 gần như không đổi khi dời khung một giờ; khi t ≤ 2 hoặc t ≥ 19 (khung chứa giờ chuyển tiếp hoặc giờ đêm), top-10 thay đổi gần hoàn toàn. Nếu bỏ qua lịch chạy (dùng mạng topological), danh sách 10 stop quan trọng nhất chỉ trùng 5–6 stop với danh sách tính theo lịch chạy.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Top-10 ổn định khi t = 5–15"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="topo" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">CONNECTIVITY · TEMPORAL SO VỚI TOPOLOGICAL</p>
+<h2 class="rise" style="--i:1">Jaccard 0,33 với topological: ý nghĩa cho phân tích</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Phát hiện</p><p class="txt">Khung 10:00–13:00 chỉ có 5 trong 10 stop chung với topological (Jaccard 0,33); các khung 3 giờ từ t = 2 đến t = 17 có 5–6 stop chung. Topological xếp ba stop ID của Bến xe An Sương và cho ba stop trên QL22 hoà nhau 10,17%, vì chỉ dựa vào cấu trúc route, không tính tần suất và giờ chạy.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Hệ quả 1: topological không thay được temporal</p><p class="txt">Nếu dùng mạng tĩnh, một nửa danh sách 10 stop quan trọng nhất sẽ khác. Kết luận C2 của HB2022 (topological lệch so với temporal) lặp lại trên mọi khung 3 giờ từ 02:00 đến 20:00, không chỉ ở ba giờ 07, 12, 17.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Hệ quả 2: chọn khung theo chế độ phục vụ</p><p class="txt">Khi t = 5–15, top-10 temporal gần như không đổi giữa các khung liền kề (Jaccard 0,82–1,00), nên một khung đại diện đủ cho giờ ban ngày. Ở giờ chuyển tiếp và giờ đêm, top-10 thay đổi gần hoàn toàn, nên cần chạy temporal cho từng khung (suy luận từ phân tích mô tả, cần kiểm định ở X4).</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Hệ quả 3: chi phí không còn là lý do chọn topological</p><p class="txt">HB2022 cần khoảng 85 giờ trên 56 core cho mỗi giờ khởi hành. Ở lần chạy này, S3 của một khung 3 giờ ban ngày mất 39–67 s với 40 worker (Xeon Gold 6330N; khác phần cứng nên chưa so sánh trực tiếp). Luận điểm đề xuất cho bài báo: phân tích temporal trên nhiều khung là khả thi.</p></div>
+</div>
+<p class="pagenum">Jaccard từ aggregate/top10_stops_by_window.csv và top10_stops_topological.csv · số liệu HB2022: Section 3</p>
+<aside>Ba hệ quả là suy luận. Hệ quả 3 cần so sánh trên cùng phần cứng (G2 của X5) trước khi đưa vào bài báo; theo quy định của dự án, không so sánh thời gian khác phần cứng mà không ghi chú.</aside>
+</section>
+<section id="lists" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">CONNECTIVITY · DANH SÁCH TOP-10</p>
+<h2 class="rise" style="--i:1">Top-10 ở ba khung đặc trưng và mạng topological</h2>
+<table class="t sm rise" style="--i:2">
+<tr><th style="width:7%">Hạng</th><th style="width:23%">07–10 (%)</th><th style="width:24%">17–20 (%)</th><th style="width:22%">21–24 (%)</th><th style="width:24%">Topological (%)</th></tr>
+<tr><td>1</td><td>1239 BX An Sương 11,20</td><td>1239 BX An Sương 10,07</td><td>423 Cây xăng ĐBP 0,08</td><td>1239 BX An Sương 14,39</td></tr>
+<tr><td>2</td><td>271 KCN Tân Bình 10,00</td><td>174 Dệt Thành Công 9,19</td><td>421 ĐH Hutech 0,07</td><td>1393 Ngã tư Trung Chánh 12,96</td></tr>
+<tr><td>3</td><td>174 Dệt Thành Công 9,98</td><td>169 Cầu Tham Lương 8,23</td><td>418 Cầu Đen (Q.2) 0,07</td><td>510 BV Q. Tân Bình 11,89</td></tr>
+<tr><td>4</td><td>1152 TTVH Quận 12 9,08</td><td>8 BX Chợ Lớn 8,20</td><td>245 Võ Thị Sáu (Q.3) 0,06</td><td>1115 BX An Sương F42 10,65</td></tr>
+<tr><td>5</td><td>510 BV Q. Tân Bình 9,03</td><td>1234 Ngã 3 Củ Cải 8,00</td><td>76 Cục Hải quan (Q.1) 0,06</td><td>174 Dệt Thành Công 10,54</td></tr>
+<tr><td>6</td><td>1234 Ngã 3 Củ Cải 8,78</td><td>271 KCN Tân Bình 7,81</td><td>477 Cầu Đen (Q.2) 0,06</td><td>271 KCN Tân Bình 10,45</td></tr>
+<tr><td>7</td><td>169 Cầu Tham Lương 8,63</td><td>510 BV Q. Tân Bình 7,50</td><td>244 ĐBP (Q.3) 0,06</td><td>1234 Ngã 3 Củ Cải 10,17</td></tr>
+<tr><td>8</td><td>8 BX Chợ Lớn 8,20</td><td>1152 TTVH Quận 12 6,61</td><td>417 Thảo Điền 0,06</td><td>1235 TH Tân Xuân 10,17</td></tr>
+<tr><td>9</td><td>273 Chùa Vĩnh Phước 7,95</td><td style="color:#C2560F">432 CV Văn Lang 6,43 (mới)</td><td>246 Nhà thiếu nhi 0,06</td><td>3635 Chùa Linh Sơn 10,17</td></tr>
+<tr><td>10</td><td>1160 Ngã 3 Bùi Môn 7,23</td><td style="color:#C2560F">437 BV Chợ Rẫy 6,22 (mới)</td><td>420 KDL Văn Thánh 0,06</td><td>1116 BX An Sương 142 10,06</td></tr>
+</table>
+<p class="pagenum">% = tỉ lệ cặp stop có path đi qua stop (Table 1–4 của HB2022) · khung [t, t + 3] · (mới) = không có trong top-10 khung 07–10</p>
+<aside>Khung 07–10 trùng 9 trong 10 dòng của Table 1 của HB2022 (hạng 10: 1160 với 7,23% so với 1115 với 7,25% trong paper; ghi nhận ngày 2026-11-30). Mạng topological trùng Table 4 ở cả 10 dòng. Khung 21–24 cho tỉ lệ dưới 0,1%: chỉ còn ít chuyến, nên rất ít cặp stop đến được trong khung.</aside>
+</section>
+<section id="x-lists" class="alt foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BẢNG TOP-10</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc bảng top-10 của bốn mạng</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Bốn danh sách top-10 đặt cạnh nhau: ba khung 3 giờ (07:00–10:00, 17:00–20:00, 21:00–24:00) và mạng topological. Hàng là hạng 1 đến 10.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Mỗi ô gồm stop ID, tên stop và connectivity tính bằng %. Chữ cam "(mới)": stop không có trong top-10 của khung 07:00–10:00.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Hàng 1, cột 07:00–10:00, "1239 BX An Sương 11,20": 11,20% số cặp stop có path đi qua stop 1239. Cột 21:00–24:00 có mọi giá trị dưới 0,1%, vì rất ít cặp stop đến được nhau khi chỉ còn 2–51 dirRoute hoạt động.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Khung 07:00–10:00 và 17:00–20:00 chung 8 trong 10 stop. Khung 21:00–24:00 là nhóm stop khác hẳn (trục Điện Biên Phủ, Q.2, Q.3). Cột topological chứa ba stop ID của Bến xe An Sương (1239, 1115, 1116) và cho tỉ lệ cao hơn (14,39%).</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Top-10 ở ba khung đặc trưng và mạng topological"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="geo1" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">KHOẢNG CÁCH CHIM BAY · TOP-10</p>
+<h2 class="rise" style="--i:1">Top-10 chứa các stop ID nằm sát nhau</h2>
+<div class="stats rise" style="--i:2"><div class="stat"><p class="num">46 m</p><p class="lbl">median khoảng cách từ một stop đến stop gần nhất (4.350 stop)</p></div><div class="stat"><p class="num">81%</p><p class="lbl">stop có ít nhất một stop khác trong 100 m (3.509 / 4.350); 54% trong 50 m</p></div><div class="stat"><p class="num">7</p><p class="lbl">vị trí khác nhau trong 10 stop ID của top-10 topological</p></div></div>
+<div class="rise" style="--i:3;"><table class="t sm" style="width:1664px;"><tr><th style="width:30%">Top-10</th><th style="width:17%">Cặp ≤ 100 m</th><th style="width:53%">Các cặp gần nhau (khoảng cách chim bay)</th></tr><tr><td>Temporal 07:00–10:00, 12:00–15:00, 17:00–20:00</td><td>1</td><td>271 KCN Tân Bình – 174 Dệt Thành Công: 49 m</td></tr><tr><td>Temporal 21:00–24:00</td><td>1 (5 cặp ≤ 300 m)</td><td>418 – 477 Cầu Đen: 55 m; 245 – 246: 183 m; 423 – 421: 227 m (trục Điện Biên Phủ)</td></tr><tr><td>Topological</td><td>4</td><td>1115 – 1116: 31 m; 1239 – 1115: 68 m; 1239 – 1116: 96 m (Bến xe An Sương); 174 – 271: 49 m</td></tr></table></div>
+<p class="small rise" style="--i:4;">Khung s = 3, t = 5–17: mỗi top-10 có 1–2 cặp stop cách nhau dưới 100 m; 91% trong 140 khung có ít nhất một cặp như vậy. Nguyên nhân (suy luận): stop thường đặt thành cặp ở hai bên đường, mỗi chiều một stop ID, nên xếp hạng ở mức stop đếm một vị trí hai lần.</p>
+<p class="pagenum">Khoảng cách haversine từ Lat, Lng của G_wNdAttribs.pkl (golden) · connectivity từ stop_attribs của P-20261201-s2 · tính trên FitPrivate, không chạy lại pipeline</p>
+<aside>Khoảng cách chim bay là khoảng cách haversine trên mặt cầu bán kính 6.371 km. Median khoảng cách đến stop gần nhất chỉ 46 m cho thấy phần lớn stop có một stop đối diện.</aside>
+</section>
+<section id="geo2" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">NHÓM STOP THEO KHOẢNG CÁCH</p>
+<h2 class="rise" style="--i:1">Nhóm stop theo bán kính r: chọn r = 100 m</h2>
+<p class="body rise" style="--i:2;">Hai stop thuộc cùng group nếu nối được bằng một chuỗi stop, mỗi bước cách nhau không quá r (single-linkage). Connectivity chính xác của group là tỉ lệ cặp stop có path đi qua ít nhất một stop của group; giá trị này không tính lại được vì record path đã bị xoá sau S4, nên dùng hai cận: <b>max</b> của các stop (cận dưới) và <b>sum</b> (cận trên, vì một path qua hai stop của group bị đếm hai lần).</p>
+<div class="rise" style="--i:3;"><table class="t sm" style="width:1664px;"><tr><th style="width:27%">Cách nhóm</th><th style="width:11%">Số group</th><th style="width:17%">Group lớn nhất</th><th style="width:15%">Stop thuộc group ≥ 2</th><th style="width:19%">Bến xe An Sương gồm</th><th style="width:11%">174 và 271</th></tr><tr><td>Không nhóm (stop)</td><td>4.350</td><td>1 stop</td><td>0</td><td>1239</td><td>tách</td></tr><tr><td>r = 50 m</td><td>3.163</td><td>17 stop</td><td>2.344</td><td>1239</td><td>chung</td></tr><tr><td><b>r = 100 m</b></td><td>2.492</td><td>20 stop (Hàm Nghi)</td><td>3.509</td><td>1239, 1115, 1116, 1117</td><td>chung</td></tr><tr><td>r = 150 m</td><td>2.054</td><td>26 stop</td><td>3.963</td><td>thêm 166, 4669</td><td>chung</td></tr><tr><td>r = 200 m</td><td>1.663</td><td>84 stop</td><td>4.134</td><td>như 150 m</td><td>chung</td></tr><tr><td>r = 300 m</td><td>949</td><td>772 stop</td><td>4.270</td><td>thêm 1903, 1905, 1926</td><td>chung</td></tr><tr><td>X4 hiện tại: cùng StationDesc và ≤ 100 m</td><td>4.345</td><td>2 stop</td><td>10</td><td>1239</td><td>tách</td></tr></table></div>
+<p class="small rise" style="--i:4;">Từ r = 200 m, single-linkage nối dài theo tuyến (group 772 stop ở r = 300 m), nên chỉ dùng r ≤ 150 m. Cách nhóm hiện tại của X4 chỉ gộp 10 stop, vì StationDesc chứa cả địa chỉ ("Bến xe An Sương - 1B, …, Huyện Hóc Môn" khác "Bến xe An Sương - F42, …, Quận 12"); X4 cần đổi sang nhóm theo khoảng cách.</p>
+<p class="pagenum">Khoảng cách haversine từ Lat, Lng của G_wNdAttribs.pkl (golden) · connectivity từ stop_attribs của P-20261201-s2 · tính trên FitPrivate, không chạy lại pipeline</p>
+<aside>Group lớn nhất ở r = 100 m là Trạm trung chuyển Hàm Nghi (Quận 1) với 20 stop ID trải trên 296 m. Đề xuất r = 100 m: gộp được các cặp stop hai bên đường và các bến nhiều stop ID, chưa bị nối dài theo tuyến.</aside>
+</section>
+<section id="geolist" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">NHÓM STOP THEO KHOẢNG CÁCH · VÍ DỤ</p>
+<h2 class="rise" style="--i:1">Top-10 của khung 07:00–10:00 khi nhóm theo 100 m</h2>
+<div class="rise" style="--i:2;"><table class="t sm" style="width:1664px;"><tr><th style="width:7%">Hạng</th><th style="width:27%">Stop (hiện tại)</th><th style="width:32%">Group r = 100 m, max (cận dưới)</th><th style="width:34%">Group r = 100 m, sum (cận trên)</th></tr><tr><td>1</td><td>1239 BX An Sương 11,20</td><td>BX An Sương (4 stop) 11,20</td><td><span class="new">Trung chuyển Hàm Nghi (20) 23,22</span></td></tr><tr><td>2</td><td>271 KCN Tân Bình 10,00</td><td>Dệt Thành Công + KCN Tân Bình (2) 10,00</td><td>BX An Sương (4) 21,52</td></tr><tr><td>3</td><td>174 Dệt Thành Công 9,98</td><td>TTVH Quận 12 (6) 9,08</td><td>Dệt Thành Công + KCN Tân Bình (2) 19,98</td></tr><tr><td>4</td><td>1152 TTVH Quận 12 9,08</td><td>BV Q. Tân Bình (1) 9,03</td><td><span class="new">Nguyễn Kim, Q.1 (8) 18,77</span></td></tr><tr><td>5</td><td>510 BV Q. Tân Bình 9,03</td><td>Ngã 3 Củ Cải (1) 8,78</td><td><span class="new">Ngã tư Giếng Nước (4) 18,12</span></td></tr><tr><td>6</td><td>1234 Ngã 3 Củ Cải 8,78</td><td>Cầu Tham Lương (2) 8,63</td><td>TTVH Quận 12 (6) 15,46</td></tr><tr><td>7</td><td>169 Cầu Tham Lương 8,63</td><td>BX Chợ Lớn (5) 8,20</td><td>BX Chợ Lớn (5) 14,12</td></tr><tr><td>8</td><td>8 BX Chợ Lớn 8,20</td><td>Chùa Vĩnh Phước (1) 7,95</td><td><span class="new">LĐLĐ Hóc Môn (3) 13,92</span></td></tr><tr><td>9</td><td>273 Chùa Vĩnh Phước 7,95</td><td>Ngã 3 Bùi Môn 1160 (1) 7,23</td><td><span class="new">Lò Siêu (3) 13,63</span></td></tr><tr><td>10</td><td>1160 Ngã 3 Bùi Môn 7,23</td><td><span class="new">Ngã 3 Bùi Môn 1158 (2) 7,05</span></td><td><span class="new">Cây xăng Quân Đội (3) 13,31</span></td></tr></table></div>
+<p class="pagenum">Số trong ngoặc = số stop của group · giá trị = connectivity (%) · chữ cam: group không có stop nào trong top-10 hiện tại · sum có thể vượt connectivity thật</p>
+<aside>Với max, top-10 gần giống mức stop: 271 gộp vào group Dệt Thành Công, nhường chỗ cho group Ngã 3 Bùi Môn 1158. Với sum, các group nhiều stop ở Quận 1 (Hàm Nghi, Nguyễn Kim) và trên QL22 vào top-10; một phần là do sum cộng dồn theo số stop (suy luận).</aside>
+</section>
+<section id="geo3" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">NHÓM STOP THEO KHOẢNG CÁCH · ĐỘ ỔN ĐỊNH</p>
+<h2 class="rise" style="--i:1">Top-10 theo group dao động nhiều hơn với max, không với sum</h2>
+<div class="rise" style="--i:2;"><table class="t sm" style="width:1664px;"><tr><th style="width:15%">Cách nhóm</th><th style="width:7%">Gộp</th><th style="width:14%">Jaccard liền kề<span class="vi">mean (min)</span></th><th style="width:11%">Cặp J = 1<span class="vi">trên 12 cặp</span></th><th style="width:14%">Số group xuất hiện<span class="vi">t = 5–17</span></th><th style="width:10%">Top-1 đổi<span class="vi">số lần</span></th><th style="width:15%">Jaccard với topological<span class="vi">mean, t = 2–17</span></th><th style="width:14%">Chênh hạng 10–11<span class="vi">median</span></th></tr><tr><td><b>Stop (hiện tại)</b></td><td>—</td><td><b>0,94</b> (0,67)</td><td>9</td><td>13</td><td>0</td><td>0,35</td><td>6,9%</td></tr><tr><td>r = 50 m</td><td>max</td><td>0,87 (0,54)</td><td>5</td><td>17</td><td>0</td><td>0,32</td><td>1,3%</td></tr><tr><td>r = 50 m</td><td>sum</td><td>0,81 (0,67)</td><td>1</td><td>13</td><td>0</td><td>0,46</td><td>1,0%</td></tr><tr><td><b>r = 100 m</b></td><td><b>max</b></td><td><b>0,84</b> (0,54)</td><td>3</td><td>18</td><td>0</td><td>0,31</td><td>1,3%</td></tr><tr><td><b>r = 100 m</b></td><td><b>sum</b></td><td><b>0,94</b> (0,82)</td><td>8</td><td>13</td><td>2</td><td>0,41</td><td>2,6%</td></tr><tr><td>r = 150 m</td><td>max</td><td>0,81 (0,67)</td><td>0</td><td>18</td><td>0</td><td>0,46</td><td>2,0%</td></tr><tr><td>r = 150 m</td><td>sum</td><td>0,97 (0,82)</td><td>10</td><td>11</td><td>0</td><td>0,43</td><td>4,8%</td></tr></table></div>
+<p class="small rise" style="--i:3;">Khung s = 3; Jaccard liền kề so top-10 của [t, t + 3] với [t + 1, t + 4], t = 5–16. Theo độ dài khung, Jaccard liền kề ban ngày của r = 100 m, max là 0,78–0,89 cho s = 1–6, so với 0,75–0,94 ở mức stop.</p>
+<p class="pagenum">Khoảng cách haversine từ Lat, Lng của G_wNdAttribs.pkl (golden) · connectivity từ stop_attribs của P-20261201-s2 · tính trên FitPrivate, không chạy lại pipeline</p>
+<aside>r = 200 m với sum cho Jaccard liền kề 1,00 và Jaccard với topological 0,75, nhưng group lớn nhất có 84 stop, nên kết quả này phản ánh việc gộp theo vùng rộng hơn là theo station và không được đưa vào bảng chính.</aside>
+</section>
+<section id="x-geo3" class="foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BẢNG ĐỘ ỔN ĐỊNH THEO GROUP</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc bảng độ ổn định theo group</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Mỗi hàng là một cách xếp hạng: theo stop (hiện tại) hoặc theo group với bán kính r và cách gộp max hoặc sum. Các cột đo mức thay đổi của top-10 giữa các khung 3 giờ ban ngày.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Jaccard liền kề: mean và min của 12 cặp khung bắt đầu cách nhau một giờ; càng gần 1, top-10 càng ổn định. Số group xuất hiện: số phần tử khác nhau có mặt trong top-10 của 13 khung t = 5–17; càng lớn, càng nhiều thay đổi. Chênh hạng 10–11: chênh lệch tương đối giữa hạng 10 và hạng 11.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Hàng r = 100 m, max: Jaccard liền kề trung bình 0,84, tức trung bình khoảng 9 phần tử chung giữa hai khung liền kề; 18 group khác nhau xuất hiện, so với 13 stop ở mức stop. Chênh hạng 10–11 chỉ 1,3%, so với 6,9% ở mức stop.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Khi chênh lệch giữa hạng 10 và 11 nhỏ, chỉ cần một thay đổi nhỏ của lịch chạy cũng đổi thành viên cuối của top-10. Đây là cơ chế làm top-10 theo group (max) dao động nhiều hơn.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Top-10 theo group dao động nhiều hơn với max"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="geo4" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">NHÓM STOP THEO KHOẢNG CÁCH · KẾT LUẬN</p>
+<h2 class="rise" style="--i:1">Kết luận và việc cần làm để khẳng định</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Giả thuyết đúng với cận dưới</p><p class="txt">Với max, nhóm 50–150 m làm top-10 ban ngày dao động nhiều hơn: Jaccard liền kề 0,81–0,87 so với 0,94 ở mức stop; 17–18 group xuất hiện so với 13 stop. Top-1 vẫn là Bến xe An Sương ở mọi khung t = 5–17.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Cơ chế</p><p class="txt">Gộp các stop trùng vị trí (271 vào 174; 1115, 1116 vào 1239) giải phóng 1–2 chỗ trong top-10. Các ứng viên hạng 9–12 có connectivity gần bằng nhau (chênh 1,3% so với 6,9% ở mức stop), nên thành viên cuối đổi theo giờ.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Chưa vững: cận trên cho kết quả khác</p><p class="txt">Với sum ở 100 m, Jaccard liền kề là 0,94, bằng mức stop. Sum ưu tiên group nhiều stop (Hàm Nghi 20 stop đứng đầu với 23,22%), nên một phần là hiệu ứng kích thước group (suy luận). Kết luận chỉ chắc chắn khi có connectivity chính xác của group.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Bước tiếp theo, không cần chạy lại 140 khung</p><p class="txt">(1) Sửa X4: nhóm theo khoảng cách r = 100 m thay cho cùng StationDesc. (2) Thêm bước đếm path đi qua ít nhất một stop của group vào S3/S4 (code mới), rồi chạy lại S3–S4 cho 22 khung s = 3: khoảng 17 phút theo thời gian của lần chạy này (S3 33,8 s và S4 13,3 s mỗi khung).</p></div>
+</div>
+<p class="pagenum">Khoảng cách haversine từ Lat, Lng của G_wNdAttribs.pkl (golden) · connectivity từ stop_attribs của P-20261201-s2 · tính trên FitPrivate, không chạy lại pipeline</p>
+<aside>Câu trả lời cho câu hỏi của Thanh: nhóm theo 100 m cho ra top-10 khác (với sum, 6 trong 10 group không có stop nào trong top-10 hiện tại; với max, chỉ đổi một phần tử), và top-10 dao động nhiều hơn khi dùng cận dưới max. Do hai cận cho kết quả ngược nhau, cần connectivity chính xác theo group trước khi viết thành kết luận của bài báo.</aside>
+</section>
+<section id="findings" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">CONNECTIVITY · ĐIỂM ĐẶC BIỆT</p>
+<h2 class="rise" style="--i:1">Bốn biến động đáng chú ý của top-10</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">1. Ban ngày khớp HB2022</p><p class="txt">s = 3, t = 5–17: An Sương (1239) luôn đứng đầu với 9,6–11,2%; từ 10 đến 16 giờ, top-10 giữ nguyên cùng 10 stop.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">2. Độ dài khung đổi xếp hạng</p><p class="txt">s = 1: An Sương chỉ đứng đầu 1/24 khung và vắng mặt ở top-10 ban ngày; s ≥ 8: đứng đầu 30/31 khung. Giả thuyết: do cắt phải (đến nơi trước w1), cần X1 để kiểm.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">3. Khung bắt đầu từ 17 giờ trở đi</p><p class="txt">Khung 17–20: hai stop Quận 5 (432, 437) vào top-10. Khung 18–21, 19–22: đầu bảng chuyển sang 174, 271. Khung bắt đầu lúc 21, 0, 1, 2 giờ: top-10 là nhóm stop khác, tỉ lệ dưới 0,1%.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">4. Topological khác temporal</p><p class="txt">Jaccard@10 chỉ 0,33–0,43; topological có 3 stop ID của An Sương và 3 stop QL22 hoà 10,17%; top-1 14,39% so với tối đa 11,2%.</p></div>
+</div>
+<p class="pagenum">Phân tích mô tả trên top-10 do bước 6 ghi; chưa có kiểm định thống kê</p>
+<aside>Điểm 2 là phát hiện quan trọng nhất cho bài báo: kết luận "An Sương là stop quan trọng nhất" phụ thuộc độ dài khung. Với s = 1 chỉ các hành trình ngắn hơn một giờ được tính, nên các stop trung tâm (Quận 5, Tân Bình) nổi lên. Đây là suy luận; cần thí nghiệm X1 (horizon đến nơi) để tách tác động của cắt phải. Điểm 4 lặp lại kết luận C2 của HB2022 trên mọi khung ban ngày.</aside>
+</section>
+<section id="next" class="dark">
+<p class="eyebrow rise" style="--i:0">HẠN CHẾ VÀ BƯỚC TIẾP THEO</p>
+<h2 class="rise" style="--i:1">Kết quả dùng được cho mô tả, chưa đủ cho kết luận</h2>
+<div class="stats rise" style="--i:2; margin-top:16px;">
+<div class="stat"><p class="num">1 lần</p><p class="lbl">mỗi khung chỉ chạy một lần: chưa có độ lệch chuẩn của phép đo (X5, G1)</p></div>
+<div class="stat"><p class="num">w1</p><p class="lbl">mọi khung bị cắt phải: so sánh theo s là tạm thời (X1)</p></div>
+<div class="stat"><p class="num">top-10</p><p class="lbl">mới là phân tích mô tả: cần Kendall τ-b, RBO, bootstrap, gộp stop theo station (X4)</p></div>
+</div>
+<ol class="lead rise" style="--i:3; margin-top:24px; display:flex; flex-direction:column; gap:12px;">
+<li>Chạy X4 (rank_stability.py, đã có trên main) với --run-dir P-20261201-s2</li>
+<li>X1: horizon đến nơi w1 + H, pilot t = 7, s thuộc {1, 3, 6, 12}</li>
+<li>Sửa nhóm station của X4 (khoảng cách r = 100 m); connectivity chính xác theo group cho 22 khung s = 3</li>
+<li>X5: bảng chi phí đầu cuối từ cost.csv; lặp 3 lần trên 4 khung đại diện</li>
+</ol>
+<aside>Ba hạn chế chính. Thứ nhất, thời gian là số đo một lần. Thứ hai, điều kiện đến nơi trước w1 làm kết quả phụ thuộc cơ học vào s. Thứ ba, các nhận xét về top-10 chưa có kiểm định. Thứ tự đề xuất: X4, X1, X5.</aside>
+</section>
+<!-- rq-slides 2026-12-05 -->
+<section id="rqans" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">KẾT QUẢ CỦA CÂU HỎI NGHIÊN CỨU · EXP-HB-011</p>
+<h2 class="rise" style="--i:1">Chạy được 140 khung trong 11,4 giờ; ban ngày ổn định, theo s cần X1</h2>
+<table class="t sm rise" style="--i:2; width:1664px;"><tr><th style="width:10%">ID<span class="vi">mã</span></th><th style="width:41%">Evidence<span class="vi">số đo</span></th><th style="width:17%">Verdict<span class="vi">kết luận</span></th><th style="width:32%">Later update<span class="vi">cập nhật sau</span></th></tr><tr><td>RQ-011a</td><td>140 / 140 khung DONE, 11,4 giờ wall (2026-12-01 11:08–22:31 UTC); S3 tổng 9.652,9 s với 40 worker; efficiency 0,836 ở 07:00–10:00</td><td><b>khả thi</b></td><td>X5: metric đầu cuối 6,35 giờ, S5 7,60 giờ</td></tr><tr><td>RQ-011b</td><td>s = 3, t = 5–17: An Sương top-1 (9,6–11,2%); Jaccard liền kề 0,82–1,00 ở t = 5–15; t ≤ 2 hoặc t ≥ 19: 0–0,54</td><td>ổn định ban ngày</td><td>X4: τ_b liền kề 0,90–0,94, p_Holm = 0,00085</td></tr><tr><td>RQ-011c</td><td>s = 1: An Sương top-1 ở 1 / 24 khung; s ≥ 8: 30 / 31 khung</td><td>phụ thuộc s (tạm thời)</td><td><b>X1 full: artefact</b>; với H = 90, An Sương hạng 1 ở 12 / 12 khung 1 giờ 06:00–18:00</td></tr><tr><td>RQ-011d</td><td>Jaccard@10 với topological 0,33–0,43 ở mọi khung 3 giờ t = 2–17</td><td>C2 lặp lại</td><td>X4: τ_b 0,55–0,57 (U10)</td></tr></table>
+<p class="body rise" style="--i:4; width:1664px;"><b>Trả lời.</b> Lưới 140 khung chạy được trong một đêm trên FitPrivate. Xếp hạng connectivity ban ngày ổn định và lệch khỏi topological như HB2022 báo cáo. Kết luận "top-1 phụ thuộc độ dài khung" của deck này không còn đúng: X1 cho thấy đó là hệ quả của right-censoring.</p>
+<p class="pagenum">P-20261201-s2 · cột cập nhật lấy từ X4 (EXP-HB-012), X5 (EXP-HB-015), X1 full run (P-20261203-x1h90-full) · trang thêm ngày 2026-12-05</p>
+<aside>Các trang khác của deck giữ nguyên làm tài liệu lịch sử.</aside>
+</section>
+
+</div></div>
+<div id="notes"></div>
+<div id="bar"></div>
+<div id="ctrl"><span id="cnt"></span><button id="bPrev">&#8592;</button><button id="bNext">&#8594;</button><button id="bNotes">Ghi chú (N)</button><button id="bFs">Toàn màn hình (F)</button></div>
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  const S = Array.from(stage.querySelectorAll(':scope > section'));
+  let cur = 0;
+  function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + k + ')'; }
+  function show(i) {
+    i = Math.max(0, Math.min(S.length - 1, i));
+    S[cur].classList.remove('active');
+    cur = i;
+    const s = S[cur];
+    void s.offsetWidth;
+    s.classList.add('active');
+    s.querySelectorAll('svg').forEach(g => { try { g.setCurrentTime(0); } catch (e) {} });
+    document.getElementById('cnt').textContent = (cur + 1) + ' / ' + S.length;
+    document.getElementById('bar').style.width = ((cur + 1) / S.length * 100) + '%';
+    const a = s.querySelector(':scope > aside');
+    document.getElementById('notes').textContent = a ? a.textContent.trim() : '(không có ghi chú)';
+    history.replaceState(null, '', '#' + (cur + 1));
+  }
+  const next = () => show(cur + 1), prev = () => show(cur - 1);
+  const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(S.length - 1);
+    else if (e.key === 'n' || e.key === 'N') document.getElementById('notes').classList.toggle('show');
+    else if (e.key === 'f' || e.key === 'F') fs();
+  });
+
+  document.getElementById('bPrev').onclick = prev;
+  document.getElementById('bNext').onclick = next;
+  document.getElementById('bNotes').onclick = () => document.getElementById('notes').classList.toggle('show');
+  document.getElementById('bFs').onclick = fs;
+  addEventListener('resize', fit);
+  fit();
+  const h = parseInt(location.hash.slice(1), 10);
+  S[0].classList.add('active');
+  show(isNaN(h) ? 0 : h - 1);
+})();
+</script>
+</body>
+</html>

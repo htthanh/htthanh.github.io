@@ -15,6 +15,66 @@ const DOCS = [
     desc: "GTFS là gì, nguồn gốc & lịch sử, các file và quan hệ, feed mẫu, stop_times → connection (temporal graph), code Python, nguồn download dataset.",
     url: "docs/gtfs-file-format.html",
   },
+  {
+    title: "P2, MY-Python, MY-Numba: cùng thuật toán, ba cách cài đặt",
+    meta: "Slides · 2026-12-01",
+    desc: "Bước 5 của pipeline busnet (TP.HCM, khung 07–10): igraph trong hb_runnable_v2, heap Python thuần và heap biên dịch bằng Numba; độ trùng khớp và thời gian kernel.",
+    url: "docs/hb-p2-my-python-my-numba.html",
+  },
+  {
+    title: "EXP-HB-011: pipeline toàn ngày trên 140 khung giờ [t, t + s]",
+    meta: "Slides · 2026-12-02",
+    desc: "Kết quả trên FitPrivate: số process, thời gian từng bước của mỗi khung, biến động của top-10 connectivity.",
+    url: "docs/hb-exp011-140-khung.html",
+  },
+  {
+    title: "X1 (pilot): horizon đến nơi và right-censoring",
+    meta: "Slides · 2026-12-03",
+    desc: "Path khởi hành trong [t, t + s] được đến nơi tới t + s + 90 phút; so với H = 0 trên 4 khung bắt đầu lúc 07:00.",
+    url: "docs/hb-x1-pilot-horizon.html",
+  },
+  {
+    title: "X4: độ ổn định xếp hạng stop giữa các khung giờ và so với mạng topological",
+    meta: "Slides · 2026-12-03",
+    desc: "Kendall τ_b, Jaccard@10, RBO, bootstrap theo khối không gian, gộp stop thành station trên 140 khung.",
+    url: "docs/hb-x4-rank-stability.html",
+  },
+  {
+    title: "X5: chi phí đầu cuối và co giãn của pipeline hb_my_python",
+    meta: "Slides · 2026-12-03",
+    desc: "Chi phí theo phạm vi, khấu hao, theo độ dài khung; thời gian tìm path theo kích thước bài toán; môi trường đo.",
+    url: "docs/hb-x5-performance.html",
+  },
+  {
+    title: "X1 (full run): hiệu ứng độ dài khung là artefact của right-censoring",
+    meta: "Slides · 2026-12-03",
+    desc: "So lại cả lưới 140 khung với kết quả H = 0 khi cho phép đến nơi tới t + s + 90 phút.",
+    url: "docs/hb-x1-horizon-full-run.html",
+  },
+  {
+    title: "X2: giờ khởi hành và thời gian chờ ban đầu",
+    meta: "Slides · 2026-12-05",
+    desc: "Travel time theo ngữ nghĩa earliest arrival từ các giờ khởi hành τ, so với ngữ nghĩa HB2022 trên 140 khung.",
+    url: "docs/hb-x2-departure-sampling.html",
+  },
+  {
+    title: "EXP-HB-017: SUN (prediction) so với timetable",
+    meta: "Slides · 2026-12-05",
+    desc: "Pipeline v6 trên đồ thị temporal dựng từ chuyến xe quan sát ngày 2022-03-27, so với run timetable và mô hình topological của HB.",
+    url: "docs/hb-exp017-sun-vs-timetable.html",
+  },
+  {
+    title: "EXP-HB-017: MON, SUN (prediction) so với timetable và topological",
+    meta: "Slides · 2026-12-06",
+    desc: "So sánh accessibility, PD và xếp hạng giữa hai ngày prediction, run timetable P-20261201-s2 và mô hình topological trên 140 khung.",
+    url: "docs/hb-exp017-mon-sun-vs-timetable-topo.html",
+  },
+  {
+    title: "X5s: strong scaling của S3 (p = 1..40 worker)",
+    meta: "Slides · 2026-12-07",
+    desc: "Đo trực tiếp thời gian S3 với p = 1, 2, 4, 8, 16, 32, 40 worker trên 6 khung đại diện của EXP-HB-011; speedup 16–27 lần ở p = 40.",
+    url: "docs/hb-x5s-strong-scaling-s3.html",
+  },
 ];
 
 const $ = (id) => document.getElementById(id);

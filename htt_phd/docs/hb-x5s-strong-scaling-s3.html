@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X5S: strong scaling của S3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+html, body { margin: 0; height: 100%; background: #0B141C; overflow: hidden; }
+#viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#stage { position: relative; width: 1920px; height: 1080px; flex: none; transform-origin: center center; overflow: hidden; box-shadow: 0 10px 60px rgba(0,0,0,.5); }
+:where(#stage *) { margin: 0; }
+#stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; box-sizing: border-box; display: none; }
+#stage > section.active { display: flex; }
+#stage > section > aside { display: none; }
+#stage ol { padding-left: 1.4em; }
+#ctrl { position: fixed; right: 16px; bottom: 12px; display: flex; gap: 8px; align-items: center; font: 14px Arial, sans-serif; color: #C9D3E0; z-index: 10; }
+#ctrl button { background: #1F2C40; color: #E8EDF4; border: 1px solid #3A4A63; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+#bar { position: fixed; left: 0; bottom: 0; height: 4px; background: #C2560F; z-index: 10; }
+#notes { position: fixed; left: 16px; right: 16px; bottom: 52px; max-height: 30vh; overflow: auto; background: rgba(20,33,61,.95); color: #E8EDF4; font: 16px/1.5 Arial, sans-serif; padding: 14px 18px; border-radius: 8px; display: none; z-index: 10; }
+#notes.show { display: block; }
+/* ===== deck.css (giống bản Claude Slides) ===== */
+:root {
+  --ink: #14213D;
+  --soft: #4A5568;
+  --paper: #F7F5F0;
+  --paper2: #EDEAE2;
+  --accent: #C2560F;
+  --blue: #2B6CB0;
+  --line: #D5D9E0;
+}
+body { font-family: 'Be Vietnam Pro', Arial, sans-serif; color: var(--ink); }
+section { background: var(--paper); padding: 128px; display: flex; flex-direction: column; gap: 28px; counter-increment: page; }
+section.alt { background: var(--paper2); }
+section.dark { background: var(--ink); color: #F2EFE8; }
+section.foot { padding: 128px 128px 160px; }
+
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 2px; color: var(--accent); }
+.dark .eyebrow { color: #F0A46B; }
+h1 { font-size: 88px; font-weight: 700; line-height: 1.08; }
+h2 { font-size: 56px; font-weight: 700; line-height: 1.12; }
+h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
+.lead { font-size: 32px; color: var(--soft); line-height: 1.35; }
+.dark .lead { color: #C9D3E0; }
+.body { font-size: 28px; color: var(--soft); line-height: 1.4; }
+.small { font-size: 24px; color: var(--soft); line-height: 1.35; }
+.dark .small { color: #C9D3E0; }
+
+.pagenum { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: #7A8190; }
+
+/* big numbers */
+.stats { display: flex; gap: 32px; }
+.stat { flex: 1; display: flex; flex-direction: column; gap: 8px; border-top: 4px solid var(--accent); padding-top: 20px; }
+.stat .num { font-size: 72px; font-weight: 700; line-height: 1.05; }
+.stat .lbl { font-size: 24px; line-height: 1.3; }
+.dark .stat .lbl { color: #C9D3E0; }
+
+/* cards */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.card { background: #FBFAF6; border: 2px solid var(--line); border-radius: 16px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px; }
+.alt .card { background: var(--paper); }
+.card .kicker { font-size: 24px; font-weight: 600; color: var(--accent); }
+.card .txt { font-size: 26px; color: var(--soft); line-height: 1.38; }
+
+/* tables */
+table.t { font-size: 26px; color: var(--ink); width: 1664px; }
+table.t.sm { font-size: 24px; }
+
+/* share bar */
+.share { display: flex; height: 72px; border-radius: 10px; overflow: hidden; width: 1664px; }
+.seg { height: 72px; }
+.c-s2 { background: #B8C1CC; }
+.c-s3 { background: #2B6CB0; }
+.c-s4 { background: #8FB8DE; }
+.c-s5 { background: #C2560F; }
+.c-s2a { background: #14213D; }
+.legend { display: flex; gap: 36px; flex-wrap: wrap; }
+.key { display: flex; align-items: center; gap: 12px; }
+.sw { width: 28px; height: 28px; border-radius: 6px; }
+.key .small { color: var(--ink); }
+
+/* stacked bars */
+.bars { display: flex; align-items: flex-end; gap: 36px; height: 600px; }
+.bar { width: 120px; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
+.bar .tot { font-size: 24px; font-weight: 600; text-align: center; margin-bottom: 8px; }
+.bar .xl { font-size: 24px; text-align: center; margin-top: 10px; color: var(--soft); }
+
+/* chart hosts */
+.host { position: relative; }
+.axis { position: absolute; font-size: 24px; color: var(--soft); }
+.axis.r { text-align: right; }
+.axis.c { text-align: center; }
+
+/* motion */
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.rise { animation: rise 650ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+.fade { animation: fade 800ms ease both; animation-delay: calc(var(--i, 0) * 120ms); }
+.fragment { opacity: 0; transform: translateY(20px); transition: opacity 450ms ease, transform 450ms ease; }
+.fragment.visible { opacity: 1; transform: none; }
+
+/* explanation slides */
+.explain .card .txt { font-size: 25px; line-height: 1.36; }
+.explain .card { padding: 24px 30px; }
+table.gl td { vertical-align: top; padding-top: 10px; padding-bottom: 10px; }
+table.gl td, table.gl th { padding-right: 28px; text-align: left; }
+table.t th { text-align: left; vertical-align: bottom; }
+th .vi { display: block; font-size: 20px; font-weight: 400; color: var(--soft); }
+.crow { display: flex; align-items: center; gap: 12px; }
+.crow .lab { width: 260px; color: var(--ink); }
+.chip { width: 118px; height: 56px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 600; color: #fff; }
+.chip.in { background: #2B6CB0; }
+.chip.out { background: #C2560F; }
+.conv { display: flex; gap: 8px; }
+.cv { width: 136px; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; text-align: center; }
+.cv .c { font-size: 26px; font-weight: 600; background: #FBFAF6; padding: 6px 0; }
+.cv .j { font-size: 26px; padding: 6px 0; color: var(--blue); font-weight: 600; }
+.new { color: #C2560F; }
+
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<section id="cover" class="dark" data-transition="fade" style="justify-content:center; gap:40px;">
+<p class="eyebrow rise" style="--i:0">EXP-HB-018 (X5S) · STRONG SCALING CỦA S3 · 6 KHUNG × 7 GIÁ TRỊ p × 3 LẦN LẶP · nhánh x5-scaling</p>
+<h1 class="rise" style="--i:1; width:1680px;">Từ 40 worker xuống 1 core: kernel S3 chậm đi 16–27 lần, không phải 33 lần như busy time gợi ý</h1>
+<p class="lead rise" style="--i:2; width:1580px;">Đo trực tiếp thời gian S3 với p = 1, 2, 4, 8, 16, 32, 40 worker trên 6 khung đại diện của EXP-HB-011, cùng code và cùng máy với run 40 worker gốc</p>
+<div class="stats rise" style="--i:4; margin-top:24px;"><div class="stat"><p class="num">126 / 126</p><p class="lbl">phép đo đạt; 47.733 / 47.733 file record trùng sha256 với run gốc ở mọi p</p></div><div class="stat"><p class="num">× 16–27</p><p class="lbl">speedup kernel S3 ở p = 40 so với p = 1 (trung vị 3 lần lặp, 6 khung)</p></div><div class="stat"><p class="num">≤ 0,80</p><p class="lbl">T1 đo được / busy của run 40 worker (0,45–0,80): busy phóng đại thời gian 1 core</p></div><div class="stat"><p class="num">49–57 giờ</p><p class="lbl">ước lượng S3 1 core cho 140 khung (ước lượng cũ từ busy: 87 giờ)</p></div></div>
+<aside>Chạy trên FitPrivate từ 2026-12-05 17:55 đến 2026-12-06 15:04 (giờ server, UTC), tức 00:55 đến 22:04 ngày 06/12 giờ Việt Nam; 21,1 giờ, mỗi lần lặp khoảng 7,0 giờ. tmux x5s, worktree ~/hb_my_python_x5. Run nguồn và golden chỉ được đọc. Số liệu in ra từ server, không tải file kết quả về máy.</aside>
+</section>
+<!-- rq-slides 2026-12-07 -->
+<section id="rq" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">CÂU HỎI NGHIÊN CỨU · X5S (EXP-HB-018)</p>
+<h2 class="rise" style="--i:1">Chạy S3 trên 1 core thay vì 40 core thì thời gian tăng bao nhiêu</h2>
+<p class="body rise" style="--i:2; width:1664px;"><b>RQ-X5S.</b> Khi giảm số worker của S3 từ 40 xuống 1, thời gian tăng bao nhiêu lần, và có thể ước lượng thời gian 1 core của cả 140 khung từ số đo đã có của run 40 worker (busy time) hay không?</p>
+<table class="t sm rise" style="--i:3; width:1664px;"><tr><th style="width:9%">ID<span class="vi">mã</span></th><th style="width:58%">Question, hypothesis<span class="vi">câu hỏi con, giả thuyết</span></th><th style="width:33%">Test<span class="vi">cách kiểm</span></th></tr><tr><td>H5S.1</td><td>Speedup của kernel S3 ở p = 40 đạt ít nhất 30 lần với các khung có busy ≥ 1.000 s</td><td>S(40) = T1 / T40, trung vị 3 lần lặp</td></tr><tr><td>H5S.2</td><td>Khung nhỏ (busy dưới 100 s) có efficiency thấp hơn rõ rệt do chi phí cố định</td><td>E(p), Karp–Flatt của 21:00–24:00 so với các khung còn lại</td></tr><tr><td>H5S.3</td><td>T1 đo được xấp xỉ busy của run 40 worker (tỉ số 0,85–1,15)</td><td>T1 / busy nguồn theo khung</td></tr><tr><td>H5S.4</td><td>Output S3 không phụ thuộc p</td><td>sha256 record so với run gốc; n_search, n_reached</td></tr></table>
+<p class="pagenum">Câu hỏi và giả thuyết: plan EXP-HB-018 §1, ghi ngày 2026-12-06, trước khi chạy</p>
+<aside>Lý do: thay vì chạy cả 140 khung với 1 core (khoảng 4 ngày, một số đo, không lặp), đo strong scaling trên mẫu phân tầng và kiểm định ước lượng từ busy time.</aside>
+</section>
+<section id="terms" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">THUẬT NGỮ</p>
+<h2 class="rise" style="--i:1">Các đại lượng của phép đo strong scaling</h2>
+<table class="t sm gl rise" style="--i:2">
+<tr><th style="width:19%">Thuật ngữ</th><th style="width:49%">Ý nghĩa</th><th style="width:32%">Ví dụ</th></tr>
+<tr><td><b>Worker p</b></td><td>Số process tìm path của S3 chạy song song (fork Pool). Mỗi phép đo ghim process vào p CPU bằng taskset: p = 1 dùng CPU 0, p = 40 dùng CPU 0–39.</td><td>p ∈ {1, 2, 4, 8, 16, 32, 40}</td></tr>
+<tr><td><b>Kernel wall T<sub>p</sub></b></td><td>Thời gian thực từ lúc tạo Pool đến khi chunk cuối cùng xong; không gồm nạp graph và biên dịch JIT (1,1–2,6 s mỗi lần).</td><td>00:00–24:00, p = 1: 5.798 s</td></tr>
+<tr><td><b>Busy</b></td><td>Tổng thời gian các worker xử lý chunk (busy_s_sum). Với p = 1, busy bằng T<sub>1</sub>.</td><td>00:00–24:00, p = 40: 9.034 s</td></tr>
+<tr><td><b>Speedup, efficiency</b></td><td>S(p) = T<sub>1</sub> / T<sub>p</sub>; E(p) = S(p) / p. E = 1 là song song hoá hoàn hảo.</td><td>S(40) = 20,97; E = 0,52</td></tr>
+<tr><td><b>Cân bằng tải (balance)</b></td><td>busy / (p × T<sub>p</sub>): tỉ lệ thời gian các worker có việc. Đây là chỉ số "parallel efficiency" đã báo cáo ở EXP-HB-011 và X2.</td><td>p = 40: 0,82</td></tr>
+<tr><td><b>Hệ số giãn (inflation)</b></td><td>busy(p) / T<sub>1</sub>: cùng một lượng công việc tốn thêm bao nhiêu thời gian CPU khi p worker chạy đồng thời. E = balance / inflation.</td><td>p = 40: 1,56</td></tr>
+<tr><td><b>Karp–Flatt e(p)</b></td><td>Phần tuần tự thực nghiệm (1/S − 1/p) / (1 − 1/p); gộp mọi chi phí khiến speedup nhỏ hơn p.</td><td>p = 40: 0,012–0,038</td></tr>
+</table>
+<p class="pagenum">X5S (EXP-HB-018) · run X5S-20261206, 126 phép đo · nguồn P-20261201-s2 (40 worker) · nhánh x5-scaling 0747452 + scaling_s3.py · tính trên FitPrivate</p>
+<aside>Định nghĩa: plan EXP-HB-018 §2. Kernel wall, busy và balance được v6_search.py ghi trong search_manifest.json; T1 là trung vị của 3 lần chạy với p = 1.</aside>
+</section>
+<section id="design" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">THIẾT KẾ</p>
+<h2 class="rise" style="--i:1">Sáu khung theo phân vị busy, bảy giá trị p, ba lần lặp</h2>
+<table class="t sm" style="width:1664px;"><tr><th style="width:22%">Khung<span class="vi">window</span></th><th style="width:15%">Phân vị busy<span class="vi">trong 140 khung</span></th><th style="width:14%">Cạnh<span class="vi">n_edges</span></th><th style="width:15%">Chunk<span class="vi">10 stop mỗi chunk</span></th><th style="width:17%">Busy nguồn (s)<span class="vi">run 40 worker</span></th><th style="width:17%">Kernel nguồn (s)<span class="vi">run 40 worker</span></th></tr><tr><td>21:00–24:00 <span style="font-size:18px; color:#4A5568;">w_t21_s03</span></td><td>10%</td><td>1,6 M</td><td>100</td><td>14</td><td>0,7</td></tr><tr><td>15:00–16:00 <span style="font-size:18px; color:#4A5568;">w_t15_s01</span></td><td>30%</td><td>4,0 M</td><td>435</td><td>503</td><td>14,0</td></tr><tr><td>04:00–08:00 <span style="font-size:18px; color:#4A5568;">w_t04_s04</span></td><td>50%</td><td>14,3 M</td><td>433</td><td>1.442</td><td>42,9</td></tr><tr><td>06:00–10:00 <span style="font-size:18px; color:#4A5568;">w_t06_s04</span></td><td>70%</td><td>22,7 M</td><td>435</td><td>2.297</td><td>70,4</td></tr><tr><td>13:00–21:00 <span style="font-size:18px; color:#4A5568;">w_t13_s08</span></td><td>90%</td><td>34,1 M</td><td>435</td><td>5.676</td><td>165,7</td></tr><tr><td>00:00–24:00 <span style="font-size:18px; color:#4A5568;">w_t00_s24</span></td><td>100%</td><td>76,7 M</td><td>435</td><td>12.974</td><td>380,8</td></tr></table><p class="body rise" style="--i:3; width:1664px;">Mỗi phép đo (lần lặp, khung, p) là một process mới: <b>measure.py → taskset → v6_search.py --workers p --chunk 10</b>, các biến NUMBA/OMP/MKL/OPENBLAS_NUM_THREADS = 1, chỉ bắt đầu khi máy rảnh (dưới 0,5 CPU bận trong 3 s). Thứ tự 42 cặp (khung, p) được xáo trộn trong mỗi lần lặp (seed 20261206 + lần lặp).</p>
+<p class="pagenum">X5S (EXP-HB-018) · run X5S-20261206, 126 phép đo · nguồn P-20261201-s2 (40 worker) · nhánh x5-scaling 0747452 + scaling_s3.py · tính trên FitPrivate</p>
+<aside>Graph của từng khung được cắt lại từ shared/fullday.npz của run nguồn và phải trùng sha256 với graph gốc (deleted_files.json). 13 khung đêm dùng ít hơn 40 worker (4–16 chunk) không được chọn.</aside>
+</section>
+<section id="correct" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">H5S.4 · TÍNH ĐÚNG VÀ ĐIỀU KIỆN ĐO</p>
+<h2 class="rise" style="--i:1">Output S3 giống hệt run gốc ở mọi số worker</h2>
+<div class="cards" style="grid-template-columns:1fr 1fr 1fr;">
+<div class="card rise" style="--i:2"><p class="kicker">Graph</p><p class="txt">6 / 6 khung: graph.npz và graph_stop_pairs_dist.npy cắt lại trùng sha256 với graph của P-20261201-s2.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Record path</p><p class="txt">47.733 / 47.733 file shortestPaths_*.pkl trùng sha256 với run gốc, ở cả 126 phép đo.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Đếm</p><p class="txt">n_search và n_reached_sum bằng run gốc ở 126 / 126 phép đo.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Lỗi</p><p class="txt">0 / 126 phép đo lỗi; smoke test (p = 1, 2) đạt trước khi chạy run chính.</p></div>
+<div class="card rise" style="--i:6"><p class="kicker">Máy rảnh</p><p class="txt">CPU bận do process khác ngay trước mỗi phép đo: tối đa 0,063 CPU (ngưỡng 0,5).</p></div>
+<div class="card rise" style="--i:7"><p class="kicker">Dung lượng</p><p class="txt">Output khung 00:00–24:00 khoảng 9,96 GB mỗi lần chạy; hash rồi xoá sau mỗi phép đo, giữ stage_S3.json, S3.log, search_manifest.json.</p></div>
+</div>
+<p class="pagenum">X5S (EXP-HB-018) · run X5S-20261206, 126 phép đo · nguồn P-20261201-s2 (40 worker) · nhánh x5-scaling 0747452 + scaling_s3.py · tính trên FitPrivate</p>
+<aside>Vì chunk được chia giống nhau ở mọi p (10 stop mỗi chunk), file record thứ i luôn chứa cùng các stop gốc; sha256 trùng nghĩa là số worker chỉ đổi thời gian, không đổi kết quả.</aside>
+</section>
+<section id="speedup" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">SPEEDUP</p>
+<h2 class="rise" style="--i:1">Speedup tăng gần tuyến tính đến p = 8, sau đó cong xuống; ở p = 40 chỉ đạt 16–27</h2>
+<div class="legend"><div class="key"><div class="sw" style="background:#8FB8DE;"></div><p class="small">21:00–24:00 (w_t21_s03)</p></div><div class="key"><div class="sw" style="background:#5FA8A0;"></div><p class="small">15:00–16:00 (w_t15_s01)</p></div><div class="key"><div class="sw" style="background:#2B6CB0;"></div><p class="small">04:00–08:00 (w_t04_s04)</p></div><div class="key"><div class="sw" style="background:#8E6BBF;"></div><p class="small">06:00–10:00 (w_t06_s04)</p></div><div class="key"><div class="sw" style="background:#C2560F;"></div><p class="small">13:00–21:00 (w_t13_s08)</p></div><div class="key"><div class="sw" style="background:#14213D;"></div><p class="small">00:00–24:00 (w_t00_s24)</p></div></div>
+<div class="fade" style="--i:3;"><svg aria-label="Speedup kernel S3 theo p" width="1500" height="380" viewBox="0 0 1500 380"><line x1="96" y1="316.0" x2="1476" y2="316.0" stroke="#D5D9E0" stroke-width="1"/><text x="84" y="323.0" text-anchor="end" font-size="22" fill="#4A5568">0</text><line x1="96" y1="242.8" x2="1476" y2="242.8" stroke="#D5D9E0" stroke-width="1"/><text x="84" y="249.8" text-anchor="end" font-size="22" fill="#4A5568">10</text><line x1="96" y1="169.7" x2="1476" y2="169.7" stroke="#D5D9E0" stroke-width="1"/><text x="84" y="176.7" text-anchor="end" font-size="22" fill="#4A5568">20</text><line x1="96" y1="96.5" x2="1476" y2="96.5" stroke="#D5D9E0" stroke-width="1"/><text x="84" y="103.5" text-anchor="end" font-size="22" fill="#4A5568">30</text><line x1="96" y1="23.3" x2="1476" y2="23.3" stroke="#D5D9E0" stroke-width="1"/><text x="84" y="30.3" text-anchor="end" font-size="22" fill="#4A5568">40</text><line x1="96" y1="316" x2="1476" y2="316" stroke="#9AA3B0" stroke-width="2"/><text x="129.7" y="348" text-anchor="middle" font-size="22" fill="#4A5568">1</text><text x="163.3" y="348" text-anchor="middle" font-size="22" fill="#4A5568">2</text><text x="230.6" y="348" text-anchor="middle" font-size="22" fill="#4A5568">4</text><text x="365.3" y="348" text-anchor="middle" font-size="22" fill="#4A5568">8</text><text x="634.5" y="348" text-anchor="middle" font-size="22" fill="#4A5568">16</text><text x="1173.1" y="348" text-anchor="middle" font-size="22" fill="#4A5568">32</text><text x="1442.3" y="348" text-anchor="middle" font-size="22" fill="#4A5568">40</text><text x="786.0" y="378" text-anchor="middle" font-size="22" fill="#4A5568">số worker p</text><polyline points="129.7,308.7 1442.3,23.3" fill="none" stroke="#B8C1CC" stroke-width="3"  stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="1.4s" begin="0s"/></polyline><circle cx="129.7" cy="308.7" r="6" fill="#B8C1CC"/><circle cx="1442.3" cy="23.3" r="6" fill="#B8C1CC"/><polyline points="129.7,308.7 163.3,301.0 230.6,290.3 365.3,267.1 634.5,239.9 1173.1,203.4 1442.3,197.7" fill="none" stroke="#8FB8DE" stroke-width="4"  stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="1.6s" begin="0s"/></polyline><circle cx="129.7" cy="308.7" r="6" fill="#8FB8DE"/><circle cx="163.3" cy="301.0" r="6" fill="#8FB8DE"/><circle cx="230.6" cy="290.3" r="6" fill="#8FB8DE"/><circle cx="365.3" cy="267.1" r="6" fill="#8FB8DE"/><circle cx="634.5" cy="239.9" r="6" fill="#8FB8DE"/><circle cx="1173.1" cy="203.4" r="6" fill="#8FB8DE"/><circle cx="1442.3" cy="197.7" r="6" fill="#8FB8DE"/><polyline points="129.7,308.7 163.3,301.8 230.6,289.0 365.3,265.8 634.5,223.8 1173.1,150.2 1442.3,117.6" fill="none" stroke="#5FA8A0" stroke-width="4"  stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="1.8s" begin="0s"/></polyline><circle cx="129.7" cy="308.7" r="6" fill="#5FA8A0"/><circle cx="163.3" cy="301.8" r="6" fill="#5FA8A0"/><circle cx="230.6" cy="289.0" r="6" fill="#5FA8A0"/><circle cx="365.3" cy="265.8" r="6" fill="#5FA8A0"/><circle cx="634.5" cy="223.8" r="6" fill="#5FA8A0"/><circle cx="1173.1" cy="150.2" r="6" fill="#5FA8A0"/><circle cx="1442.3" cy="117.6" r="6" fill="#5FA8A0"/><polyline points="129.7,308.7 163.3,301.5 230.6,288.2 365.3,264.2 634.5,221.9 1173.1,151.1 1442.3,168.3" fill="none" stroke="#2B6CB0" stroke-width="4"  stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="2.0s" begin="0s"/></polyline><circle cx="129.7" cy="308.7" r="6" fill="#2B6CB0"/><circle cx="163.3" cy="301.5" r="6" fill="#2B6CB0"/><circle cx="230.6" cy="288.2" r="6" fill="#2B6CB0"/><circle cx="365.3" cy="264.2" r="6" fill="#2B6CB0"/><circle cx="634.5" cy="221.9" r="6" fill="#2B6CB0"/><circle cx="1173.1" cy="151.1" r="6" fill="#2B6CB0"/><circle cx="1442.3" cy="168.3" r="6" fill="#2B6CB0"/><polyline points="129.7,308.7 163.3,301.5 230.6,288.2 365.3,264.2 634.5,225.2 1173.1,160.4 1442.3,131.9" fill="none" stroke="#8E6BBF" stroke-width="4"  stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="2.2s" begin="0s"/></polyline><circle cx="129.7" cy="308.7" r="6" fill="#8E6BBF"/><circle cx="163.3" cy="301.5" r="6" fill="#8E6BBF"/><circle cx="230.6" cy="288.2" r="6" fill="#8E6BBF"/><circle cx="365.3" cy="264.2" r="6" fill="#8E6BBF"/><circle cx="634.5" cy="225.2" r="6" fill="#8E6BBF"/><circle cx="1173.1" cy="160.4" r="6" fill="#8E6BBF"/><circle cx="1442.3" cy="131.9" r="6" fill="#8E6BBF"/><polyline points="129.7,308.7 163.3,301.9 230.6,288.6 365.3,267.1 634.5,232.3 1173.1,175.7 1442.3,151.8" fill="none" stroke="#C2560F" stroke-width="4"  stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="2.4s" begin="0s"/></polyline><circle cx="129.7" cy="308.7" r="6" fill="#C2560F"/><circle cx="163.3" cy="301.9" r="6" fill="#C2560F"/><circle cx="230.6" cy="288.6" r="6" fill="#C2560F"/><circle cx="365.3" cy="267.1" r="6" fill="#C2560F"/><circle cx="634.5" cy="232.3" r="6" fill="#C2560F"/><circle cx="1173.1" cy="175.7" r="6" fill="#C2560F"/><circle cx="1442.3" cy="151.8" r="6" fill="#C2560F"/><polyline points="129.7,308.7 163.3,301.5 230.6,289.4 365.3,268.6 634.5,236.5 1173.1,184.7 1442.3,162.6" fill="none" stroke="#14213D" stroke-width="4"  stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="2.6s" begin="0s"/></polyline><circle cx="129.7" cy="308.7" r="6" fill="#14213D"/><circle cx="163.3" cy="301.5" r="6" fill="#14213D"/><circle cx="230.6" cy="289.4" r="6" fill="#14213D"/><circle cx="365.3" cy="268.6" r="6" fill="#14213D"/><circle cx="634.5" cy="236.5" r="6" fill="#14213D"/><circle cx="1173.1" cy="184.7" r="6" fill="#14213D"/><circle cx="1442.3" cy="162.6" r="6" fill="#14213D"/></svg></div>
+<p class="small rise" style="--i:4;">Đường xám: speedup lý tưởng S = p. S(40): 21:00–24:00 16,2; 15:00–16:00 27,1; 04:00–08:00 20,2; 06:00–10:00 25,2; 13:00–21:00 22,4; 00:00–24:00 21,0.</p>
+<p class="pagenum">X5S (EXP-HB-018) · run X5S-20261206, 126 phép đo · nguồn P-20261201-s2 (40 worker) · nhánh x5-scaling 0747452 + scaling_s3.py · tính trên FitPrivate</p>
+<aside>Speedup tính trên kernel wall (không gồm nạp graph và JIT). Khung 04:00–08:00 có S(32) = 22,5 lớn hơn S(40) = 20,2 ở cả 3 lần lặp (trang "Dao động").</aside>
+</section>
+<section id="x-speedup" class="alt foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BIỂU ĐỒ SPEEDUP</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc biểu đồ speedup</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Mỗi đường là một khung của mẫu: speedup S(p) = T<sub>1</sub> / T<sub>p</sub> của kernel S3 theo số worker p, trung vị 3 lần lặp. Đường xám là trường hợp lý tưởng S = p.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Trục ngang: p (tuyến tính, nên p = 1, 2, 4 nằm sát nhau). Trục đứng: số lần nhanh hơn so với 1 core. Đường càng gần đường xám thì song song hoá càng tốt.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Khung 00:00–24:00: T<sub>1</sub> = 5.798 s, T<sub>40</sub> = 276,5 s, S(40) = 20,97, tức 40 core chỉ nhanh hơn 1 core 21,0 lần.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Đến p = 8, speedup đạt 6,5–7,1; từ p = 16 các đường tách khỏi đường lý tưởng. Khung nhỏ nhất (21:00–24:00, kernel dưới 1 s ở p ≥ 32) có speedup thấp nhất. H5S.1 (S(40) ≥ 30) bị bác bỏ.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Speedup tăng gần tuyến tính đến p = 8"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="time" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">THỜI GIAN KERNEL S3</p>
+<h2 class="rise" style="--i:1">Thời gian 1 core: từ 11 giây (khung 21:00–24:00) đến 1,6 giờ (khung cả ngày)</h2>
+<table class="t sm" style="width:1664px;"><tr><th style="width:20%">Khung<span class="vi">window</span></th><th style="width:11.4%">p = 1<span class="vi">giây</span></th><th style="width:11.4%">p = 2<span class="vi"></span></th><th style="width:11.4%">p = 4<span class="vi"></span></th><th style="width:11.4%">p = 8<span class="vi"></span></th><th style="width:11.4%">p = 16<span class="vi"></span></th><th style="width:11.4%">p = 32<span class="vi"></span></th><th style="width:11.4%">p = 40<span class="vi"></span></th></tr><tr><td>21:00–24:00 <span style="font-size:18px; color:#4A5568;">w_t21_s03</span></td><td>11,3<br><span style="font-size:18px; color:#4A5568;">CV 0,03</span></td><td>5,51<br><span style="font-size:18px; color:#4A5568;">CV 0,03</span></td><td>3,22<br><span style="font-size:18px; color:#4A5568;">CV 0,05</span></td><td>1,69<br><span style="font-size:18px; color:#4A5568;">CV 0,05</span></td><td>1,09<br><span style="font-size:18px; color:#4A5568;">CV 0,06</span></td><td>0,73<br><span style="font-size:18px; color:#4A5568;">CV 0,08</span></td><td>0,70<br><span style="font-size:18px; color:#4A5568;">CV 0,17</span></td></tr><tr><td>15:00–16:00 <span style="font-size:18px; color:#4A5568;">w_t15_s01</span></td><td>270,0<br><span style="font-size:18px; color:#4A5568;">CV 0,01</span></td><td>138,9<br><span style="font-size:18px; color:#4A5568;">CV 0,01</span></td><td>73,1<br><span style="font-size:18px; color:#4A5568;">CV 0,02</span></td><td>39,4<br><span style="font-size:18px; color:#4A5568;">CV 0,02</span></td><td>21,4<br><span style="font-size:18px; color:#4A5568;">CV 0,01</span></td><td>11,9<br><span style="font-size:18px; color:#4A5568;">CV 0,01</span></td><td>9,96<br><span style="font-size:18px; color:#4A5568;">CV 0,00</span></td></tr><tr><td>04:00–08:00 <span style="font-size:18px; color:#4A5568;">w_t04_s04</span></td><td>1.158<br><span style="font-size:18px; color:#4A5568;">CV 0,01</span></td><td>586,2<br><span style="font-size:18px; color:#4A5568;">CV 0,02</span></td><td>305,2<br><span style="font-size:18px; color:#4A5568;">CV 0,04</span></td><td>163,7<br><span style="font-size:18px; color:#4A5568;">CV 0,01</span></td><td>90,1<br><span style="font-size:18px; color:#4A5568;">CV 0,01</span></td><td>51,4<br><span style="font-size:18px; color:#4A5568;">CV 0,09</span></td><td>57,4<br><span style="font-size:18px; color:#4A5568;">CV 0,01</span></td></tr><tr><td>06:00–10:00 <span style="font-size:18px; color:#4A5568;">w_t06_s04</span></td><td>1.716<br><span style="font-size:18px; color:#4A5568;">CV 0,02</span></td><td>863,5<br><span style="font-size:18px; color:#4A5568;">CV 0,02</span></td><td>452,4<br><span style="font-size:18px; color:#4A5568;">CV 0,02</span></td><td>242,4<br><span style="font-size:18px; color:#4A5568;">CV 0,00</span></td><td>138,2<br><span style="font-size:18px; color:#4A5568;">CV 0,01</span></td><td>80,7<br><span style="font-size:18px; color:#4A5568;">CV 0,09</span></td><td>68,2<br><span style="font-size:18px; color:#4A5568;">CV 0,19</span></td></tr><tr><td>13:00–21:00 <span style="font-size:18px; color:#4A5568;">w_t13_s08</span></td><td>2.733<br><span style="font-size:18px; color:#4A5568;">CV 0,01</span></td><td>1.421<br><span style="font-size:18px; color:#4A5568;">CV 0,02</span></td><td>730,4<br><span style="font-size:18px; color:#4A5568;">CV 0,01</span></td><td>408,7<br><span style="font-size:18px; color:#4A5568;">CV 0,01</span></td><td>238,9<br><span style="font-size:18px; color:#4A5568;">CV 0,01</span></td><td>142,5<br><span style="font-size:18px; color:#4A5568;">CV 0,00</span></td><td>121,7<br><span style="font-size:18px; color:#4A5568;">CV 0,00</span></td></tr><tr><td>00:00–24:00 <span style="font-size:18px; color:#4A5568;">w_t00_s24</span></td><td>5.798<br><span style="font-size:18px; color:#4A5568;">CV 0,00</span></td><td>2.925<br><span style="font-size:18px; color:#4A5568;">CV 0,03</span></td><td>1.595<br><span style="font-size:18px; color:#4A5568;">CV 0,01</span></td><td>894,6<br><span style="font-size:18px; color:#4A5568;">CV 0,00</span></td><td>533,4<br><span style="font-size:18px; color:#4A5568;">CV 0,01</span></td><td>323,1<br><span style="font-size:18px; color:#4A5568;">CV 0,00</span></td><td>276,5<br><span style="font-size:18px; color:#4A5568;">CV 0,19</span></td></tr></table><p class="small rise" style="--i:3;">Trung vị 3 lần lặp (giây); CV = độ lệch chuẩn / trung vị qua 3 lần lặp. Thời gian process (gồm nạp graph, JIT) lớn hơn kernel 1,5–3,3 s.</p>
+<p class="pagenum">X5S (EXP-HB-018) · run X5S-20261206, 126 phép đo · nguồn P-20261201-s2 (40 worker) · nhánh x5-scaling 0747452 + scaling_s3.py · tính trên FitPrivate</p>
+<aside>CV ≤ 0,09 ở 39 / 42 ô; ba ô có CV 0,17–0,19 (p = 40 của 21:00–24:00, 06:00–10:00 và 00:00–24:00) do một lần lặp chậm (trang "Dao động"). Trung vị không bị ảnh hưởng bởi một lần chậm.</aside>
+</section>
+<section id="x-time" class="alt foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BẢNG THỜI GIAN</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc bảng thời gian kernel S3</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Mỗi hàng là một khung, mỗi cột là một số worker p. Ô chứa kernel wall trung vị của 3 lần lặp (giây) và hệ số biến thiên CV giữa 3 lần.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Đọc theo hàng để thấy thời gian giảm khi tăng p; mỗi lần gấp đôi p lý tưởng là giảm một nửa. CV dưới 0,05 nghĩa là 3 lần chạy chênh nhau dưới 5%.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Khung 13:00–21:00: 2.733 s (1 core), 408,7 s (8 worker), 121,7 s (40 worker); CV ở cả ba ô ≤ 0,01.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Phép đo lặp lại tốt: thời gian 1 core có CV 0,004–0,033. Cột p = 1 là con số trả lời trực tiếp câu hỏi "chạy 1 process mất bao lâu" cho từng loại khung.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Thời gian 1 core"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="decomp" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">VÌ SAO SPEEDUP THẤP · p = 40</p>
+<h2 class="rise" style="--i:1">Mất mát chính là mỗi worker chậm đi khi chạy đồng thời, không phải cân bằng tải</h2>
+<div class="legend"><div class="key"><div class="sw" style="background:#C2560F;"></div><p class="small">efficiency E = S / p</p></div><div class="key"><div class="sw" style="background:#2B6CB0;"></div><p class="small">balance = busy / (p × T<sub>p</sub>)</p></div><div class="key"><div class="sw" style="background:#5FA8A0;"></div><p class="small">1 / inflation = T<sub>1</sub> / busy</p></div></div>
+<div class="fade" style="--i:3;"><svg aria-label="Phân rã efficiency ở p = 40" width="1500" height="430" viewBox="0 0 1500 430"><line x1="110" y1="374.0" x2="1480" y2="374.0" stroke="#D5D9E0"/><text x="98" y="381.0" text-anchor="end" font-size="22" fill="#4A5568">0,00</text><line x1="110" y1="287.0" x2="1480" y2="287.0" stroke="#D5D9E0"/><text x="98" y="294.0" text-anchor="end" font-size="22" fill="#4A5568">0,25</text><line x1="110" y1="200.0" x2="1480" y2="200.0" stroke="#D5D9E0"/><text x="98" y="207.0" text-anchor="end" font-size="22" fill="#4A5568">0,50</text><line x1="110" y1="113.0" x2="1480" y2="113.0" stroke="#D5D9E0"/><text x="98" y="120.0" text-anchor="end" font-size="22" fill="#4A5568">0,75</text><line x1="110" y1="26.0" x2="1480" y2="26.0" stroke="#D5D9E0"/><text x="98" y="33.0" text-anchor="end" font-size="22" fill="#4A5568">1,00</text><rect x="133.0" y="233.4" width="56.8" height="140.6" fill="#C2560F" rx="3"><animate attributeName="height" from="0" to="140.6" dur="0.9s"/><animate attributeName="y" from="374.0" to="233.4" dur="0.9s"/></rect><text x="161.4" y="225.4" text-anchor="middle" font-size="19" fill="#14213D">0,40</text><rect x="195.8" y="182.1" width="56.8" height="191.9" fill="#2B6CB0" rx="3"><animate attributeName="height" from="0" to="191.9" dur="0.9s"/><animate attributeName="y" from="374.0" to="182.1" dur="0.9s"/></rect><text x="224.2" y="174.1" text-anchor="middle" font-size="19" fill="#14213D">0,55</text><rect x="258.6" y="105.1" width="56.8" height="268.9" fill="#5FA8A0" rx="3"><animate attributeName="height" from="0" to="268.9" dur="0.9s"/><animate attributeName="y" from="374.0" to="105.1" dur="0.9s"/></rect><text x="286.9" y="97.1" text-anchor="middle" font-size="19" fill="#14213D">0,77</text><text x="224.2" y="406" text-anchor="middle" font-size="22" fill="#4A5568">21:00–24:00</text><rect x="361.3" y="138.2" width="56.8" height="235.8" fill="#C2560F" rx="3"><animate attributeName="height" from="0" to="235.8" dur="0.9s"/><animate attributeName="y" from="374.0" to="138.2" dur="0.9s"/></rect><text x="389.7" y="130.2" text-anchor="middle" font-size="19" fill="#14213D">0,68</text><rect x="424.1" y="71.4" width="56.8" height="302.6" fill="#2B6CB0" rx="3"><animate attributeName="height" from="0" to="302.6" dur="0.9s"/><animate attributeName="y" from="374.0" to="71.4" dur="0.9s"/></rect><text x="452.5" y="63.4" text-anchor="middle" font-size="19" fill="#14213D">0,87</text><rect x="486.9" y="100.8" width="56.8" height="273.2" fill="#5FA8A0" rx="3"><animate attributeName="height" from="0" to="273.2" dur="0.9s"/><animate attributeName="y" from="374.0" to="100.8" dur="0.9s"/></rect><text x="515.3" y="92.8" text-anchor="middle" font-size="19" fill="#14213D">0,79</text><text x="452.5" y="406" text-anchor="middle" font-size="22" fill="#4A5568">15:00–16:00</text><rect x="589.7" y="198.3" width="56.8" height="175.7" fill="#C2560F" rx="3"><animate attributeName="height" from="0" to="175.7" dur="0.9s"/><animate attributeName="y" from="374.0" to="198.3" dur="0.9s"/></rect><text x="618.1" y="190.3" text-anchor="middle" font-size="19" fill="#14213D">0,50</text><rect x="652.4" y="65.2" width="56.8" height="308.8" fill="#2B6CB0" rx="3"><animate attributeName="height" from="0" to="308.8" dur="0.9s"/><animate attributeName="y" from="374.0" to="65.2" dur="0.9s"/></rect><text x="680.8" y="57.2" text-anchor="middle" font-size="19" fill="#14213D">0,89</text><rect x="715.2" y="175.6" width="56.8" height="198.4" fill="#5FA8A0" rx="3"><animate attributeName="height" from="0" to="198.4" dur="0.9s"/><animate attributeName="y" from="374.0" to="175.6" dur="0.9s"/></rect><text x="743.6" y="167.6" text-anchor="middle" font-size="19" fill="#14213D">0,57</text><text x="680.8" y="406" text-anchor="middle" font-size="22" fill="#4A5568">04:00–08:00</text><rect x="818.0" y="155.1" width="56.8" height="218.9" fill="#C2560F" rx="3"><animate attributeName="height" from="0" to="218.9" dur="0.9s"/><animate attributeName="y" from="374.0" to="155.1" dur="0.9s"/></rect><text x="846.4" y="147.1" text-anchor="middle" font-size="19" fill="#14213D">0,63</text><rect x="880.8" y="84.4" width="56.8" height="289.6" fill="#2B6CB0" rx="3"><animate attributeName="height" from="0" to="289.6" dur="0.9s"/><animate attributeName="y" from="374.0" to="84.4" dur="0.9s"/></rect><text x="909.2" y="76.4" text-anchor="middle" font-size="19" fill="#14213D">0,83</text><rect x="943.6" y="110.9" width="56.8" height="263.1" fill="#5FA8A0" rx="3"><animate attributeName="height" from="0" to="263.1" dur="0.9s"/><animate attributeName="y" from="374.0" to="110.9" dur="0.9s"/></rect><text x="971.9" y="102.9" text-anchor="middle" font-size="19" fill="#14213D">0,76</text><text x="909.2" y="406" text-anchor="middle" font-size="22" fill="#4A5568">06:00–10:00</text><rect x="1046.3" y="178.7" width="56.8" height="195.3" fill="#C2560F" rx="3"><animate attributeName="height" from="0" to="195.3" dur="0.9s"/><animate attributeName="y" from="374.0" to="178.7" dur="0.9s"/></rect><text x="1074.7" y="170.7" text-anchor="middle" font-size="19" fill="#14213D">0,56</text><rect x="1109.1" y="88.9" width="56.8" height="285.1" fill="#2B6CB0" rx="3"><animate attributeName="height" from="0" to="285.1" dur="0.9s"/><animate attributeName="y" from="374.0" to="88.9" dur="0.9s"/></rect><text x="1137.5" y="80.9" text-anchor="middle" font-size="19" fill="#14213D">0,82</text><rect x="1171.9" y="134.9" width="56.8" height="239.1" fill="#5FA8A0" rx="3"><animate attributeName="height" from="0" to="239.1" dur="0.9s"/><animate attributeName="y" from="374.0" to="134.9" dur="0.9s"/></rect><text x="1200.3" y="126.9" text-anchor="middle" font-size="19" fill="#14213D">0,69</text><text x="1137.5" y="406" text-anchor="middle" font-size="22" fill="#4A5568">13:00–21:00</text><rect x="1274.7" y="191.6" width="56.8" height="182.4" fill="#C2560F" rx="3"><animate attributeName="height" from="0" to="182.4" dur="0.9s"/><animate attributeName="y" from="374.0" to="191.6" dur="0.9s"/></rect><text x="1303.1" y="183.6" text-anchor="middle" font-size="19" fill="#14213D">0,52</text><rect x="1337.4" y="89.6" width="56.8" height="284.4" fill="#2B6CB0" rx="3"><animate attributeName="height" from="0" to="284.4" dur="0.9s"/><animate attributeName="y" from="374.0" to="89.6" dur="0.9s"/></rect><text x="1365.8" y="81.6" text-anchor="middle" font-size="19" fill="#14213D">0,82</text><rect x="1400.2" y="150.6" width="56.8" height="223.4" fill="#5FA8A0" rx="3"><animate attributeName="height" from="0" to="223.4" dur="0.9s"/><animate attributeName="y" from="374.0" to="150.6" dur="0.9s"/></rect><text x="1428.6" y="142.6" text-anchor="middle" font-size="19" fill="#14213D">0,64</text><text x="1365.8" y="406" text-anchor="middle" font-size="22" fill="#4A5568">00:00–24:00</text></svg></div>
+<p class="small rise" style="--i:4;">E = balance × (1 / inflation). Khung ≥ 500 s busy: balance 0,82–0,89 nhưng 1 / inflation chỉ 0,57–0,79.</p>
+<p class="pagenum">X5S (EXP-HB-018) · run X5S-20261206, 126 phép đo · nguồn P-20261201-s2 (40 worker) · nhánh x5-scaling 0747452 + scaling_s3.py · tính trên FitPrivate</p>
+<aside>Nguyên nhân của inflation (suy luận, chưa đo): tranh chấp băng thông bộ nhớ và cache khi 40 worker cùng duyệt graph; trên máy ảo còn có thể do CPU vật lý của host được chia sẻ. Thí nghiệm này không đo hardware counter.</aside>
+</section>
+<section id="x-decomp" class="foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BIỂU ĐỒ PHÂN RÃ</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc biểu đồ phân rã efficiency ở p = 40</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Với mỗi khung ở p = 40, ba cột: efficiency thật (cam), mức cân bằng tải (xanh) và nghịch đảo hệ số giãn (xanh ngọc). Cột cam bằng tích hai cột còn lại.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Mọi cột trong khoảng 0–1; 1 là không mất mát. Cột xanh thấp: worker phải chờ nhau (chunk cuối dài, ít chunk). Cột xanh ngọc thấp: cùng công việc nhưng mỗi worker tốn nhiều CPU hơn khi chạy đồng thời.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Khung 00:00–24:00: balance 0,82, 1 / inflation 0,64, efficiency 0,52 = 0,82 × 0,64.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Chỉ số "parallel efficiency" đã báo cáo ở EXP-HB-011 và X2 chính là cột xanh (0,82–0,89), nên nó đánh giá cao khả năng song song hoá. Efficiency thật ở p = 40 là 0,40–0,68; khung nhỏ nhất còn mất thêm do cân bằng tải (0,55).</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Mất mát chính là mỗi worker chậm đi"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="infl" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HỆ SỐ GIÃN THEO p</p>
+<h2 class="rise" style="--i:1">Cùng một lượng công việc tốn thêm 27–75% thời gian CPU khi 40 worker chạy cùng lúc</h2>
+<div class="legend"><div class="key"><div class="sw" style="background:#8FB8DE;"></div><p class="small">21:00–24:00 (w_t21_s03)</p></div><div class="key"><div class="sw" style="background:#5FA8A0;"></div><p class="small">15:00–16:00 (w_t15_s01)</p></div><div class="key"><div class="sw" style="background:#2B6CB0;"></div><p class="small">04:00–08:00 (w_t04_s04)</p></div><div class="key"><div class="sw" style="background:#8E6BBF;"></div><p class="small">06:00–10:00 (w_t06_s04)</p></div><div class="key"><div class="sw" style="background:#C2560F;"></div><p class="small">13:00–21:00 (w_t13_s08)</p></div><div class="key"><div class="sw" style="background:#14213D;"></div><p class="small">00:00–24:00 (w_t00_s24)</p></div></div>
+<div class="fade" style="--i:3;"><svg aria-label="Hệ số giãn theo p" width="1500" height="380" viewBox="0 0 1500 380"><line x1="96" y1="282.7" x2="1476" y2="282.7" stroke="#D5D9E0" stroke-width="1"/><text x="84" y="289.7" text-anchor="end" font-size="22" fill="#4A5568">1,0</text><line x1="96" y1="216.0" x2="1476" y2="216.0" stroke="#D5D9E0" stroke-width="1"/><text x="84" y="223.0" text-anchor="end" font-size="22" fill="#4A5568">1,2</text><line x1="96" y1="149.3" x2="1476" y2="149.3" stroke="#D5D9E0" stroke-width="1"/><text x="84" y="156.3" text-anchor="end" font-size="22" fill="#4A5568">1,4</text><line x1="96" y1="82.7" x2="1476" y2="82.7" stroke="#D5D9E0" stroke-width="1"/><text x="84" y="89.7" text-anchor="end" font-size="22" fill="#4A5568">1,6</text><line x1="96" y1="16.0" x2="1476" y2="16.0" stroke="#D5D9E0" stroke-width="1"/><text x="84" y="23.0" text-anchor="end" font-size="22" fill="#4A5568">1,8</text><line x1="96" y1="316" x2="1476" y2="316" stroke="#9AA3B0" stroke-width="2"/><text x="129.7" y="348" text-anchor="middle" font-size="22" fill="#4A5568">1</text><text x="163.3" y="348" text-anchor="middle" font-size="22" fill="#4A5568">2</text><text x="230.6" y="348" text-anchor="middle" font-size="22" fill="#4A5568">4</text><text x="365.3" y="348" text-anchor="middle" font-size="22" fill="#4A5568">8</text><text x="634.5" y="348" text-anchor="middle" font-size="22" fill="#4A5568">16</text><text x="1173.1" y="348" text-anchor="middle" font-size="22" fill="#4A5568">32</text><text x="1442.3" y="348" text-anchor="middle" font-size="22" fill="#4A5568">40</text><text x="786.0" y="378" text-anchor="middle" font-size="22" fill="#4A5568">số worker p</text><polyline points="129.7,285.4 163.3,294.7 230.6,247.0 365.3,246.0 634.5,193.1 1173.1,187.1 1442.3,184.7" fill="none" stroke="#8FB8DE" stroke-width="4"  stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="1.4s" begin="0s"/></polyline><circle cx="129.7" cy="285.4" r="6" fill="#8FB8DE"/><circle cx="163.3" cy="294.7" r="6" fill="#8FB8DE"/><circle cx="230.6" cy="247.0" r="6" fill="#8FB8DE"/><circle cx="365.3" cy="246.0" r="6" fill="#8FB8DE"/><circle cx="634.5" cy="193.1" r="6" fill="#8FB8DE"/><circle cx="1173.1" cy="187.1" r="6" fill="#8FB8DE"/><circle cx="1442.3" cy="184.7" r="6" fill="#8FB8DE"/><polyline points="129.7,283.1 163.3,273.7 230.6,256.3 365.3,233.3 634.5,213.3 1173.1,194.3 1442.3,191.4" fill="none" stroke="#5FA8A0" stroke-width="4"  stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="1.6s" begin="0s"/></polyline><circle cx="129.7" cy="283.1" r="6" fill="#5FA8A0"/><circle cx="163.3" cy="273.7" r="6" fill="#5FA8A0"/><circle cx="230.6" cy="256.3" r="6" fill="#5FA8A0"/><circle cx="365.3" cy="233.3" r="6" fill="#5FA8A0"/><circle cx="634.5" cy="213.3" r="6" fill="#5FA8A0"/><circle cx="1173.1" cy="194.3" r="6" fill="#5FA8A0"/><circle cx="1442.3" cy="191.4" r="6" fill="#5FA8A0"/><polyline points="129.7,282.8 163.3,278.8 230.6,265.8 365.3,247.8 634.5,226.7 1173.1,199.1 1442.3,31.4" fill="none" stroke="#2B6CB0" stroke-width="4"  stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="1.8s" begin="0s"/></polyline><circle cx="129.7" cy="282.8" r="6" fill="#2B6CB0"/><circle cx="163.3" cy="278.8" r="6" fill="#2B6CB0"/><circle cx="230.6" cy="265.8" r="6" fill="#2B6CB0"/><circle cx="365.3" cy="247.8" r="6" fill="#2B6CB0"/><circle cx="634.5" cy="226.7" r="6" fill="#2B6CB0"/><circle cx="1173.1" cy="199.1" r="6" fill="#2B6CB0"/><circle cx="1442.3" cy="31.4" r="6" fill="#2B6CB0"/><polyline points="129.7,282.8 163.3,281.2 230.6,267.4 365.3,252.0 634.5,219.1 1173.1,185.9 1442.3,175.0" fill="none" stroke="#8E6BBF" stroke-width="4"  stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="2.0s" begin="0s"/></polyline><circle cx="129.7" cy="282.8" r="6" fill="#8E6BBF"/><circle cx="163.3" cy="281.2" r="6" fill="#8E6BBF"/><circle cx="230.6" cy="267.4" r="6" fill="#8E6BBF"/><circle cx="365.3" cy="252.0" r="6" fill="#8E6BBF"/><circle cx="634.5" cy="219.1" r="6" fill="#8E6BBF"/><circle cx="1173.1" cy="185.9" r="6" fill="#8E6BBF"/><circle cx="1442.3" cy="175.0" r="6" fill="#8E6BBF"/><polyline points="129.7,282.7 163.3,269.7 230.6,263.7 365.3,233.2 634.5,190.4 1173.1,144.3 1442.3,130.8" fill="none" stroke="#C2560F" stroke-width="4"  stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="2.2s" begin="0s"/></polyline><circle cx="129.7" cy="282.7" r="6" fill="#C2560F"/><circle cx="163.3" cy="269.7" r="6" fill="#C2560F"/><circle cx="230.6" cy="263.7" r="6" fill="#C2560F"/><circle cx="365.3" cy="233.2" r="6" fill="#C2560F"/><circle cx="634.5" cy="190.4" r="6" fill="#C2560F"/><circle cx="1173.1" cy="144.3" r="6" fill="#C2560F"/><circle cx="1442.3" cy="130.8" r="6" fill="#C2560F"/><polyline points="129.7,282.7 163.3,280.1 230.6,254.6 365.3,223.0 634.5,171.6 1173.1,113.5 1442.3,96.7" fill="none" stroke="#14213D" stroke-width="4"  stroke-dasharray="4000" stroke-dashoffset="0"><animate attributeName="stroke-dashoffset" from="4000" to="0" dur="2.4s" begin="0s"/></polyline><circle cx="129.7" cy="282.7" r="6" fill="#14213D"/><circle cx="163.3" cy="280.1" r="6" fill="#14213D"/><circle cx="230.6" cy="254.6" r="6" fill="#14213D"/><circle cx="365.3" cy="223.0" r="6" fill="#14213D"/><circle cx="634.5" cy="171.6" r="6" fill="#14213D"/><circle cx="1173.1" cy="113.5" r="6" fill="#14213D"/><circle cx="1442.3" cy="96.7" r="6" fill="#14213D"/></svg></div>
+<p class="small rise" style="--i:4;">Hệ số giãn = busy(p) / T<sub>1</sub>. p = 8: 1,09–1,18; p = 40: 1,27–1,75.</p>
+<p class="pagenum">X5S (EXP-HB-018) · run X5S-20261206, 126 phép đo · nguồn P-20261201-s2 (40 worker) · nhánh x5-scaling 0747452 + scaling_s3.py · tính trên FitPrivate</p>
+<aside>Khung lớn (00:00–24:00, 13:00–21:00) giãn nhiều hơn khung nhỏ ở p = 32–40 (1,42–1,56 so với 1,27–1,32). Khung 04:00–08:00 nhảy từ 1,25 (p = 32) lên 1,75 (p = 40), lặp lại ở cả 3 lần; nguyên nhân chưa được giải thích.</aside>
+</section>
+<section id="x-infl" class="foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BIỂU ĐỒ HỆ SỐ GIÃN</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc biểu đồ hệ số giãn</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Mỗi đường là một khung: tổng thời gian CPU mà các worker dùng (busy) ở p worker, chia cho thời gian chạy 1 core. Đường nằm ngang ở 1,0 nghĩa là chạy song song không làm mỗi worker chậm đi.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Trục đứng bắt đầu từ 0,9. Giá trị 1,5 nghĩa là tổng CPU tăng 50% so với 1 core cho cùng số search, cùng output (sha256 trùng).</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Khung 00:00–24:00: 1,01 (p = 2), 1,18 (p = 8), 1,33 (p = 16), 1,56 (p = 40).</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Hệ số giãn tăng đều theo p ở mọi khung, nên đây là chi phí của chính việc chạy đồng thời. Hệ quả: busy của run 40 worker không dùng được như ước lượng thời gian 1 core (trang sau).</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Cùng một lượng công việc tốn thêm thời gian CPU"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="t1busy" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">H5S.3 · T1 SO VỚI BUSY CỦA RUN 40 WORKER</p>
+<h2 class="rise" style="--i:1">Busy của run gốc lớn hơn T1 đo được 1,25–2,2 lần: không dùng trực tiếp làm ước lượng</h2>
+<table class="t sm" style="width:1664px;"><tr><th style="width:20%">Khung<span class="vi">window</span></th><th style="width:14%">T1 đo (s)<span class="vi">1 core, trung vị</span></th><th style="width:15%">Busy nguồn (s)<span class="vi">P-20261201-s2</span></th><th style="width:12%">T1 / busy nguồn</th><th style="width:14%">n_reached<span class="vi">nút đến được</span></th><th style="width:11%">ns / nút<span class="vi">T1 / n_reached</span></th><th style="width:14%">Sai số LOO<span class="vi">mô hình ns / nút</span></th></tr><tr><td>21:00–24:00 <span style="font-size:18px; color:#4A5568;">w_t21_s03</span></td><td>11,3</td><td>14,5</td><td><b>0,780</b></td><td>0,9 M</td><td>12.680</td><td>−96%</td></tr><tr><td>15:00–16:00 <span style="font-size:18px; color:#4A5568;">w_t15_s01</span></td><td>270</td><td>503</td><td><b>0,537</b></td><td>494,2 M</td><td>546</td><td>−17%</td></tr><tr><td>04:00–08:00 <span style="font-size:18px; color:#4A5568;">w_t04_s04</span></td><td>1.158</td><td>1.442</td><td><b>0,803</b></td><td>2.319 M</td><td>499</td><td>−10%</td></tr><tr><td>06:00–10:00 <span style="font-size:18px; color:#4A5568;">w_t06_s04</span></td><td>1.716</td><td>2.297</td><td><b>0,747</b></td><td>3.795 M</td><td>452</td><td>+10%</td></tr><tr><td>13:00–21:00 <span style="font-size:18px; color:#4A5568;">w_t13_s08</span></td><td>2.733</td><td>5.676</td><td><b>0,481</b></td><td>6.113 M</td><td>447</td><td>+12%</td></tr><tr><td>00:00–24:00 <span style="font-size:18px; color:#4A5568;">w_t00_s24</span></td><td>5.798</td><td>12.974</td><td><b>0,447</b></td><td>14.269 M</td><td>406</td><td>+23%</td></tr></table><p class="small rise" style="--i:3;">Tỉ số T1 / busy nguồn nằm ngoài khoảng 0,85–1,15 ở cả 6 khung, nên H5S.3 bị bác bỏ. Thời gian trên mỗi nút đến được ổn định hơn: 406–546 ns với 5 khung có busy ≥ 500 s.</p>
+<p class="pagenum">X5S (EXP-HB-018) · run X5S-20261206, 126 phép đo · nguồn P-20261201-s2 (40 worker) · nhánh x5-scaling 0747452 + scaling_s3.py · tính trên FitPrivate</p>
+<aside>Sai số LOO: ước lượng T1 của một khung bằng trung vị ns / nút của 5 khung còn lại. Khung 21:00–24:00 chỉ có 0,9 M nút đến được, nên chi phí cố định của mỗi search chiếm ưu thế (12.680 ns / nút).</aside>
+</section>
+<section id="x-t1busy" class="alt foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BẢNG T1 VÀ BUSY</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc bảng T1 so với busy của run 40 worker</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Mỗi hàng là một khung. T1: thời gian 1 core đo trực tiếp. Busy nguồn: tổng thời gian worker của run 40 worker gốc, là cơ sở của ước lượng 87 giờ đã nêu trước khi chạy. Hai cột cuối là mô hình thay thế dựa trên số nút đến được.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">T1 / busy = 1 nghĩa là busy dự báo đúng thời gian 1 core; nhỏ hơn 1 nghĩa là busy phóng đại. Sai số LOO dương nghĩa là mô hình ns / nút dự báo cao hơn số đo.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Khung 00:00–24:00: T1 = 5.798 s nhưng busy nguồn = 12.974 s, tỉ số 0,447; mô hình ns / nút sai +23%.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Busy của run song song chứa cả hệ số giãn (trang trước) và độ chậm của lần chạy gốc (trang "Dao động"), nên không thể dùng thẳng. Mô hình theo số nút đến được có sai số khoảng ±23% với khung từ 500 s busy.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Busy của run gốc lớn hơn T1 đo được"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="est" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">ƯỚC LƯỢNG CHO 140 KHUNG</p>
+<h2 class="rise" style="--i:1">Cả lưới 140 khung với 1 core: S3 khoảng 49–57 giờ, toàn pipeline khoảng 58–66 giờ</h2>
+<table class="t sm" style="width:1664px;"><tr><th style="width:34%">Cách ước lượng<span class="vi">method</span></th><th style="width:14%">S3 1 core<span class="vi">giờ</span></th><th style="width:22%">Toàn pipeline 1 core<span class="vi">giờ, cộng phần không song song</span></th><th style="width:15%">So với 40 worker<span class="vi">toàn pipeline</span></th><th style="width:15%">So với 40 worker<span class="vi">kernel S3</span></th></tr><tr><td>Đo (40 worker, P-20261201-s2)</td><td>2,6</td><td><b>11,3</b></td><td>× 1</td><td>× 1</td></tr><tr><td>Cũ: T1 = busy nguồn (trước thí nghiệm)</td><td>86,9</td><td>95,7</td><td>× 8,4</td><td>× 33,4</td></tr><tr><td>Mới A: log T1 = a + b log(busy), 6 khung</td><td><b>49,2</b></td><td><b>58,0</b></td><td><b>× 5,1</b></td><td>× 18,9</td></tr><tr><td>Mới B: T1 = 476 ns × n_reached</td><td><b>57,3</b></td><td><b>66,1</b></td><td><b>× 5,8</b></td><td>× 22,1</td></tr></table><p class="small rise" style="--i:3;">Phần không song song trong wall của 140 khung ở run 40 worker (S2, S4, S5, nạp graph, overhead; S1 và S2a dùng một lần không tính): 8,7 giờ, trong đó S5 (bảng, hình) 7,6 giờ. Phần này giữ nguyên khi chạy 1 core.</p>
+<p class="pagenum">X5S (EXP-HB-018) · run X5S-20261206, 126 phép đo · nguồn P-20261201-s2 (40 worker) · nhánh x5-scaling 0747452 + scaling_s3.py · tính trên FitPrivate</p>
+<aside>Mô hình A: a = −0,025, b = 0,934 (hồi quy log–log trên 6 khung). Mô hình B: trung vị ns / nút của 6 khung (476 ns). Đây là ước lượng đã hiệu chỉnh trên 6 khung đo trực tiếp, không phải số đo trên 140 khung; khoảng 49–57 giờ phản ánh độ bất định của mô hình.</aside>
+</section>
+<section id="x-est" class="foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BẢNG ƯỚC LƯỢNG</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc bảng ước lượng 1 core cho 140 khung</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Hàng đầu là số đo thật của run 40 worker. Ba hàng sau là ước lượng thời gian nếu chạy cả 140 khung với 1 core: cách cũ (cộng busy) và hai mô hình hiệu chỉnh bằng 6 khung đo trực tiếp.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Cột "S3 1 core" chỉ tính kernel tìm path. Cột "Toàn pipeline" cộng thêm các stage vốn đã tuần tự. Hai cột cuối là số lần chậm hơn so với 40 worker.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Mô hình B: S3 1 core 57,3 giờ; cộng 8,7 giờ phần tuần tự được 66,1 giờ, tức chậm hơn 40 worker 5,8 lần ở toàn pipeline và 22,1 lần ở kernel S3.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Ước lượng cũ (87 giờ S3, 96 giờ toàn pipeline) cao hơn khoảng 1,5–1,8 lần. Với 40 worker, toàn pipeline chỉ nhanh hơn 1 core 5–6 lần vì S5 tuần tự chiếm 67% wall time (Amdahl); muốn nhanh hơn cần song song hoá hoặc rút gọn S5.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Cả lưới 140 khung với 1 core"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="noise" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">DAO ĐỘNG GIỮA CÁC LẦN LẶP</p>
+<h2 class="rise" style="--i:1">Bốn lần chạy chậm đơn lẻ ở p ≥ 32; một bất thường lặp lại ở 04:00–08:00</h2>
+<table class="t sm" style="width:1664px;"><tr><th style="width:19%">Khung, p</th><th style="width:22%">Kernel 3 lần lặp (s)<span class="vi">lần 1 / 2 / 3</span></th><th style="width:21%">Busy 3 lần lặp (s)</th><th style="width:16%">Run gốc 40 worker<span class="vi">kernel / busy</span></th><th style="width:22%">Nhận xét</th></tr><tr><td>00:00–24:00, p = 40</td><td>365,6 / 276,5 / 276,4</td><td>12.488 / 9.030 / 9.034</td><td>380,8 / 12.974</td><td>lần 1 (00:52 UTC) chậm 32%; busy cũng tăng 38%</td></tr><tr><td>06:00–10:00, p = 40</td><td>68,2 / 90,5 / 68,1</td><td>2.270 / 3.160 / 2.253</td><td>70,4 / 2.297</td><td>lần 2 (03:32 UTC) chậm 33%; busy tăng 40%</td></tr><tr><td>06:00–10:00, p = 32</td><td>92,9 / 80,7 / 80,2</td><td>2.573 / 2.214 / 2.206</td><td>—</td><td>lần 1 (20:40 UTC) chậm 15%</td></tr><tr><td>04:00–08:00, p = 32</td><td>58,7 / 51,4 / 50,7</td><td>1.675 / 1.449 / 1.424</td><td>—</td><td>lần 1 (00:12 UTC) chậm 14%</td></tr><tr><td>04:00–08:00, p = 40</td><td>57,6 / 57,4 / 56,7</td><td>2.032 / 2.037 / 2.014</td><td>42,9 / 1.442</td><td>cả 3 lần chậm hơn p = 32: không phải nhiễu</td></tr></table><p class="small rise" style="--i:3;">Ở các lần chậm, busy tăng cùng tỉ lệ với kernel: mọi worker cùng chậm, không phải do một chunk kéo dài. CPU bận trong máy ảo trước các phép đo này ≤ 0,007.</p>
+<p class="pagenum">X5S (EXP-HB-018) · run X5S-20261206, 126 phép đo · nguồn P-20261201-s2 (40 worker) · nhánh x5-scaling 0747452 + scaling_s3.py · tính trên FitPrivate</p>
+<aside>Giả thuyết cần kiểm chứng: các lần chậm do CPU vật lý của host bị máy ảo khác dùng (steal time); thí nghiệm này không ghi steal time. Lần chạy gốc của khung 00:00–24:00 (380,8 s, busy 12.974 s) gần với lần chậm (365,6 s, 12.488 s), nên một phần chênh lệch T1 / busy nguồn có thể do trạng thái này.</aside>
+</section>
+<section id="x-noise" class="alt foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BẢNG DAO ĐỘNG</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc bảng dao động giữa các lần lặp</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Bảng liệt kê các ô (khung, p) có dao động lớn giữa 3 lần lặp hoặc có bất thường: kernel và busy của từng lần, số của run 40 worker gốc (chỉ với p = 40) và nhận xét.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Ba số trong một ô theo thứ tự lần lặp 1 / 2 / 3. Thời điểm ghi theo giờ server (UTC, bằng giờ Việt Nam trừ 7 giờ).</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Khung 00:00–24:00, p = 40: 365,6 / 276,5 / 276,4 s; lần 1 chậm hơn hai lần sau khoảng 89 s.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Trung vị 3 lần lặp loại được các lần chậm đơn lẻ, nên kết luận về speedup không đổi. Khung 04:00–08:00 ở p = 40 chậm hơn p = 32 ở cả 3 lần (57 s so với 51 s); run gốc không ghim CPU chỉ mất 42,9 s. Có thể việc ghim CPU 32–39 có ảnh hưởng (chưa kiểm).</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Dao động giữa các lần lặp"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="hyp" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">KIỂM ĐỊNH GIẢ THUYẾT</p>
+<h2 class="rise" style="--i:1">Hai giả thuyết được ủng hộ, hai bị bác bỏ</h2>
+<table class="t sm" style="width:1664px;"><tr><th style="width:10%">Giả thuyết</th><th style="width:30%">Phát biểu (plan §1)</th><th style="width:46%">Số đo</th><th style="width:14%">Kết luận</th></tr><tr><td>H5S.1</td><td>S(40) ≥ 30 với khung busy ≥ 1.000 s</td><td>S(40) = 20,2–27,1 với 5 khung có busy ≥ 500 s; 20,2–25,2 với 4 khung busy ≥ 1.000 s</td><td>bác bỏ</td></tr><tr><td>H5S.2</td><td>Khung nhỏ có efficiency thấp hơn rõ rệt</td><td>Khung 21:00–24:00: E(40) = 0,40, balance 0,55; các khung khác E(40) 0,50–0,68, balance 0,82–0,89</td><td>ủng hộ</td></tr><tr><td>H5S.3</td><td>T1 ≈ busy của run 40 worker (0,85–1,15)</td><td>T1 / busy nguồn = 0,45–0,80 ở 6 khung, ngoài khoảng 0,85–1,15</td><td>bác bỏ</td></tr><tr><td>H5S.4</td><td>Output S3 không phụ thuộc p</td><td>47.733 / 47.733 record trùng sha256; đếm trùng 126 / 126; graph 6 / 6</td><td><b>ủng hộ</b></td></tr></table><p class="pagenum">X5S (EXP-HB-018) · run X5S-20261206, 126 phép đo · nguồn P-20261201-s2 (40 worker) · nhánh x5-scaling 0747452 + scaling_s3.py · tính trên FitPrivate</p>
+<aside>H5S.1 và H5S.3 được đặt dựa trên chỉ số busy và "parallel efficiency" của run gốc. Cả hai bị bác bỏ vì cùng một nguyên nhân: busy tăng theo p (hệ số giãn).</aside>
+</section>
+<section id="x-hyp" class="alt foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BẢNG GIẢ THUYẾT</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc bảng kiểm định giả thuyết</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Mỗi hàng là một giả thuyết ghi trong plan EXP-HB-018 trước khi chạy, kèm số đo và kết luận.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">"Ủng hộ": số đo thoả phát biểu. "Bác bỏ": số đo nằm ngoài ngưỡng đã đặt trước. Ngưỡng không được điều chỉnh sau khi có kết quả.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">H5S.3: khung 13:00–21:00 có T1 = 2.733 s, busy nguồn 5.676 s, tỉ số 0,481, ngoài khoảng 0,85–1,15.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Hai giả thuyết bị bác bỏ là thông tin mới: con số 33 lần và 87 giờ trước đây là ước lượng quá cao. Paper cần báo cáo speedup đo trực tiếp và efficiency thật, không dùng busy-based efficiency.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Hai giả thuyết được ủng hộ, hai bị bác bỏ"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="findings" class="foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">KẾT LUẬN</p>
+<h2 class="rise" style="--i:1">Sáu kết luận của X5S</h2>
+<div class="cards" style="grid-template-columns:1fr 1fr 1fr;">
+<div class="card rise" style="--i:2"><p class="kicker">1. Kết quả không phụ thuộc p</p><p class="txt">47.733 / 47.733 file record trùng sha256 với run gốc ở 126 phép đo; 0 lỗi.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">2. Thời gian 1 core</p><p class="txt">Kernel S3 từ 11,3 s (21:00–24:00) đến 5.798 s, tức 1,6 giờ (00:00–24:00); CV 3 lần lặp ≤ 0,033.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">3. Speedup ở 40 worker</p><p class="txt">× 20,2–27,1 (khung busy ≥ 500 s), × 16,2 ở khung nhỏ nhất; efficiency thật 0,40–0,68.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">4. Nguyên nhân</p><p class="txt">Worker chậm đi khi chạy đồng thời (busy × 1,27–1,75 ở p = 40); cân bằng tải chỉ mất 11–18% (trừ khung nhỏ nhất).</p></div>
+<div class="card rise" style="--i:6"><p class="kicker">5. Busy không phải T1</p><p class="txt">Busy của run 40 worker lớn hơn T1 1,25–2,2 lần; chỉ số "parallel efficiency" cũ (0,82–0,89) đánh giá cao song song hoá.</p></div>
+<div class="card rise" style="--i:7"><p class="kicker">6. Cả lưới 140 khung</p><p class="txt">Ước lượng 1 core: S3 49–57 giờ, toàn pipeline 58–66 giờ, so với 11,3 giờ khi chạy 40 worker (× 5,1–5,8, do S5 tuần tự).</p></div>
+</div>
+<p class="pagenum">X5S (EXP-HB-018) · run X5S-20261206, 126 phép đo · nguồn P-20261201-s2 (40 worker) · nhánh x5-scaling 0747452 + scaling_s3.py · tính trên FitPrivate</p>
+<aside>Kết luận 1–5 là số đo trên 6 khung. Kết luận 6 là ước lượng hiệu chỉnh trên 6 khung. Nguyên nhân vật lý của hệ số giãn (bộ nhớ, cache, host) là suy luận, chưa đo.</aside>
+</section>
+<section id="next" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">BƯỚC TIẾP THEO</p>
+<h2 class="rise" style="--i:1">Đề xuất (chờ Thanh quyết định)</h2>
+<div class="cards" style="grid-template-columns:1fr 1fr 1fr;">
+<div class="card rise" style="--i:2"><p class="kicker">Sửa số trong báo cáo X5</p><p class="txt">Thay "parallel efficiency 0,82–0,96" bằng speedup và efficiency đo trực tiếp; ghi rõ busy-based efficiency chỉ là cân bằng tải.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Ghi steal time</p><p class="txt">Thêm steal time (/proc/stat) vào measure.py cho các run sau, để phân biệt nhiễu của host với chi phí của code.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Kiểm bất thường 04:00–08:00</p><p class="txt">Chạy lại p = 32, 40, 48 không ghim CPU và ghim khác (CPU 10–49), 3 lần lặp, khoảng 20 phút.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Giảm phần tuần tự</p><p class="txt">S5 chiếm 67% wall time của run 40 worker; song song hoá S5 theo khung hoặc tách khỏi phép đo chi phí metric.</p></div>
+<div class="card rise" style="--i:6"><p class="kicker">Commit</p><p class="txt">Commit scaling_s3.py và launcher lên nhánh x5-scaling (hiện chỉ có trên server và scratchpad).</p></div>
+<div class="card rise" style="--i:7"><p class="kicker">X5 G1, G2</p><p class="txt">G1 (lặp toàn run 3 lần) và G2 (baseline P2) theo plan EXP-HB-015.</p></div>
+</div>
+<p class="pagenum">X5S (EXP-HB-018) · run X5S-20261206, 126 phép đo · nguồn P-20261201-s2 (40 worker) · nhánh x5-scaling 0747452 + scaling_s3.py · tính trên FitPrivate</p>
+<aside>Không bước nào ở trên đã được chạy.</aside>
+</section>
+<!-- rq-slides 2026-12-07 -->
+<section id="rqans" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">KẾT QUẢ CỦA CÂU HỎI NGHIÊN CỨU · X5S (EXP-HB-018)</p>
+<h2 class="rise" style="--i:1">1 core chậm hơn 40 worker 16–27 lần ở S3; busy time không dùng được để ước lượng</h2>
+<table class="t sm rise" style="--i:2; width:1664px;"><tr><th style="width:9%">ID<span class="vi">mã</span></th><th style="width:66%">Evidence<span class="vi">số đo</span></th><th style="width:25%">Verdict<span class="vi">kết luận</span></th></tr><tr><td>H5S.1</td><td>S(40) = 20,2–27,1 với 5 khung có busy ≥ 500 s; 20,2–25,2 với 4 khung busy ≥ 1.000 s</td><td>bác bỏ</td></tr><tr><td>H5S.2</td><td>Khung 21:00–24:00: E(40) = 0,40, balance 0,55; các khung khác E(40) 0,50–0,68, balance 0,82–0,89</td><td>ủng hộ</td></tr><tr><td>H5S.3</td><td>T1 / busy nguồn = 0,45–0,80 ở 6 khung, ngoài khoảng 0,85–1,15</td><td>bác bỏ</td></tr><tr><td>H5S.4</td><td>47.733 / 47.733 record trùng sha256; đếm trùng 126 / 126; graph 6 / 6</td><td><b>ủng hộ</b></td></tr></table>
+<p class="body rise" style="--i:4; width:1664px;"><b>Trả lời.</b> Giảm từ 40 worker xuống 1 core làm kernel S3 chậm đi 16,2–27,1 lần (trung vị 3 lần lặp, 6 khung), không phải khoảng 33 lần như busy time gợi ý. Busy của run 40 worker phóng đại thời gian 1 core 1,25–2,2 lần vì mỗi worker chậm đi khi chạy đồng thời, nên không thể ước lượng trực tiếp từ busy. Ước lượng đã hiệu chỉnh cho cả 140 khung: S3 khoảng 49–57 giờ và toàn pipeline khoảng 58–66 giờ với 1 core, so với 11,3 giờ khi chạy 40 worker.</p>
+<p class="pagenum">X5S-20261206 so với P-20261201-s2 · 6 khung × 7 p × 3 lần lặp</p>
+<aside>Con số 49–57 giờ là ước lượng (hai mô hình, sai số LOO khoảng ±23%), không phải số đo trên 140 khung.</aside>
+</section>
+</div></div>
+<div id="notes"></div>
+<div id="bar"></div>
+<div id="ctrl"><span id="cnt"></span><button id="bPrev">&#8592;</button><button id="bNext">&#8594;</button><button id="bNotes">Ghi chú (N)</button><button id="bFs">Toàn màn hình (F)</button></div>
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  const S = Array.from(stage.querySelectorAll(':scope > section'));
+  let cur = 0;
+  function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + k + ')'; }
+  function show(i) {
+    i = Math.max(0, Math.min(S.length - 1, i));
+    S[cur].classList.remove('active');
+    cur = i;
+    const s = S[cur];
+    void s.offsetWidth;
+    s.classList.add('active');
+    s.querySelectorAll('svg').forEach(g => { try { g.setCurrentTime(0); } catch (e) {} });
+    document.getElementById('cnt').textContent = (cur + 1) + ' / ' + S.length;
+    document.getElementById('bar').style.width = ((cur + 1) / S.length * 100) + '%';
+    const a = s.querySelector(':scope > aside');
+    document.getElementById('notes').textContent = a ? a.textContent.trim() : '(không có ghi chú)';
+    history.replaceState(null, '', '#' + (cur + 1));
+  }
+  const next = () => show(cur + 1), prev = () => show(cur - 1);
+  const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(S.length - 1);
+    else if (e.key === 'n' || e.key === 'N') document.getElementById('notes').classList.toggle('show');
+    else if (e.key === 'f' || e.key === 'F') fs();
+  });
+
+  document.getElementById('bPrev').onclick = prev;
+  document.getElementById('bNext').onclick = next;
+  document.getElementById('bNotes').onclick = () => document.getElementById('notes').classList.toggle('show');
+  document.getElementById('bFs').onclick = fs;
+  addEventListener('resize', fit);
+  fit();
+  const h = parseInt(location.hash.slice(1), 10);
+  S[0].classList.add('active');
+  show(isNaN(h) ? 0 : h - 1);
+})();
+</script>
+</body>
+</html>

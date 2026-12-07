@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X1: horizon đến nơi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+html, body { margin: 0; height: 100%; background: #0B141C; overflow: hidden; }
+#viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#stage { position: relative; width: 1920px; height: 1080px; flex: none; transform-origin: center center; overflow: hidden; box-shadow: 0 10px 60px rgba(0,0,0,.5); }
+:where(#stage *) { margin: 0; }
+#stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; box-sizing: border-box; display: none; }
+#stage > section.active { display: flex; }
+#stage > section > aside { display: none; }
+#stage ol { padding-left: 1.4em; }
+#ctrl { position: fixed; right: 16px; bottom: 12px; display: flex; gap: 8px; align-items: center; font: 14px Arial, sans-serif; color: #C9D3E0; z-index: 10; }
+#ctrl button { background: #1F2C40; color: #E8EDF4; border: 1px solid #3A4A63; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+#bar { position: fixed; left: 0; bottom: 0; height: 4px; background: #C2560F; z-index: 10; }
+#notes { position: fixed; left: 16px; right: 16px; bottom: 52px; max-height: 30vh; overflow: auto; background: rgba(20,33,61,.95); color: #E8EDF4; font: 16px/1.5 Arial, sans-serif; padding: 14px 18px; border-radius: 8px; display: none; z-index: 10; }
+#notes.show { display: block; }
+/* ===== deck.css (giống bản Claude Slides) ===== */
+:root {
+  --ink: #14213D;
+  --soft: #4A5568;
+  --paper: #F7F5F0;
+  --paper2: #EDEAE2;
+  --accent: #C2560F;
+  --blue: #2B6CB0;
+  --line: #D5D9E0;
+}
+body { font-family: 'Be Vietnam Pro', Arial, sans-serif; color: var(--ink); }
+section { background: var(--paper); padding: 128px; display: flex; flex-direction: column; gap: 28px; counter-increment: page; }
+section.alt { background: var(--paper2); }
+section.dark { background: var(--ink); color: #F2EFE8; }
+section.foot { padding: 128px 128px 160px; }
+
+.eyebrow { font-size: 24px; font-weight: 600; letter-spacing: 2px; color: var(--accent); }
+.dark .eyebrow { color: #F0A46B; }
+h1 { font-size: 88px; font-weight: 700; line-height: 1.08; }
+h2 { font-size: 56px; font-weight: 700; line-height: 1.12; }
+h3 { font-size: 32px; font-weight: 600; line-height: 1.2; }
+.lead { font-size: 32px; color: var(--soft); line-height: 1.35; }
+.dark .lead { color: #C9D3E0; }
+.body { font-size: 28px; color: var(--soft); line-height: 1.4; }
+.small { font-size: 24px; color: var(--soft); line-height: 1.35; }
+.dark .small { color: #C9D3E0; }
+
+.pagenum { position: absolute; left: 128px; bottom: 64px; width: 1664px; font-size: 24px; color: #7A8190; }
+
+/* big numbers */
+.stats { display: flex; gap: 32px; }
+.stat { flex: 1; display: flex; flex-direction: column; gap: 8px; border-top: 4px solid var(--accent); padding-top: 20px; }
+.stat .num { font-size: 72px; font-weight: 700; line-height: 1.05; }
+.stat .lbl { font-size: 24px; line-height: 1.3; }
+.dark .stat .lbl { color: #C9D3E0; }
+
+/* cards */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.card { background: #FBFAF6; border: 2px solid var(--line); border-radius: 16px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px; }
+.alt .card { background: var(--paper); }
+.card .kicker { font-size: 24px; font-weight: 600; color: var(--accent); }
+.card .txt { font-size: 26px; color: var(--soft); line-height: 1.38; }
+
+/* tables */
+table.t { font-size: 26px; color: var(--ink); width: 1664px; }
+table.t.sm { font-size: 24px; }
+
+/* share bar */
+.share { display: flex; height: 72px; border-radius: 10px; overflow: hidden; width: 1664px; }
+.seg { height: 72px; }
+.c-s2 { background: #B8C1CC; }
+.c-s3 { background: #2B6CB0; }
+.c-s4 { background: #8FB8DE; }
+.c-s5 { background: #C2560F; }
+.c-s2a { background: #14213D; }
+.legend { display: flex; gap: 36px; flex-wrap: wrap; }
+.key { display: flex; align-items: center; gap: 12px; }
+.sw { width: 28px; height: 28px; border-radius: 6px; }
+.key .small { color: var(--ink); }
+
+/* stacked bars */
+.bars { display: flex; align-items: flex-end; gap: 36px; height: 600px; }
+.bar { width: 120px; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; }
+.bar .tot { font-size: 24px; font-weight: 600; text-align: center; margin-bottom: 8px; }
+.bar .xl { font-size: 24px; text-align: center; margin-top: 10px; color: var(--soft); }
+
+/* chart hosts */
+.host { position: relative; }
+.axis { position: absolute; font-size: 24px; color: var(--soft); }
+.axis.r { text-align: right; }
+.axis.c { text-align: center; }
+
+/* motion */
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.rise { animation: rise 650ms cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 120ms); }
+.fade { animation: fade 800ms ease both; animation-delay: calc(var(--i, 0) * 120ms); }
+.fragment { opacity: 0; transform: translateY(20px); transition: opacity 450ms ease, transform 450ms ease; }
+.fragment.visible { opacity: 1; transform: none; }
+
+/* explanation slides */
+.explain .card .txt { font-size: 25px; line-height: 1.36; }
+.explain .card { padding: 24px 30px; }
+table.gl td { vertical-align: top; padding-top: 10px; padding-bottom: 10px; }
+table.gl td, table.gl th { padding-right: 28px; text-align: left; }
+table.t th { text-align: left; vertical-align: bottom; }
+th .vi { display: block; font-size: 20px; font-weight: 400; color: var(--soft); }
+.crow { display: flex; align-items: center; gap: 12px; }
+.crow .lab { width: 260px; color: var(--ink); }
+.chip { width: 118px; height: 56px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 600; color: #fff; }
+.chip.in { background: #2B6CB0; }
+.chip.out { background: #C2560F; }
+.conv { display: flex; gap: 8px; }
+.cv { width: 136px; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; text-align: center; }
+.cv .c { font-size: 26px; font-weight: 600; background: #FBFAF6; padding: 6px 0; }
+.cv .j { font-size: 26px; padding: 6px 0; color: var(--blue); font-weight: 600; }
+.new { color: #C2560F; }
+
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+<section id="cover" class="dark" data-transition="fade" style="justify-content:center; gap:40px;">
+<p class="eyebrow rise" style="--i:0">EXP-HB-014 (X1) · PILOT t = 7 · H = 90 PHÚT · nhánh x1-horizon 621c91d</p>
+<h1 class="rise" style="--i:1; width:1600px;">Bỏ right-censoring: hiệu ứng của độ dài khung gần như biến mất</h1>
+<p class="lead rise" style="--i:2; width:1500px;">Path vẫn khởi hành trong [t, t + s] nhưng được đến nơi tới t + s + 90 phút; so với kết quả hiện có (H = 0) trên 4 khung bắt đầu lúc 07:00</p>
+<div class="stats rise" style="--i:4; margin-top:24px;"><div class="stat"><p class="num">0 / 5.230</p><p class="lbl">khác biệt khi chạy lại code X1 với H = 0: kết quả cũ giữ nguyên</p></div><div class="stat"><p class="num">17 → 1</p><p class="lbl">hạng của Bến xe An Sương ở khung 07:00–08:00</p></div><div class="stat"><p class="num">0,79 → 0,98</p><p class="lbl">τ_b giữa khung 1 giờ và khung 3 giờ cùng t</p></div><div class="stat"><p class="num">× 2,4</p><p class="lbl">thời gian S3 của khung 1 giờ (16,9 → 40,5 s)</p></div></div>
+<aside>Chạy trên FitPrivate ngày 2026-12-02 (giờ server) 20:18–21:01, tmux x1, worktree ~/hb_my_python_x1; các run cũ chỉ được đọc. Số liệu trong bộ slide được in ra từ server, không tải file kết quả về máy.</aside>
+</section>
+<!-- rq-slides 2026-12-05 -->
+<section id="rq" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">CÂU HỎI NGHIÊN CỨU · X1 PILOT (EXP-HB-014)</p>
+<h2 class="rise" style="--i:1">Kết quả đổi bao nhiêu khi bỏ right-censoring (pilot t = 7)</h2>
+<p class="body rise" style="--i:2; width:1664px;"><b>RQ-X1.</b> Các kết quả của lưới 140 khung (phân bố proximity density theo nhóm thời gian di chuyển, xếp hạng stop theo connectivity, đặc biệt việc Bến xe An Sương 1239 chỉ hạng 17 khi s = 1 nhưng đứng đầu khi s ≥ 3) thay đổi bao nhiêu khi path khởi hành trong [t, t + s] được phép đến nơi tới t + s + H?</p>
+<table class="t sm rise" style="--i:3; width:1664px;"><tr><th style="width:9%">ID<span class="vi">mã</span></th><th style="width:58%">Question, hypothesis<span class="vi">câu hỏi con, giả thuyết</span></th><th style="width:33%">Test<span class="vi">cách kiểm</span></th></tr><tr><td>H1.0</td><td>Code X1 với H = 0 cho kết quả trùng bit với P-20261201-s2</td><td>so sha256, khung 07:00–08:00 và 07:00–10:00</td></tr><tr><td>H1.1</td><td>Với s = 1, H = 90 làm xuất hiện path 60–90 và trên 90 phút; hạng của 1239 tăng</td><td>khung 07:00–08:00</td></tr><tr><td>H1.2</td><td>Với s = 12, thay đổi nhỏ (Jaccard@10 giữa H = 0 và H = 90 ≥ 0,82)</td><td>khung 07:00–19:00</td></tr></table>
+<p class="pagenum">Câu hỏi và giả thuyết: plan EXP-HB-014 §1–2 · pilot 4 khung bắt đầu 07:00 · trang thêm ngày 2026-12-05</p>
+<aside>Pilot chỉ có t = 7; kết luận cho toàn lưới cần full run (đã chạy sau deck này).</aside>
+</section>
+<section id="terms" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">THUẬT NGỮ</p>
+<h2 class="rise" style="--i:1">Horizon đến nơi và các khái niệm của X1</h2>
+<table class="t sm gl rise" style="--i:2">
+<tr><th style="width:19%">Thuật ngữ</th><th style="width:49%">Ý nghĩa</th><th style="width:32%">Ví dụ</th></tr>
+<tr><td><b>Right-censoring (cắt phải)</b></td><td>Ở HB2022 và EXP-HB-011, path phải đến nơi trước giờ cuối khung t + s; path khởi hành gần cuối khung bị loại.</td><td>Khung 07:00–08:00: không có path nào dài hơn 60 phút</td></tr>
+<tr><td><b>Horizon H</b></td><td>Thời gian cho phép đến nơi sau giờ cuối khung. Khởi hành vẫn trong [t, t + s]; đến nơi tới t + s + H.</td><td>H = 90: khung 07:00–08:00 cho đến nơi tới 09:30</td></tr>
+<tr><td><b>w1_arr</b></td><td>Giờ đến nơi muộn nhất = w1 + 60H giây, ghi trong graph.npz khi H > 0; transfer edge được giữ đến w1_arr.</td><td>s = 1: 34.200 s = 09:30</td></tr>
+<tr><td><b>Pilot, full</b></td><td>Pilot: 4 khung để đo mức thay đổi và quyết định. Full: chạy lại cả 140 khung với H, vào RUN_ID mới.</td><td>Pilot t = 7, s ∈ {1, 3, 6, 12}</td></tr>
+<tr><td><b>Đối chứng H = 0</b></td><td>Chạy code X1 với H = 0 và so sha256 của mọi file kết quả với run cũ, để chứng minh code mới không làm đổi kết quả.</td><td>2 khung, 5.230 mục</td></tr>
+<tr><td><b>Nhóm thời gian di chuyển</b></td><td>Cặp stop (origin, destination) xếp theo thời gian path: dưới 30, 30–60, 60–90, trên 90 phút (như HB2022).</td><td>s = 1, H = 0: nhóm 60–90 rỗng</td></tr>
+</table>
+<p class="pagenum">X1 (EXP-HB-014) pilot t = 7 · H = 0: P-20261201-s2 · H = 90: P-20261203-x1h90 · nhánh x1-horizon 621c91d · tính trên FitPrivate</p>
+<aside>Thời gian di chuyển theo ngữ nghĩa HB2022: tính từ lúc lên xe ở stop đầu đến lúc đến stop cuối, không gồm thời gian chờ ban đầu.</aside>
+</section>
+<section id="design" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">THIẾT KẾ</p>
+<h2 class="rise" style="--i:1">Ba bước, bước sau chỉ chạy khi bước trước đạt</h2>
+<table class="t sm" style="width:1664px;"><tr><th style="width:7%">Bước</th><th style="width:47%">Nội dung</th><th style="width:18%">RUN_ID</th><th style="width:16%">Kết quả</th><th style="width:12%">Thời gian chạy</th></tr><tr><td>0</td><td>Test tổng hợp: H = 0 trùng builder v6; H = 60 đúng mask, tập cạnh, tập cặp tìm được path; đối chứng âm</td><td>—</td><td>PASS</td><td>dưới 1 phút</td></tr><tr><td>1</td><td>Code X1 với H = 0, khung 07:00–08:00 và 07:00–10:00; so với P-20261201-s2</td><td>P-20261203-x1h0</td><td><b>0 khác biệt / 5.230 mục</b></td><td>11 phút</td></tr><tr><td>2</td><td>Pilot H = 90 phút, khung 07:00–08:00, –10:00, –13:00, –19:00</td><td>P-20261203-x1h90</td><td>4/4 DONE</td><td>31 phút</td></tr></table><p class="body rise" style="--i:3;"><b>Tiêu chí chạy full</b> (plan EXP-HB-014 §6): (a) với s = 1, Jaccard@10 giữa H = 0 và H = 90 < 0,67 hoặc hạng của 1239 đổi ≥ 5; (b) median PD của một nhóm thời gian đổi > 10% ở s ∈ {1, 3}.</p>
+<p class="pagenum">X1 (EXP-HB-014) pilot t = 7 · H = 0: P-20261201-s2 · H = 90: P-20261203-x1h90 · nhánh x1-horizon 621c91d · tính trên FitPrivate</p>
+<aside>Bước 1 so sha256 của stop_attribs, bảng và route usage của S5, sha256 đã ghi của graph.npz, record path, CSV DPD/OPD và betweenness theo process, cùng các đếm trong search_manifest.json.</aside>
+</section>
+<section id="pairs" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">ACCESSIBILITY · SỐ CẶP STOP CÓ PATH</p>
+<h2 class="rise" style="--i:1">Khung 1 giờ: số cặp có path tăng 2,5 lần; khung 12 giờ không đổi</h2>
+<div class="legend"><div class="key"><div class="sw" style="background:#C9D3E0;"></div><p class="small">dưới 30 phút</p></div><div class="key"><div class="sw" style="background:#8FB8DE;"></div><p class="small">30–60 phút</p></div><div class="key"><div class="sw" style="background:#2B6CB0;"></div><p class="small">60–90 phút</p></div><div class="key"><div class="sw" style="background:#14213D;"></div><p class="small">trên 90 phút</p></div></div>
+<div class="fade" style="--i:3;"><svg aria-label="Số cặp stop có path theo nhóm thời gian" width="1500" height="440" viewBox="0 0 1500 440"><line x1="110" y1="370.0" x2="1480" y2="370.0" stroke="#D5D9E0"/><text x="98" y="377.0" text-anchor="end" font-size="22" fill="#4A5568">0 tr</text><line x1="110" y1="281.5" x2="1480" y2="281.5" stroke="#D5D9E0"/><text x="98" y="288.5" text-anchor="end" font-size="22" fill="#4A5568">5 tr</text><line x1="110" y1="193.0" x2="1480" y2="193.0" stroke="#D5D9E0"/><text x="98" y="200.0" text-anchor="end" font-size="22" fill="#4A5568">10 tr</text><line x1="110" y1="104.5" x2="1480" y2="104.5" stroke="#D5D9E0"/><text x="98" y="111.5" text-anchor="end" font-size="22" fill="#4A5568">15 tr</text><line x1="110" y1="16.0" x2="1480" y2="16.0" stroke="#D5D9E0"/><text x="98" y="23.0" text-anchor="end" font-size="22" fill="#4A5568">20 tr</text><rect x="152.5" y="342.0" width="106.2" height="28.0" fill="#C9D3E0"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="152.5" y="247.4" width="106.2" height="94.6" fill="#8FB8DE"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><text x="205.6" y="239.4" text-anchor="middle" font-size="20" fill="#14213D">6,93</text><text x="205.6" y="398" text-anchor="middle" font-size="20" fill="#4A5568">H = 0</text><rect x="303.8" y="342.0" width="106.2" height="28.0" fill="#C9D3E0"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="303.8" y="232.7" width="106.2" height="109.3" fill="#8FB8DE"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="303.8" y="132.0" width="106.2" height="100.7" fill="#2B6CB0"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="303.8" y="68.7" width="106.2" height="63.3" fill="#14213D"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><text x="356.9" y="60.7" text-anchor="middle" font-size="20" fill="#14213D">17,02</text><text x="356.9" y="398" text-anchor="middle" font-size="20" fill="#4A5568">H = 90</text><rect x="495.0" y="341.9" width="106.2" height="28.1" fill="#C9D3E0"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="495.0" y="232.0" width="106.2" height="109.9" fill="#8FB8DE"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="495.0" y="129.5" width="106.2" height="102.4" fill="#2B6CB0"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="495.0" y="57.7" width="106.2" height="71.8" fill="#14213D"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><text x="548.1" y="49.7" text-anchor="middle" font-size="20" fill="#14213D">17,64</text><text x="548.1" y="398" text-anchor="middle" font-size="20" fill="#4A5568">H = 0</text><rect x="646.3" y="341.9" width="106.2" height="28.1" fill="#C9D3E0"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="646.3" y="232.0" width="106.2" height="109.9" fill="#8FB8DE"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="646.3" y="129.5" width="106.2" height="102.5" fill="#2B6CB0"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="646.3" y="55.8" width="106.2" height="73.7" fill="#14213D"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><text x="699.4" y="47.8" text-anchor="middle" font-size="20" fill="#14213D">17,75</text><text x="699.4" y="398" text-anchor="middle" font-size="20" fill="#4A5568">H = 90</text><rect x="837.5" y="341.9" width="106.2" height="28.1" fill="#C9D3E0"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="837.5" y="232.0" width="106.2" height="109.9" fill="#8FB8DE"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="837.5" y="129.5" width="106.2" height="102.5" fill="#2B6CB0"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="837.5" y="54.4" width="106.2" height="75.2" fill="#14213D"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><text x="890.6" y="46.4" text-anchor="middle" font-size="20" fill="#14213D">17,83</text><text x="890.6" y="398" text-anchor="middle" font-size="20" fill="#4A5568">H = 0</text><rect x="988.8" y="341.9" width="106.2" height="28.1" fill="#C9D3E0"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="988.8" y="232.0" width="106.2" height="109.9" fill="#8FB8DE"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="988.8" y="129.5" width="106.2" height="102.5" fill="#2B6CB0"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="988.8" y="44.3" width="106.2" height="85.2" fill="#14213D"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><text x="1041.9" y="36.3" text-anchor="middle" font-size="20" fill="#14213D">18,40</text><text x="1041.9" y="398" text-anchor="middle" font-size="20" fill="#4A5568">H = 90</text><rect x="1180.0" y="341.9" width="106.2" height="28.1" fill="#C9D3E0"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="1180.0" y="232.0" width="106.2" height="109.9" fill="#8FB8DE"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="1180.0" y="129.5" width="106.2" height="102.5" fill="#2B6CB0"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="1180.0" y="39.0" width="106.2" height="90.6" fill="#14213D"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><text x="1233.1" y="31.0" text-anchor="middle" font-size="20" fill="#14213D">18,70</text><text x="1233.1" y="398" text-anchor="middle" font-size="20" fill="#4A5568">H = 0</text><rect x="1331.3" y="341.9" width="106.2" height="28.1" fill="#C9D3E0"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="1331.3" y="232.0" width="106.2" height="109.9" fill="#8FB8DE"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="1331.3" y="129.5" width="106.2" height="102.5" fill="#2B6CB0"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><rect x="1331.3" y="39.0" width="106.2" height="90.6" fill="#14213D"><animate attributeName="opacity" from="0" to="1" dur="1s"/></rect><text x="1384.4" y="31.0" text-anchor="middle" font-size="20" fill="#14213D">18,70</text><text x="1384.4" y="398" text-anchor="middle" font-size="20" fill="#4A5568">H = 90</text><text x="281.2" y="432" text-anchor="middle" font-size="22" fill="#14213D">s = 1</text><text x="623.8" y="432" text-anchor="middle" font-size="22" fill="#14213D">s = 3</text><text x="966.2" y="432" text-anchor="middle" font-size="22" fill="#14213D">s = 6</text><text x="1308.8" y="432" text-anchor="middle" font-size="22" fill="#14213D">s = 12</text></svg></div>
+<p class="small rise" style="--i:4;">s = 1: 6,93 → 17,02 triệu cặp; nhóm 60–90 và trên 90 phút từ 0 lên 5,69 và 3,58 triệu. s = 3: +0,6%; s = 6: +3,2%; s = 12: không đổi (18,70 triệu).</p>
+<p class="pagenum">X1 (EXP-HB-014) pilot t = 7 · H = 0: P-20261201-s2 · H = 90: P-20261203-x1h90 · nhánh x1-horizon 621c91d · tính trên FitPrivate · đơn vị: triệu cặp (origin, destination)</p>
+<aside>Số cặp dưới 30 phút gần như không đổi, vì các path ngắn đã hoàn tất trong khung. Với s = 12 (07:00–19:00), mọi cặp đến được đã đến được trước 19:00, nên horizon không thêm gì.</aside>
+</section>
+<section id="x-pairs" class="foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BIỂU ĐỒ SỐ CẶP</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc biểu đồ số cặp stop có path</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Mỗi cặp cột là một độ dài khung s (bắt đầu 07:00): cột trái là kết quả hiện có (H = 0), cột phải là pilot H = 90. Chiều cao là tổng số cặp stop (origin, destination) có path, chia theo nhóm thời gian di chuyển.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Đơn vị trục đứng là triệu cặp. Màu từ nhạt đến đậm: dưới 30, 30–60, 60–90, trên 90 phút. Số trên đỉnh là tổng. Cột H = 0 của s = 1 chỉ có hai màu nhạt vì path dài hơn 60 phút bị loại.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Khung 07:00–08:00: H = 0 có 6,93 triệu cặp; H = 90 có 17,02 triệu, trong đó 9,27 triệu cặp có thời gian trên 60 phút. Khung 07:00–19:00: hai cột bằng nhau, 18,70 triệu.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Right-censoring làm khung 1 giờ mất khoảng 60% số cặp đến được. Từ s = 3, ảnh hưởng nhỏ (dưới 4%). Các so sánh theo s ở EXP-HB-011 với s = 1 là artefact của cách tính, không phải đặc điểm của mạng.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Khung 1 giờ: số cặp có path tăng 2,5 lần"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="conn1" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">CONNECTIVITY · KHUNG 07:00–08:00</p>
+<h2 class="rise" style="--i:1">Khi bỏ right-censoring, An Sương đứng đầu cả ở khung 1 giờ</h2>
+<div style="display:flex; gap:56px; align-items:flex-start;"><div class="rise" style="--i:2;"><table class="t sm" style="width:1000px;"><tr><th style="width:10%">Hạng</th><th style="width:45%">H = 0 (hiện có), %</th><th style="width:45%">H = 90, %</th></tr><tr><td>1</td><td><span>510 BV Q. Tân Bình 2,36</span></td><td><span>1239 BX An Sương 10,16</span></td></tr><tr><td>2</td><td><span>174 Dệt Thành Công 2,33</span></td><td><span>271 KCN Tân Bình 9,39</span></td></tr><tr><td>3</td><td><span>8 BX Chợ Lớn 2,28</span></td><td><span>174 Dệt Thành Công 9,30</span></td></tr><tr><td>4</td><td><span>271 KCN Tân Bình 2,21</span></td><td><span>510 BV Q. Tân Bình 8,53</span></td></tr><tr><td>5</td><td><span style="color:#C2560F">432 CV Văn Lang 2,00</span></td><td><span>1152 TTVH Quận 12 8,33</span></td></tr><tr><td>6</td><td><span style="color:#C2560F">434 Hùng Vương Plaza 1,89</span></td><td><span>169 Cầu Tham Lương 7,95</span></td></tr><tr><td>7</td><td><span style="color:#C2560F">433 BV Phạm Ngọc Thạch 1,82</span></td><td><span>8 BX Chợ Lớn 7,89</span></td></tr><tr><td>8</td><td><span style="color:#C2560F">436 BV Chợ Rẫy 1,79</span></td><td><span>1234 Ngã 3 Củ Cải 7,75</span></td></tr><tr><td>9</td><td><span style="color:#C2560F">437 BV Chợ Rẫy 1,75</span></td><td><span>273 Chùa Vĩnh Phước 7,37</span></td></tr><tr><td>10</td><td><span style="color:#C2560F">440 BV ĐH Y Dược 1,70</span></td><td><span style="color:#C2560F">1115 BX An Sương 6,71</span></td></tr></table></div><div class="rise" style="--i:3;"><table class="t sm" style="width:600px;"><tr><th style="width:62%">Stop</th><th style="width:38%">Hạng H = 0 → H = 90</th></tr><tr><td>1239 BX An Sương</td><td><b>17 → 1</b></td></tr><tr><td>1152 TTVH Quận 12</td><td>61 → 5</td></tr><tr><td>1393 Ngã tư Trung Chánh</td><td>115 → 18</td></tr><tr><td>510 BV Q. Tân Bình</td><td>1 → 4</td></tr><tr><td>8 BX Chợ Lớn</td><td>3 → 7</td></tr></table><p class="small" style="margin-top:18px; width:600px;">τ_b (U10) giữa H = 0 và H = 90: 0,800; Jaccard@10: 0,25 (4 stop chung). Station 100 m: nhóm An Sương hạng 1.</p></div></div>
+<p class="pagenum">X1 (EXP-HB-014) pilot t = 7 · H = 0: P-20261201-s2 · H = 90: P-20261203-x1h90 · nhánh x1-horizon 621c91d · tính trên FitPrivate · chữ cam: stop không có trong top-10 của khung 07:00–10:00 (H = 0)</p>
+<aside>Với H = 0, top-10 của khung 1 giờ toàn các stop trung tâm (Quận 5, Tân Bình) với tỉ lệ 1,7–2,4%: chỉ path ngắn được tính. Với H = 90, top-10 gần trùng top-10 của khung 3 giờ (chỉ 1115 thay 1160), tỉ lệ 6,7–10,2%.</aside>
+</section>
+<section id="x-conn1" class="foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BẢNG TOP-10 KHUNG 1 GIỜ</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc bảng top-10 của khung 07:00–08:00</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Bảng trái: top-10 connectivity của khung 07:00–08:00, cột giữa là kết quả hiện có (H = 0), cột phải là H = 90. Bảng phải: hạng của một số stop quan trọng trước và sau khi bỏ right-censoring.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Mỗi ô: stop ID, tên, connectivity (% cặp stop có path đi qua stop). Chữ cam: stop không thuộc top-10 của khung 3 giờ 07:00–10:00, tức là "đặc thù" của khung 1 giờ.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Hàng 1: H = 0 là 510 BV Q. Tân Bình với 2,36%; H = 90 là 1239 BX An Sương với 10,16%. Bảng phải: An Sương từ hạng 17 lên hạng 1; 1152 TTVH Quận 12 từ hạng 61 lên hạng 5.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Kết quả "s = 1 cho stop 510, s ≥ 3 cho An Sương" ở bộ slide trước là do right-censoring: path qua An Sương dài hơn 1 giờ nên bị loại. Giả thuyết H1.1 được ủng hộ.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "An Sương đứng đầu cả ở khung 1 giờ"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="seff" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HIỆU ỨNG ĐỘ DÀI KHUNG (H4.4 CỦA X4)</p>
+<h2 class="rise" style="--i:1">Khung 1 giờ trở nên giống khung 3 giờ khi có horizon</h2>
+<div class="legend"><div class="key"><div class="sw" style="background:#B8C1CC;"></div><p class="small">H = 0 (hiện có)</p></div><div class="key"><div class="sw" style="background:#2B6CB0;"></div><p class="small">H = 90</p></div></div>
+<div style="display:flex; gap:40px;"><div class="fade" style="--i:3;"><p class="small"><b>Kendall τ_b</b> (U10) với khung [7, 10]</p><svg aria-label="tau_b giữa khung s và khung 3 giờ" width="900" height="420" viewBox="0 0 900 420"><line x1="110" y1="364.0" x2="880" y2="364.0" stroke="#D5D9E0"/><text x="98" y="371.0" text-anchor="end" font-size="22" fill="#4A5568">0,00</text><line x1="110" y1="279.5" x2="880" y2="279.5" stroke="#D5D9E0"/><text x="98" y="286.5" text-anchor="end" font-size="22" fill="#4A5568">0,25</text><line x1="110" y1="195.0" x2="880" y2="195.0" stroke="#D5D9E0"/><text x="98" y="202.0" text-anchor="end" font-size="22" fill="#4A5568">0,50</text><line x1="110" y1="110.5" x2="880" y2="110.5" stroke="#D5D9E0"/><text x="98" y="117.5" text-anchor="end" font-size="22" fill="#4A5568">0,75</text><line x1="110" y1="26.0" x2="880" y2="26.0" stroke="#D5D9E0"/><text x="98" y="33.0" text-anchor="end" font-size="22" fill="#4A5568">1,00</text><rect x="151.3" y="96.0" width="84.0" height="268.0" fill="#B8C1CC" rx="3"><animate attributeName="height" from="0" to="268.0" dur="0.9s"/><animate attributeName="y" from="364.0" to="96.0" dur="0.9s"/></rect><text x="193.3" y="88.0" text-anchor="middle" font-size="19" fill="#14213D">0,79</text><rect x="241.3" y="32.4" width="84.0" height="331.6" fill="#2B6CB0" rx="3"><animate attributeName="height" from="0" to="331.6" dur="0.9s"/><animate attributeName="y" from="364.0" to="32.4" dur="0.9s"/></rect><text x="283.3" y="24.4" text-anchor="middle" font-size="19" fill="#14213D">0,98</text><text x="238.3" y="396" text-anchor="middle" font-size="22" fill="#4A5568">s = 1</text><rect x="408.0" y="29.7" width="84.0" height="334.3" fill="#B8C1CC" rx="3"><animate attributeName="height" from="0" to="334.3" dur="0.9s"/><animate attributeName="y" from="364.0" to="29.7" dur="0.9s"/></rect><text x="450.0" y="21.7" text-anchor="middle" font-size="19" fill="#14213D">0,99</text><rect x="498.0" y="38.8" width="84.0" height="325.2" fill="#2B6CB0" rx="3"><animate attributeName="height" from="0" to="325.2" dur="0.9s"/><animate attributeName="y" from="364.0" to="38.8" dur="0.9s"/></rect><text x="540.0" y="30.8" text-anchor="middle" font-size="19" fill="#14213D">0,96</text><text x="495.0" y="396" text-anchor="middle" font-size="22" fill="#4A5568">s = 6</text><rect x="664.7" y="41.2" width="84.0" height="322.8" fill="#B8C1CC" rx="3"><animate attributeName="height" from="0" to="322.8" dur="0.9s"/><animate attributeName="y" from="364.0" to="41.2" dur="0.9s"/></rect><text x="706.7" y="33.2" text-anchor="middle" font-size="19" fill="#14213D">0,95</text><rect x="754.7" y="40.9" width="84.0" height="323.1" fill="#2B6CB0" rx="3"><animate attributeName="height" from="0" to="323.1" dur="0.9s"/><animate attributeName="y" from="364.0" to="40.9" dur="0.9s"/></rect><text x="796.7" y="32.9" text-anchor="middle" font-size="19" fill="#14213D">0,96</text><text x="751.7" y="396" text-anchor="middle" font-size="22" fill="#4A5568">s = 12</text></svg></div><div class="fade" style="--i:4;"><p class="small"><b>Jaccard@10</b> với top-10 của khung [7, 10]</p><svg aria-label="Jaccard@10 giữa khung s và khung 3 giờ" width="720" height="420" viewBox="0 0 720 420"><line x1="110" y1="364.0" x2="700" y2="364.0" stroke="#D5D9E0"/><text x="98" y="371.0" text-anchor="end" font-size="22" fill="#4A5568">0,00</text><line x1="110" y1="279.5" x2="700" y2="279.5" stroke="#D5D9E0"/><text x="98" y="286.5" text-anchor="end" font-size="22" fill="#4A5568">0,25</text><line x1="110" y1="195.0" x2="700" y2="195.0" stroke="#D5D9E0"/><text x="98" y="202.0" text-anchor="end" font-size="22" fill="#4A5568">0,50</text><line x1="110" y1="110.5" x2="700" y2="110.5" stroke="#D5D9E0"/><text x="98" y="117.5" text-anchor="end" font-size="22" fill="#4A5568">0,75</text><line x1="110" y1="26.0" x2="700" y2="26.0" stroke="#D5D9E0"/><text x="98" y="33.0" text-anchor="end" font-size="22" fill="#4A5568">1,00</text><rect x="133.0" y="279.5" width="72.3" height="84.5" fill="#B8C1CC" rx="3"><animate attributeName="height" from="0" to="84.5" dur="0.9s"/><animate attributeName="y" from="364.0" to="279.5" dur="0.9s"/></rect><text x="169.2" y="271.5" text-anchor="middle" font-size="19" fill="#14213D">0,25</text><rect x="211.3" y="87.5" width="72.3" height="276.5" fill="#2B6CB0" rx="3"><animate attributeName="height" from="0" to="276.5" dur="0.9s"/><animate attributeName="y" from="364.0" to="87.5" dur="0.9s"/></rect><text x="247.5" y="79.5" text-anchor="middle" font-size="19" fill="#14213D">0,82</text><text x="208.3" y="396" text-anchor="middle" font-size="22" fill="#4A5568">s = 1</text><rect x="329.7" y="26.0" width="72.3" height="338.0" fill="#B8C1CC" rx="3"><animate attributeName="height" from="0" to="338.0" dur="0.9s"/><animate attributeName="y" from="364.0" to="26.0" dur="0.9s"/></rect><text x="365.8" y="18.0" text-anchor="middle" font-size="19" fill="#14213D">1,00</text><rect x="408.0" y="87.5" width="72.3" height="276.5" fill="#2B6CB0" rx="3"><animate attributeName="height" from="0" to="276.5" dur="0.9s"/><animate attributeName="y" from="364.0" to="87.5" dur="0.9s"/></rect><text x="444.2" y="79.5" text-anchor="middle" font-size="19" fill="#14213D">0,82</text><text x="405.0" y="396" text-anchor="middle" font-size="22" fill="#4A5568">s = 6</text><rect x="526.3" y="87.5" width="72.3" height="276.5" fill="#B8C1CC" rx="3"><animate attributeName="height" from="0" to="276.5" dur="0.9s"/><animate attributeName="y" from="364.0" to="87.5" dur="0.9s"/></rect><text x="562.5" y="79.5" text-anchor="middle" font-size="19" fill="#14213D">0,82</text><rect x="604.7" y="87.5" width="72.3" height="276.5" fill="#2B6CB0" rx="3"><animate attributeName="height" from="0" to="276.5" dur="0.9s"/><animate attributeName="y" from="364.0" to="87.5" dur="0.9s"/></rect><text x="640.8" y="79.5" text-anchor="middle" font-size="19" fill="#14213D">0,82</text><text x="601.7" y="396" text-anchor="middle" font-size="22" fill="#4A5568">s = 12</text></svg></div></div>
+<p class="pagenum">X1 (EXP-HB-014) pilot t = 7 · H = 0: P-20261201-s2 · H = 90: P-20261203-x1h90 · nhánh x1-horizon 621c91d · tính trên FitPrivate · so sánh khung [7, 7 + s] với [7, 10] trong cùng một H</p>
+<aside>Với H = 0, khung 1 giờ khác hẳn khung 3 giờ (τ_b 0,793, Jaccard@10 0,25). Với H = 90: τ_b 0,981, Jaccard@10 0,82, ngang mức của s = 6 và s = 12. Kết luận H4.4 của X4 ("chỉ s = 1 khác") là artefact của right-censoring.</aside>
+</section>
+<section id="x-seff" class="alt foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BIỂU ĐỒ HIỆU ỨNG s</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc biểu đồ hiệu ứng độ dài khung</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Hai biểu đồ so khung bắt đầu 07:00 có độ dài s (1, 6, 12 giờ) với khung 3 giờ 07:00–10:00. Cột xám: cả hai khung đều tính với H = 0; cột xanh: cả hai đều tính với H = 90.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Biểu đồ trái: Kendall τ_b trên 2.440 stop trong 10 km (thứ tự toàn bộ). Biểu đồ phải: Jaccard@10 (tỉ lệ trùng top-10). Cả hai: 1 là giống hoàn toàn.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Nhóm s = 1: τ_b tăng từ 0,79 lên 0,98; Jaccard@10 tăng từ 0,25 (4 stop chung) lên 0,82 (9 stop chung). Nhóm s = 6 và s = 12 gần như không đổi.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Khi mọi khung được phép đến nơi thêm 90 phút, độ dài khung gần như không ảnh hưởng xếp hạng ban ngày. Mạng có một cấu trúc xếp hạng ổn định; khác biệt theo s trước đây đến từ cách cắt thời gian.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Khung 1 giờ trở nên giống khung 3 giờ"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="same" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">H = 0 SO VỚI H = 90, CÙNG KHUNG</p>
+<h2 class="rise" style="--i:1">Ảnh hưởng của horizon giảm nhanh khi khung dài ra</h2>
+<table class="t sm" style="width:1664px;"><tr><th style="width:18%">Khung</th><th style="width:9%">τ_b U10</th><th style="width:11%">Jaccard@10</th><th style="width:8%">RBO</th><th style="width:15%">Số cặp có path</th><th style="width:14%">Median đích 60–90 phút</th><th style="width:13%">Median đích > 90 phút</th><th style="width:12%">Top-10 mean</th></tr><tr><td>07:00–08:00 (s = 1)</td><td>0,800</td><td><b>0,25</b></td><td>0,393</td><td>6,93 → 17,02 tr</td><td>0 → 1.236</td><td>0 → 438</td><td>2,01% → 8,34%</td></tr><tr><td>07:00–10:00 (s = 3)</td><td>0,995</td><td>1,00</td><td>0,994</td><td>17,64 → 17,75 tr</td><td>1.255 → 1.255</td><td>489 → 500,5</td><td>9,01% → 9,17%</td></tr><tr><td>07:00–13:00 (s = 6)</td><td>0,970</td><td>0,82</td><td>0,959</td><td>17,83 → 18,40 tr</td><td>1.255 → 1.255</td><td>511 → 554</td><td>9,21% → 9,39%</td></tr><tr><td>07:00–19:00 (s = 12)</td><td>1,000</td><td>1,00</td><td>1,000</td><td>18,70 → 18,70 tr</td><td>1.255 → 1.255</td><td>554 → 554</td><td>9,66% → 9,66%</td></tr></table><p class="small rise" style="--i:3;">Median số đích trong 30 phút không đổi (501) ở mọi khung; median 30–60 phút ở s = 1 tăng 1.764 → 1.981 (+12%). Topological: với s = 1, τ_b 0,497 → 0,560 và Jaccard@10 0,18 → 0,43; với s ≥ 3 không đổi, nên kết luận C2 không bị ảnh hưởng.</p>
+<p class="pagenum">X1 (EXP-HB-014) pilot t = 7 · H = 0: P-20261201-s2 · H = 90: P-20261203-x1h90 · nhánh x1-horizon 621c91d · tính trên FitPrivate</p>
+<aside>Median tính trên 2.440 stop trong 10 km. s = 6 có Jaccard@10 0,82 vì 1231 (Ngã 3 Bùi Môn, chiều kia) thay 1160 ở hạng 10, chênh 0,1 điểm phần trăm.</aside>
+</section>
+<section id="x-same" class="foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BẢNG CÙNG KHUNG</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc bảng H = 0 so với H = 90</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Mỗi hàng là một khung bắt đầu 07:00. Các cột so kết quả của cùng khung giữa H = 0 (hiện có) và H = 90: độ giống của xếp hạng (τ_b, Jaccard@10, RBO) và các số đo accessibility, connectivity (dạng trước → sau).</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">τ_b, Jaccard@10, RBO bằng 1 là giống hoàn toàn. "Median đích 60–90 phút": số stop mà một stop điển hình trong 10 km đến được với thời gian 60–90 phút. "Top-10 mean": connectivity trung bình của 10 stop đứng đầu.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Hàng s = 1: Jaccard@10 = 0,25 (chỉ 4 stop chung), số cặp có path từ 6,93 lên 17,02 triệu. Hàng s = 12: mọi cột bằng nhau, horizon không thay đổi gì.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Ảnh hưởng của horizon giảm nhanh theo s: lớn ở 1 giờ, nhỏ ở 3 giờ (cấu hình HB2022), gần 0 từ 12 giờ. Kết quả của HB2022 với khung 3 giờ không bị right-censoring làm sai lệch đáng kể.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Ảnh hưởng của horizon giảm nhanh khi khung dài ra"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="cost" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">CHI PHÍ CỦA HORIZON</p>
+<h2 class="rise" style="--i:1">Horizon làm S3 chậm hơn nhiều ở khung ngắn, gần như không đổi ở khung dài</h2>
+<div class="legend"><div class="key"><div class="sw" style="background:#B8C1CC;"></div><p class="small">S3 wall, H = 0</p></div><div class="key"><div class="sw" style="background:#C2560F;"></div><p class="small">S3 wall, H = 90</p></div></div>
+<div style="display:flex; gap:48px; align-items:flex-start;"><div class="fade" style="--i:3;"><svg aria-label="Thời gian S3 H = 0 và H = 90" width="1000" height="420" viewBox="0 0 1000 420"><line x1="110" y1="364.0" x2="980" y2="364.0" stroke="#D5D9E0"/><text x="98" y="371.0" text-anchor="end" font-size="22" fill="#4A5568">0 s</text><line x1="110" y1="299.0" x2="980" y2="299.0" stroke="#D5D9E0"/><text x="98" y="306.0" text-anchor="end" font-size="22" fill="#4A5568">50 s</text><line x1="110" y1="234.0" x2="980" y2="234.0" stroke="#D5D9E0"/><text x="98" y="241.0" text-anchor="end" font-size="22" fill="#4A5568">100 s</text><line x1="110" y1="169.0" x2="980" y2="169.0" stroke="#D5D9E0"/><text x="98" y="176.0" text-anchor="end" font-size="22" fill="#4A5568">150 s</text><line x1="110" y1="104.0" x2="980" y2="104.0" stroke="#D5D9E0"/><text x="98" y="111.0" text-anchor="end" font-size="22" fill="#4A5568">200 s</text><line x1="110" y1="39.0" x2="980" y2="39.0" stroke="#D5D9E0"/><text x="98" y="46.0" text-anchor="end" font-size="22" fill="#4A5568">250 s</text><rect x="133.0" y="342.0" width="82.8" height="22.0" fill="#B8C1CC" rx="3"><animate attributeName="height" from="0" to="22.0" dur="0.9s"/><animate attributeName="y" from="364.0" to="342.0" dur="0.9s"/></rect><text x="174.4" y="334.0" text-anchor="middle" font-size="19" fill="#14213D">16,9</text><rect x="221.8" y="311.4" width="82.8" height="52.6" fill="#C2560F" rx="3"><animate attributeName="height" from="0" to="52.6" dur="0.9s"/><animate attributeName="y" from="364.0" to="311.4" dur="0.9s"/></rect><text x="263.1" y="303.4" text-anchor="middle" font-size="19" fill="#14213D">40,5</text><text x="218.8" y="396" text-anchor="middle" font-size="22" fill="#4A5568">s = 1</text><rect x="350.5" y="298.1" width="82.8" height="65.9" fill="#B8C1CC" rx="3"><animate attributeName="height" from="0" to="65.9" dur="0.9s"/><animate attributeName="y" from="364.0" to="298.1" dur="0.9s"/></rect><text x="391.9" y="290.1" text-anchor="middle" font-size="19" fill="#14213D">50,7</text><rect x="439.2" y="265.1" width="82.8" height="98.9" fill="#C2560F" rx="3"><animate attributeName="height" from="0" to="98.9" dur="0.9s"/><animate attributeName="y" from="364.0" to="265.1" dur="0.9s"/></rect><text x="480.6" y="257.1" text-anchor="middle" font-size="19" fill="#14213D">76,1</text><text x="436.2" y="396" text-anchor="middle" font-size="22" fill="#4A5568">s = 3</text><rect x="568.0" y="217.2" width="82.8" height="146.8" fill="#B8C1CC" rx="3"><animate attributeName="height" from="0" to="146.8" dur="0.9s"/><animate attributeName="y" from="364.0" to="217.2" dur="0.9s"/></rect><text x="609.4" y="209.2" text-anchor="middle" font-size="19" fill="#14213D">112,9</text><rect x="656.8" y="183.9" width="82.8" height="180.1" fill="#C2560F" rx="3"><animate attributeName="height" from="0" to="180.1" dur="0.9s"/><animate attributeName="y" from="364.0" to="183.9" dur="0.9s"/></rect><text x="698.1" y="175.9" text-anchor="middle" font-size="19" fill="#14213D">138,5</text><text x="653.8" y="396" text-anchor="middle" font-size="22" fill="#4A5568">s = 6</text><rect x="785.5" y="48.0" width="82.8" height="316.0" fill="#B8C1CC" rx="3"><animate attributeName="height" from="0" to="316.0" dur="0.9s"/><animate attributeName="y" from="364.0" to="48.0" dur="0.9s"/></rect><text x="826.9" y="40.0" text-anchor="middle" font-size="19" fill="#14213D">243,1</text><rect x="874.2" y="48.9" width="82.8" height="315.1" fill="#C2560F" rx="3"><animate attributeName="height" from="0" to="315.1" dur="0.9s"/><animate attributeName="y" from="364.0" to="48.9" dur="0.9s"/></rect><text x="915.6" y="40.9" text-anchor="middle" font-size="19" fill="#14213D">242,4</text><text x="871.2" y="396" text-anchor="middle" font-size="22" fill="#4A5568">s = 12</text></svg></div><div class="rise" style="--i:4;"><table class="t sm" style="width:600px;"><tr><th style="width:22%">Khung</th><th style="width:44%">Số cạnh<span class="vi">H = 0 → H = 90</span></th><th style="width:34%">Busy (s)<span class="vi">H = 0 → H = 90</span></th></tr><tr><td>s = 1</td><td>4,70 → 13,31 tr (× 2,8)</td><td>513 → 1.314</td></tr><tr><td>s = 3</td><td>15,93 → 23,95 tr</td><td>1.628 → 2.465</td></tr><tr><td>s = 6</td><td>32,04 → 38,75 tr</td><td>3.602 → 4.461</td></tr><tr><td>s = 12</td><td>63,82 → 66,79 tr</td><td>7.654 → 7.768</td></tr></table></div></div>
+<p class="small rise" style="--i:5;">S3 khung 1 giờ: 16,9 → 40,5 s (× 2,4); khung 3 giờ: 50,7 → 76,1 s (+ 50%); khung 12 giờ: không đổi. Số lần tìm không đổi; tăng là do mỗi lần tìm duyệt thêm transfer edge trong 90 phút sau khung.</p>
+<p class="pagenum">X1 (EXP-HB-014) pilot t = 7 · H = 0: P-20261201-s2 · H = 90: P-20261203-x1h90 · nhánh x1-horizon 621c91d · tính trên FitPrivate</p>
+<aside>Chi phí phù hợp mô hình co giãn của X5: thời gian tỉ lệ với số nút được duyệt (s = 1: 0,53 → 2,16 tỉ nút). Ước lượng cho 140 khung với H = 90: S3 tăng khoảng 20% (suy luận từ 4 khung; khung đêm chưa đo).</aside>
+</section>
+<section id="x-cost" class="alt foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">HƯỚNG DẪN ĐỌC · BIỂU ĐỒ CHI PHÍ</p>
+<h2 class="rise" style="--i:1">Hướng dẫn đọc biểu đồ chi phí của horizon</h2>
+<div class="cards">
+<div class="card rise" style="--i:2"><p class="kicker">Nội dung</p><p class="txt">Mỗi cặp cột là thời gian chờ thực tế (wall) của bước tìm path S3 cho một khung bắt đầu 07:00, trước (xám) và sau (cam) khi thêm horizon 90 phút. Bảng bên phải: số cạnh của đồ thị khung và tổng thời gian làm việc của worker.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">Quy ước đọc</p><p class="txt">Trục đứng: giây. Số cạnh tính bằng triệu; "× 2,8" là số lần tăng. Busy là tổng thời gian 40 worker làm việc, không phụ thuộc số worker.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Ví dụ minh hoạ</p><p class="txt">Khung 07:00–08:00: đồ thị từ 4,70 lên 13,31 triệu cạnh (thêm transfer edge đến 09:30); S3 từ 16,9 lên 40,5 s. Khung 07:00–19:00: chỉ thêm 3 triệu cạnh, S3 gần như không đổi.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">Nhận xét</p><p class="txt">Horizon cố định 90 phút là tương đối lớn với khung ngắn và nhỏ với khung dài, nên chi phí tăng chủ yếu ở khung ngắn. Chạy full 140 khung vẫn khả thi về thời gian.</p></div>
+</div>
+<p class="pagenum">Hướng dẫn đọc trang "Horizon làm S3 chậm hơn ở khung ngắn"</p>
+<aside>Trang hướng dẫn đọc cho trang trước.</aside>
+</section>
+<section id="gate" class="foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">TIÊU CHÍ QUYẾT ĐỊNH</p>
+<h2 class="rise" style="--i:1">Tiêu chí (a) đạt: đề xuất chạy lại 140 khung với H = 90</h2>
+<table class="t sm" style="width:1664px;"><tr><th style="width:44%">Tiêu chí (plan §6)</th><th style="width:12%">Ngưỡng</th><th style="width:30%">Giá trị pilot</th><th style="width:14%">Đạt</th></tr><tr><td>(a) Jaccard@10 giữa H = 0 và H = 90, s = 1</td><td>< 0,67</td><td><b>0,25</b></td><td><b>có</b></td></tr><tr><td>(a) hạng của 1239 đổi, s = 1</td><td>≥ 5</td><td><b>16</b> (17 → 1)</td><td><b>có</b></td></tr><tr><td>(b) median PD của một nhóm thời gian đổi, s = 1</td><td>> 10%</td><td>30–60 phút +12%; 60–90 và > 90 phút từ 0</td><td>có</td></tr><tr><td>(b) median PD của một nhóm thời gian đổi, s = 3</td><td>> 10%</td><td>> 90 phút +2,4%</td><td>không</td></tr></table><div class="cards">
+<div class="card rise" style="--i:3"><p class="kicker">Đề xuất</p><p class="txt">Chạy full 140 khung với H = 90 vào RUN_ID mới (ví dụ P-2026MMDD-x1h90-full), dùng lại S1; rồi chạy lại X4 trên run đó để so với X4 hiện có. Thời gian: khoảng 12–13 giờ nếu giữ S5 (ước lượng).</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">Lựa chọn thêm</p><p class="txt">H = 120 chỉ cho s ∈ {1, 2} để kiểm độ nhạy theo H (khoảng 15 phút); với s ≥ 3 kết quả đã gần không đổi giữa H = 0 và H = 90. Cần Thanh quyết định trước khi chạy.</p></div>
+</div>
+<p class="pagenum">X1 (EXP-HB-014) pilot t = 7 · H = 0: P-20261201-s2 · H = 90: P-20261203-x1h90 · nhánh x1-horizon 621c91d · tính trên FitPrivate</p>
+<aside>Pilot chỉ có t = 7. Khung đêm và khung chuyển tiếp chưa đo; full run sẽ cho biết horizon thay đổi kết quả ở các khung đó thế nào (ví dụ khung 21:00–22:00 có thể được đến nơi tới 23:30, khi gần như không còn chuyến).</aside>
+</section>
+<section id="findings" class="foot explain" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">KẾT LUẬN</p>
+<h2 class="rise" style="--i:1">Năm kết luận của pilot X1</h2>
+<div class="cards" style="grid-template-columns:1fr 1fr 1fr;">
+<div class="card rise" style="--i:2"><p class="kicker">1. Code an toàn</p><p class="txt">Code X1 với H = 0 cho kết quả trùng bit với P-20261201-s2: 5.230 mục, 0 khác biệt. Các thí nghiệm trước không bị ảnh hưởng.</p></div>
+<div class="card rise" style="--i:3"><p class="kicker">2. Right-censoring là thật</p><p class="txt">Ở khung 1 giờ, 60% số cặp đến được bị loại; nhóm 60–90 và trên 90 phút rỗng. Với khung 3 giờ, ảnh hưởng dưới 1%.</p></div>
+<div class="card rise" style="--i:4"><p class="kicker">3. Giả thuyết H1.1 được ủng hộ</p><p class="txt">An Sương hạng 17 → 1 ở khung 07:00–08:00; top-10 khung 1 giờ trùng top-10 khung 3 giờ 9/10. Kết luận "stop quan trọng nhất phụ thuộc s" của các bộ slide trước cần sửa.</p></div>
+<div class="card rise" style="--i:5"><p class="kicker">4. Kết quả HB2022 bền</p><p class="txt">Khung 3 giờ của HB2022 gần như không đổi (τ_b 0,995); C2 (topological lệch) không đổi với s ≥ 3.</p></div>
+<div class="card rise" style="--i:6"><p class="kicker">5. Chi phí chấp nhận được</p><p class="txt">S3 × 2,4 ở khung 1 giờ, + 50% ở khung 3 giờ, không đổi ở khung 12 giờ; chạy full khả thi.</p></div>
+<div class="card rise" style="--i:7"><p class="kicker">Bước tiếp theo</p><p class="txt">Chờ Thanh quyết định: full H = 90 (140 khung), rồi X4 trên run mới; tuỳ chọn H = 120 cho s ∈ {1, 2}.</p></div>
+</div>
+<p class="pagenum">X1 (EXP-HB-014) pilot t = 7 · H = 0: P-20261201-s2 · H = 90: P-20261203-x1h90 · nhánh x1-horizon 621c91d · tính trên FitPrivate</p>
+<aside>Kết luận 1, 2, 4, 5 là số đo trên 4 khung; 3 là kiểm định giả thuyết H1.1 trên 1 khung (t = 7, s = 1), cần full run để tổng quát hoá.</aside>
+</section>
+<!-- rq-slides 2026-12-05 -->
+<section id="rqans" class="alt foot" data-transition="fade">
+<p class="eyebrow rise" style="--i:0">KẾT QUẢ CỦA CÂU HỎI NGHIÊN CỨU · X1 PILOT (EXP-HB-014)</p>
+<h2 class="rise" style="--i:1">Pilot ủng hộ cả ba giả thuyết; full run xác nhận trên 140 khung</h2>
+<table class="t sm rise" style="--i:2; width:1664px;"><tr><th style="width:8%">ID<span class="vi">mã</span></th><th style="width:44%">Evidence<span class="vi">số đo</span></th><th style="width:16%">Verdict<span class="vi">kết luận</span></th><th style="width:32%">Later update<span class="vi">cập nhật sau</span></th></tr><tr><td>H1.0</td><td>0 khác biệt trên 5.230 mục</td><td><b>đạt</b></td><td>giữ: 4 khung pilot trùng sha256 với full run</td></tr><tr><td>H1.1</td><td>07:00–08:00: số cặp 6,93 → 17,02 triệu; nhóm 60–90 và > 90 phút từ 0 lên 5,69 và 3,58 triệu; 1239 hạng 17 → 1; Jaccard@10 0,25</td><td><b>ủng hộ</b></td><td>full run (2026-12-03): 1239 hạng 1 ở 12 / 12 khung 1 giờ 06:00–18:00</td></tr><tr><td>H1.2</td><td>07:00–19:00: τ_b 1,000, Jaccard@10 1,00, số cặp 18,70 triệu ở cả hai</td><td><b>ủng hộ</b></td><td>full run: mọi khung s ≥ 8 có τ_b ≥ 0,973</td></tr></table>
+<p class="body rise" style="--i:4; width:1664px;"><b>Trả lời.</b> Trên 4 khung bắt đầu 07:00, right-censoring giải thích việc An Sương không đứng đầu ở khung 1 giờ; khung 3 giờ (τ_b 0,995) và khung 12 giờ gần như không đổi. Tiêu chí (a) của plan đạt, nên full run 140 khung với H = 90 được chạy.</p>
+<p class="pagenum">P-20261201-s2 (H = 0), P-20261203-x1h90 (pilot H = 90) · cột cập nhật lấy từ P-20261203-x1h90-full · trang thêm ngày 2026-12-05</p>
+<aside>Cột "cập nhật sau" ghi kết quả của full run, chạy sau khi deck này được làm.</aside>
+</section>
+
+</div></div>
+<div id="notes"></div>
+<div id="bar"></div>
+<div id="ctrl"><span id="cnt"></span><button id="bPrev">&#8592;</button><button id="bNext">&#8594;</button><button id="bNotes">Ghi chú (N)</button><button id="bFs">Toàn màn hình (F)</button></div>
+<script>
+(function () {
+  const stage = document.getElementById('stage');
+  const S = Array.from(stage.querySelectorAll(':scope > section'));
+  let cur = 0;
+  function fit() { const k = Math.min(innerWidth / 1920, innerHeight / 1080); stage.style.transform = 'scale(' + k + ')'; }
+  function show(i) {
+    i = Math.max(0, Math.min(S.length - 1, i));
+    S[cur].classList.remove('active');
+    cur = i;
+    const s = S[cur];
+    void s.offsetWidth;
+    s.classList.add('active');
+    s.querySelectorAll('svg').forEach(g => { try { g.setCurrentTime(0); } catch (e) {} });
+    document.getElementById('cnt').textContent = (cur + 1) + ' / ' + S.length;
+    document.getElementById('bar').style.width = ((cur + 1) / S.length * 100) + '%';
+    const a = s.querySelector(':scope > aside');
+    document.getElementById('notes').textContent = a ? a.textContent.trim() : '(không có ghi chú)';
+    history.replaceState(null, '', '#' + (cur + 1));
+  }
+  const next = () => show(cur + 1), prev = () => show(cur - 1);
+  const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+  addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(S.length - 1);
+    else if (e.key === 'n' || e.key === 'N') document.getElementById('notes').classList.toggle('show');
+    else if (e.key === 'f' || e.key === 'F') fs();
+  });
+
+  document.getElementById('bPrev').onclick = prev;
+  document.getElementById('bNext').onclick = next;
+  document.getElementById('bNotes').onclick = () => document.getElementById('notes').classList.toggle('show');
+  document.getElementById('bFs').onclick = fs;
+  addEventListener('resize', fit);
+  fit();
+  const h = parseInt(location.hash.slice(1), 10);
+  S[0].classList.add('active');
+  show(isNaN(h) ? 0 : h - 1);
+})();
+</script>
+</body>
+</html>
