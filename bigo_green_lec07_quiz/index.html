@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lecture 07 – Xử lý chuỗi</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315803d'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='24' font-weight='700' fill='%23fff' text-anchor='middle'%3EHTT%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#15803d; --g-dark:#14532d; --g-mid:#16a34a; --g-soft:#dcfce7; --g-50:#f0fdf4; --g-line:#bbf7d0;
+  --text:#1c2b22; --muted:#5b6b61; --line:#e3ebe5; --bg:#f7faf8; --card:#ffffff; --code:#f6fbf7;
+  --mono:"JetBrains Mono",Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Be Vietnam Pro",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
+header.top{background:var(--g);color:#fff;padding:28px 16px 24px}
+header.top .wrap{padding-bottom:0}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+h1{font-size:30px;font-weight:800;margin:4px 0 6px}
+.sub{font-size:15px;opacity:.92}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.prog{flex:1;min-width:160px;height:10px;background:var(--g-soft);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--g);transition:width .3s}
+.stat{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.stat b{color:var(--g-dark)}
+.btn{font:inherit;font-weight:700;font-size:14px;border-radius:10px;padding:9px 16px;cursor:pointer;border:1.5px solid var(--g);background:var(--g);color:#fff;transition:background .15s}
+.btn:hover{background:var(--g-dark);border-color:var(--g-dark)}
+.btn.ghost{background:#fff;color:var(--g)}
+.btn.ghost:hover{background:var(--g-50)}
+.btn:disabled{opacity:.45;cursor:default}
+.intro{margin:22px 0 8px;padding:14px 16px;background:var(--g-50);border:1px solid var(--g-line);border-radius:12px;font-size:14.5px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;margin-top:18px}
+.q.ok{border-color:var(--g);box-shadow:0 0 0 2px var(--g-soft)}
+.qh{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.qn{background:var(--g);color:#fff;font-weight:800;font-size:13px;padding:3px 11px;border-radius:99px}
+.tag{font-size:12px;font-weight:700;color:var(--g-dark);background:var(--g-soft);padding:3px 9px;border-radius:6px}
+.res{margin-left:auto;font-size:13px;font-weight:700}
+.res.good{color:var(--g)} .res.bad{color:var(--text)}
+.qt{font-size:16px;font-weight:600}
+.opt code{white-space:pre-wrap;overflow-wrap:anywhere}
+.qt code,.opt code,.exp code{font-family:var(--mono);font-size:.9em;background:var(--g-50);border:1px solid var(--g-line);padding:0 5px;border-radius:5px}
+pre{font-family:var(--mono);font-size:13.5px;line-height:1.6;background:var(--code);border:1px solid var(--g-line);border-left:4px solid var(--g);border-radius:10px;padding:12px 14px;margin:12px 0 4px;overflow-x:auto;white-space:pre}
+pre .lbl{display:block;font-family:"Be Vietnam Pro",sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.k{color:var(--g-dark);font-weight:600}.s{color:var(--g-mid)}.n{color:var(--g)}.c{color:#8a9a90;font-style:italic}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 8px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--g-line);background:var(--g-50)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.box{flex:none;width:22px;height:22px;border:2px solid #b7c6bc;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--muted);margin-top:1px}
+.opt.sel{border-color:var(--g);background:var(--g-50)}
+.opt.sel .box{background:var(--g);border-color:var(--g);color:#fff}
+.otext{flex:1;min-width:0;font-size:15px}
+.otext pre{margin:6px 0 0;font-size:13px;padding:8px 10px;border-left-width:3px}
+.mark{flex:none;font-weight:800;font-size:13px;white-space:nowrap;margin-top:2px}
+.q.done .opt{cursor:default}
+.q.done .opt:hover{background:#fff;border-color:var(--line)}
+.q.done .opt.right{border-color:var(--g);background:var(--g-50)}
+.q.done .opt.right .mark{color:var(--g)}
+.q.done .opt.wrong{border-color:#6b7280;border-style:dashed;background:#fafafa}
+.q.done .opt.wrong .mark{color:#4b5563}
+.q.done .opt.miss{border-color:var(--g);border-style:dashed}
+.q.done .opt.miss .mark{color:var(--g)}
+.acts{display:flex;gap:10px;margin-top:14px}
+.exp{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--g-50);border:1px solid var(--g-line);font-size:14.5px}
+.exp b{color:var(--g-dark)}
+.q.done .exp{display:block}
+.summary{display:none;margin-top:26px;padding:24px;text-align:center;background:#fff;border:2px solid var(--g);border-radius:14px}
+.summary.show{display:block}
+.summary .big{font-size:46px;font-weight:800;color:var(--g)}
+.summary p{color:var(--muted);margin:4px 0 14px}
+@media (max-width:560px){h1{font-size:24px}.q{padding:16px 14px}pre{font-size:12.5px}}
+/* gate */
+body.locked .top,body.locked .bar,body.locked main{display:none}
+body:not(.locked) .gate{display:none}
+.gate{min-height:100vh;display:grid;place-items:center;padding:16px}
+.gcard{background:#fff;border:1px solid var(--line);border-top:6px solid var(--g);border-radius:16px;padding:30px 24px 26px;max-width:440px;width:100%;text-align:center}
+.gcard .eyebrow{color:var(--g)}
+.gcard h2{font-size:22px;font-weight:800;margin:6px 0 4px}
+.gcard p{color:var(--muted);font-size:14.5px}
+.digits{display:flex;gap:8px;justify-content:center;margin:20px 0 10px}
+.digits input{width:46px;height:56px;font:700 24px var(--mono);text-align:center;color:var(--g-dark);border:2px solid var(--line);border-radius:10px;background:var(--g-50);outline:none}
+.digits input:focus{border-color:var(--g);background:#fff}
+.gerr{min-height:22px;font-size:14px;font-weight:600;color:#374151;margin-bottom:8px}
+.gcard .btn{width:100%;padding:12px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+@media (max-width:400px){.digits{gap:6px}.digits input{width:40px;height:50px;font-size:21px}}
+/* scoring */
+.tries{font-size:12.5px;font-weight:600;color:var(--muted)}
+.res.pts{font-size:12.5px;font-weight:800;color:#fff;background:var(--g);padding:3px 10px;border-radius:6px}
+.res.pts.zero{background:#6b7280}
+.msg{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;font-size:14px;background:#f5f6f5;border:1px dashed #9ca3af}
+.msg.show{display:block}
+.msg.good{background:var(--g-50);border:1px solid var(--g-line);color:var(--g-dark)}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rules span{background:#fff;border:1px solid var(--g-line);border-radius:8px;padding:4px 10px;font-size:13px}
+.rules b{color:var(--g)}
+.brk{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 16px}
+.brk span{background:var(--g-50);border:1px solid var(--g-line);border-radius:8px;padding:4px 10px;font-size:13.5px}
+/* logo (không phải link: bấm vào không điều hướng) */
+.logo{flex:none;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:12px;font-weight:800;font-size:17px;letter-spacing:.03em;line-height:1;user-select:none;-webkit-user-select:none;cursor:default}
+.logo.on-green{background:#fff;color:var(--g);border:2px solid #fff}
+.logo.on-white{background:var(--g);color:#fff;margin:0 auto 12px}
+.brand{display:flex;align-items:center;gap:16px}
+.brand > div{min-width:0}
+@media (max-width:560px){.logo{width:44px;height:44px;font-size:15px}}
+/* rời tab */
+.stat .pen{color:#374151;font-weight:700}
+.leave{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;width:calc(100% - 32px);max-width:520px;background:#fff;border:1.5px solid #6b7280;border-left:6px solid #374151;border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.leave.show{display:flex;gap:12px;align-items:flex-start}
+.leave div{flex:1}
+.leave button{flex:none;font:inherit;font-weight:700;font-size:13px;border:1.5px solid var(--g);color:var(--g);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+</style>
+</head>
+<body class="locked">
+<div class="gate">
+  <div class="gcard">
+    <div class="logo on-white" role="img" aria-label="HTT">HTT</div>
+    <div class="eyebrow">Big-O Coding · Green · Lecture 07</div>
+    <h2>Nhập mã để vào bài</h2>
+    <p>Mã gồm 6 chữ số do giảng viên cung cấp.</p>
+    <div class="digits">
+      <input inputmode="numeric" maxlength="1" aria-label="Chữ số 1"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 2"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 3"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 4"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 5"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 6">
+    </div>
+    <div class="gerr" id="gErr"></div>
+    <button class="btn" id="gGo">Vào làm bài</button>
+  </div>
+</div>
+
+<header class="top"><div class="wrap brand">
+  <div class="logo on-green" role="img" aria-label="HTT">HTT</div>
+  <div>
+  <div class="eyebrow">Big-O Coding · Green · Lecture 07</div>
+  <h1>Ôn tập xử lý chuỗi</h1>
+  <div class="sub">Ký tự và chuỗi trong C++, Java và Python</div>
+  </div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <div class="prog"><i id="progFill"></i></div>
+  <div class="stat">Hoàn thành <b id="sDone">0</b>/<span class="sTotal"></span> · Điểm <b id="sScore">0</b>/<span class="sMax"></span> · Rời tab <b id="sLeave">0</b><span class="pen" id="sPen"></span></div>
+  <button class="btn ghost" id="resetAll">Làm lại</button>
+</div></div>
+
+<main class="wrap">
+  <div class="intro">Mỗi câu có <b>từ 1 đến 4 đáp án đúng</b>. Chọn <b>tất cả</b> đáp án đúng rồi bấm <b>Kiểm tra</b> (chọn đủ, không thừa). Làm sai thì có thể thử lại, nhưng điểm giảm dần theo số lần thử:
+    <div class="rules"><span>Đúng lần 1: <b>10đ</b></span><span>Lần 2: <b>6đ</b></span><span>Lần 3: <b>3đ</b></span><span>Từ lần 4: <b>1đ</b></span><span>Xem đáp án: <b>0đ</b></span></div>
+    <div style="margin-top:10px">Trang có <b>đếm số lần rời khỏi tab</b> (chuyển tab, thu nhỏ trình duyệt…) trong lúc làm bài: <span id="leaveRule"></span></div>
+    <div style="margin-top:8px;font-size:13px;color:var(--muted)">Tiến độ và điểm được lưu trên trình duyệt này.</div>
+  </div>
+  <div id="quiz"></div>
+  <div class="summary" id="summary">
+    <div class="big" id="sumScore"></div>
+    <p id="sumMsg"></p>
+    <div class="brk" id="sumBreak"></div>
+    <button class="btn" id="resetAll2">Làm lại từ đầu</button>
+  </div>
+</main>
+<div class="leave" id="leaveBox" role="alert"><div id="leaveMsg"></div><button id="leaveOk">Đã hiểu</button></div>
+
+<script>
+const Q = [
+ {
+  "tag": "Python",
+  "q": "Biểu thức nào mô tả đúng ký tự lấy từ chuỗi?",
+  "code": {
+   "src": "s = \"G7\"\nch = s[1]",
+   "lang": "py"
+  },
+  "opts": [
+   "<code>len(ch) == 1<\/code>",
+   "<code>ch == 7<\/code>",
+   "<code>type(ch) == str<\/code>",
+   "<code>ch == &quot;7&quot;<\/code>"
+  ],
+  "ans": [
+   0,
+   2,
+   3
+  ],
+  "exp": "Khi lấy một phần tử của chuỗi Python, kết quả vẫn là chuỗi có độ dài 1. Chữ số trong chuỗi khác giá trị số nguyên."
+ },
+ {
+  "tag": "C++",
+  "q": "Giá trị nào của hai biến phù hợp với cách đọc dữ liệu dưới đây?",
+  "code": {
+   "src": "istringstream in(\"Le Minh Anh\");\nstring first, rest;\nin >> first;\ngetline(in, rest);",
+   "lang": "cpp"
+  },
+  "opts": [
+   "<code>rest == &quot;Minh Anh&quot;<\/code>",
+   "<code>first == &quot;Le&quot;<\/code>",
+   "<code>rest == &quot; Minh Anh&quot;<\/code>",
+   "<code>rest == &quot;&quot;<\/code>"
+  ],
+  "ans": [
+   1,
+   2
+  ],
+  "exp": "Phép đọc theo từ dừng ngay trước dấu cách. getline đọc phần còn lại của dòng, kể cả dấu cách đầu tiên."
+ },
+ {
+  "tag": "Java",
+  "q": "Sau khi đọc số rồi đọc hai lần theo dòng, biểu thức nào đúng?",
+  "code": {
+   "src": "Scanner sc = new Scanner(\"7\\nGreen Team\\n\");\nint n = sc.nextInt();\nString a = sc.nextLine();\nString b = sc.nextLine();",
+   "lang": "java"
+  },
+  "opts": [
+   "<code>b.equals(&quot;Green&quot;)<\/code>",
+   "<code>b.equals(&quot;Green Team&quot;)<\/code>",
+   "<code>a.length() == 0<\/code>",
+   "<code>a.equals(&quot;Green Team&quot;)<\/code>"
+  ],
+  "ans": [
+   1,
+   2
+  ],
+  "exp": "nextInt() để lại dấu xuống dòng ngay sau số 7. Lần gọi nextLine() thứ nhất đọc phần rỗng trước dấu này. Lần thứ hai đọc trọn tên đội."
+ },
+ {
+  "tag": "C++",
+  "q": "Sau phép gán và cập nhật một ký tự, biểu thức nào đúng?",
+  "code": {
+   "src": "string s = \"G7\";\nstring copy = s;\ns[0] = 'B';\nstring label = copy + \" \" + s;",
+   "lang": "cpp"
+  },
+  "opts": [
+   "<code>copy == &quot;B7&quot;<\/code>",
+   "<code>label.length() == 4<\/code>",
+   "<code>label == &quot;G7 B7&quot;<\/code>",
+   "<code>s == &quot;G7&quot;<\/code>"
+  ],
+  "ans": [
+   2
+  ],
+  "exp": "Bản sao giữ giá trị G7. Chuỗi kết quả gồm hai chuỗi dài hai ký tự và một dấu cách, tổng cộng năm ký tự."
+ },
+ {
+  "tag": "Python",
+  "q": "Các biểu thức nào lấy được chữ G?",
+  "code": {
+   "src": "s = \"Go Go\"",
+   "lang": "py"
+  },
+  "opts": [
+   "<code>s[-1] == &quot;G&quot;<\/code>",
+   "<code>s[0] == &quot;G&quot;<\/code>",
+   "<code>s[-2] == &quot;G&quot;<\/code>",
+   "<code>s[2] == &quot;G&quot;<\/code>"
+  ],
+  "ans": [
+   1,
+   2
+  ],
+  "exp": "Hai chữ G ở chỉ số 0 và 3. Với độ dài 5, chỉ số −2 tương ứng với chỉ số 3."
+ },
+ {
+  "tag": "Java",
+  "q": "Kết quả nào đúng sau khi cập nhật StringBuilder?",
+  "code": {
+   "src": "String s = \"Lan\";\nStringBuilder b = new StringBuilder(s);\nb.setCharAt(1, 'i');\nString t = b.toString();",
+   "lang": "java"
+  },
+  "opts": [
+   "<code>s.equals(&quot;Lan&quot;)<\/code>",
+   "<code>t.equals(&quot;Lin&quot;)<\/code>",
+   "<code>t.length() == 3<\/code>",
+   "<code>s.charAt(1) == &#x27;i&#x27;<\/code>"
+  ],
+  "ans": [
+   0,
+   1,
+   2
+  ],
+  "exp": "setCharAt thay ký tự tại chỉ số 1 trong bộ đệm. Chuỗi s vẫn chứa Lan, còn toString() tạo chuỗi Lin."
+ },
+ {
+  "tag": "Python",
+  "q": "Biểu thức nào đúng sau khi thay một ký tự bằng phép cắt và nối chuỗi?",
+  "code": {
+   "src": "s = \"Green\"\nt = s[:2] + \"@\" + s[3:]",
+   "lang": "py"
+  },
+  "opts": [
+   "<code>t == &quot;Gr@en&quot;<\/code>",
+   "<code>t == &quot;Gr@een&quot;<\/code>",
+   "<code>t == &quot;G@een&quot;<\/code>",
+   "<code>s == &quot;Gr@en&quot;<\/code>"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "Phần trước chỉ số 2 là Gr. Phần từ chỉ số 3 là en. Phép nối tạo chuỗi mới và giữ nguyên s."
+ },
+ {
+  "tag": "Python",
+  "q": "Biểu thức nào đúng về độ dài và vị trí ký tự đặc biệt?",
+  "code": {
+   "src": "s = \"A\\nB\\tC\"",
+   "lang": "py"
+  },
+  "opts": [
+   "<code>s[3] == &quot;\\t&quot;<\/code>",
+   "<code>s[1] == &quot;\\n&quot;<\/code>",
+   "<code>len(s) == 5<\/code>",
+   "<code>s[-1] == &quot;C&quot;<\/code>"
+  ],
+  "ans": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "exp": "Dấu xuống dòng và dấu tab mỗi dấu chiếm một ký tự trong chuỗi, dù cách hiển thị khác nhau."
+ },
+ {
+  "tag": "Python",
+  "q": "Những phép chuyển đổi nào cho kết quả đúng?",
+  "code": {
+   "src": "ch = \"7\"\ncode = ord(ch)",
+   "lang": "py"
+  },
+  "opts": [
+   "<code>code == 7<\/code>",
+   "<code>chr(code) == ch<\/code>",
+   "<code>chr(ord(&quot;A&quot;) + 2) == &quot;C&quot;<\/code>",
+   "<code>code - ord(&quot;0&quot;) == 7<\/code>"
+  ],
+  "ans": [
+   1,
+   2,
+   3
+  ],
+  "exp": "Mã của chữ số 7 là 55. Mười chữ số ASCII có mã liên tiếp từ 48 đến 57, và C đứng sau A hai vị trí."
+ },
+ {
+  "tag": "C++",
+  "q": "Với bảng mã ASCII, biểu thức so sánh nào đúng?",
+  "code": {
+   "src": "string a = \"Green\";\nstring b = \"green\";",
+   "lang": "cpp"
+  },
+  "opts": [
+   "<code>b &lt; a<\/code>",
+   "<code>a.compare(b) &lt; 0<\/code>",
+   "<code>a == b<\/code>",
+   "<code>a.compare(a) == 0<\/code>"
+  ],
+  "ans": [
+   1,
+   3
+  ],
+  "exp": "Ký tự khác nhau đầu tiên là G và g. Mã của G nhỏ hơn mã của g nên compare trả về một số âm."
+ },
+ {
+  "tag": "Java",
+  "q": "Những nhận định nào đúng về kết quả so sánh và tìm kiếm?",
+  "code": {
+   "src": "String s = \"Green\";\nString t = \"GREEN\";",
+   "lang": "java"
+  },
+  "opts": [
+   "<code>s.compareTo(t) == 0<\/code>",
+   "<code>s.compareToIgnoreCase(t) == 0<\/code>",
+   "<code>s.indexOf(&quot;G&quot;) == 0<\/code>",
+   "<code>s.indexOf(&quot;g&quot;) == -1<\/code>"
+  ],
+  "ans": [
+   1,
+   2,
+   3
+  ],
+  "exp": "compareToIgnoreCase bỏ qua khác biệt hoa thường. indexOf phân biệt hoa thường, trả về 0 ở đầu chuỗi và −1 khi tìm không thấy."
+ },
+ {
+  "tag": "C++",
+  "q": "Những biểu thức nào xác định đúng vị trí bắt đầu của chuỗi con?",
+  "code": {
+   "src": "string s = \"banana\";",
+   "lang": "cpp"
+  },
+  "opts": [
+   "<code>s.find(&quot;ana&quot;, 2) == 1<\/code>",
+   "<code>s.find(&quot;Ana&quot;) == string::npos<\/code>",
+   "<code>s.find(&quot;ana&quot;, 2) == 3<\/code>",
+   "<code>s.find(&quot;ana&quot;) == 1<\/code>"
+  ],
+  "ans": [
+   1,
+   2,
+   3
+  ],
+  "exp": "Hai lần xuất hiện của ana bắt đầu tại 1 và 3, dù chúng chồng lên nhau. Khi tìm từ chỉ số 2, kết quả là 3."
+ },
+ {
+  "tag": "Python",
+  "q": "Biểu thức nào kiểm tra đúng kết quả tìm kiếm sau khi chuyển sang chữ thường?",
+  "code": {
+   "src": "s = \"Big-O Coding\".lower()",
+   "lang": "py"
+  },
+  "opts": [
+   "<code>s.find(&quot;Coding&quot;) == 6<\/code>",
+   "<code>s.find(&quot;big&quot;) == 0<\/code>",
+   "<code>s.find(&quot;lab&quot;) == 0<\/code>",
+   "<code>s.find(&quot;coding&quot;) == 6<\/code>"
+  ],
+  "ans": [
+   1,
+   3
+  ],
+  "exp": "Chuỗi mới là big-o coding. Từ coding bắt đầu tại chỉ số 6. Phương thức find vẫn phân biệt hoa thường và trả về −1 nếu không tìm thấy."
+ },
+ {
+  "tag": "C++",
+  "q": "Biểu thức nào đúng về chuỗi con được trích?",
+  "code": {
+   "src": "string s = \"ID:GREEN\";\nstring a = s.substr(3, 2);\nstring b = s.substr(5);",
+   "lang": "cpp"
+  },
+  "opts": [
+   "<code>b == &quot;EEN&quot;<\/code>",
+   "<code>a == &quot;GRE&quot;<\/code>",
+   "<code>b == &quot;EN&quot;<\/code>",
+   "<code>a == &quot;GR&quot;<\/code>"
+  ],
+  "ans": [
+   0,
+   3
+  ],
+  "exp": "Đối số thứ hai của substr là số ký tự cần lấy. Khi bỏ đối số này, hàm lấy từ vị trí bắt đầu đến hết chuỗi."
+ },
+ {
+  "tag": "Java",
+  "q": "Lệnh nào kiểm tra đúng kết quả lấy chuỗi con?",
+  "code": {
+   "src": "String s = \"ID:GREEN\";\nString part = s.substring(3, 5);",
+   "lang": "java"
+  },
+  "opts": [
+   "<code>part.equals(&quot;GR&quot;)<\/code>",
+   "<code>part.equals(&quot;GRE&quot;)<\/code>",
+   "<code>part.equals(&quot;:G&quot;)<\/code>",
+   "<code>part.equals(&quot;GREEN&quot;)<\/code>"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "substring(3, 5) lấy các ký tự ở chỉ số 3 và 4. Ký tự ở chỉ số 5 nằm ngoài đoạn."
+ },
+ {
+  "tag": "C++",
+  "q": "Khi không còn dấu phân cách, giá trị nào đúng với đoạn cuối?",
+  "code": {
+   "src": "string s = \"red;blue\";\nauto start = s.find(';') + 1;\nauto end = s.find(';', start);\nif (end == string::npos) end = s.length();\nstring last = s.substr(start, end - start);",
+   "lang": "cpp"
+  },
+  "opts": [
+   "<code>start == 4<\/code>",
+   "<code>last == &quot;blu&quot;<\/code>",
+   "<code>end - start == 3<\/code>",
+   "<code>last == &quot;blue&quot;<\/code>"
+  ],
+  "ans": [
+   0,
+   3
+  ],
+  "exp": "Chỉ số ngay sau ký tự cuối là 8. Đoạn từ 4 đến trước 8 có đủ bốn ký tự. Dùng 7 làm cận phải sẽ làm mất chữ e."
+ },
+ {
+  "tag": "Python",
+  "q": "Những biểu thức nào đúng sau khi tách danh sách theo dấu chấm phẩy?",
+  "code": {
+   "src": "items = \"An;Binh;Chi\".split(\";\")",
+   "lang": "py"
+  },
+  "opts": [
+   "<code>items[-1] == &quot;Chi&quot;<\/code>",
+   "<code>len(items) == 3<\/code>",
+   "<code>items[1] == &quot;Binh&quot;<\/code>",
+   "<code>items[0] == &quot;An;&quot;<\/code>"
+  ],
+  "ans": [
+   0,
+   1,
+   2
+  ],
+  "exp": "Hai dấu phân cách chia chuỗi thành ba tên. Dấu phân cách không thuộc tên nào."
+ },
+ {
+  "tag": "Python",
+  "q": "Với hàm kiểm tra có ít nhất một chữ B, I, G hoặc O, lời gọi nào trả về True?",
+  "code": {
+   "src": "def contains_letter(s):\n    found = False\n    for ch in s.lower():\n        if ch in \"bigo\":\n            found = True\n    return found",
+   "lang": "py"
+  },
+  "opts": [
+   "<code>contains_letter(&quot;&quot;)<\/code>",
+   "<code>contains_letter(&quot;Gym&quot;)<\/code>",
+   "<code>contains_letter(&quot;mint&quot;)<\/code>",
+   "<code>contains_letter(&quot;Team&quot;)<\/code>"
+  ],
+  "ans": [
+   1,
+   2
+  ],
+  "exp": "Gym chứa g sau khi đổi sang chữ thường. mint chứa i. Cờ giữ giá trị True sau lần khớp đầu tiên, kể cả khi các ký tự sau không khớp."
+ },
+ {
+  "tag": "Java",
+  "q": "Những biểu thức nào đúng sau khi duyệt và lọc chữ số?",
+  "code": {
+   "src": "String digits = \"\";\nint count = 0;\nfor (char ch : \"G0r9e0\".toCharArray()) {\n    if (ch >= '0' && ch <= '9') {\n        digits += ch;\n        count++;\n    }\n}",
+   "lang": "java"
+  },
+  "opts": [
+   "<code>count == 3<\/code>",
+   "<code>digits.equals(&quot;090&quot;)<\/code>",
+   "<code>digits.equals(&quot;90&quot;)<\/code>",
+   "<code>count == 2<\/code>"
+  ],
+  "ans": [
+   0,
+   1
+  ],
+  "exp": "Vòng lặp gặp lần lượt 0, 9, 0. Mỗi lần xuất hiện đều được đếm và chữ số 0 ở đầu được giữ khi nối chuỗi."
+ },
+ {
+  "tag": "Python",
+  "q": "Hàm chuẩn hóa khoảng trắng cho kết quả đúng với những phép kiểm tra nào?",
+  "code": {
+   "src": "def clean(s):\n    result = \"\"\n    pending = False\n    for ch in s:\n        if ch == \" \":\n            pending = len(result) > 0\n        else:\n            if pending:\n                result += \" \"\n            result += ch\n            pending = False\n    return result",
+   "lang": "py"
+  },
+  "opts": [
+   "<code>clean(&quot;  An   Le  &quot;) == &quot;An Le&quot;<\/code>",
+   "<code>clean(&quot;An&quot;) == &quot;An&quot;<\/code>",
+   "<code>clean(&quot;An  &quot;) == &quot;An &quot;<\/code>",
+   "<code>clean(&quot;   &quot;) == &quot;&quot;<\/code>"
+  ],
+  "ans": [
+   0,
+   1,
+   3
+  ],
+  "exp": "Dấu cách chỉ được ghi khi đã có nội dung phía trước và gặp thêm ký tự phía sau. Do đó dãy dấu cách giữa hai từ được thu về một dấu."
+ },
+ {
+  "tag": "Python",
+  "q": "Khi mỗi từ gồm các chữ cái ASCII, trường hợp nào mô tả đúng kết quả của hàm?",
+  "code": {
+   "src": "def format_name(s):\n    result = \"\"\n    for i in range(len(s)):\n        ch = s[i]\n        if i == 0 or s[i - 1] == \" \":\n            result += ch.upper()\n        else:\n            result += ch.lower()\n    return result",
+   "lang": "py"
+  },
+  "opts": [
+   "<code>format_name(&quot;aN  lE&quot;) == &quot;An Le&quot;<\/code>",
+   "<code>format_name(&quot;aN lE&quot;) == &quot;An Le&quot;<\/code>",
+   "<code>format_name(&quot;ABC&quot;) == &quot;Abc&quot;<\/code>",
+   "<code>format_name(&quot;x y&quot;) == &quot;X y&quot;<\/code>"
+  ],
+  "ans": [
+   1,
+   2
+  ],
+  "exp": "Ký tự ngay sau dấu cách hoặc ở đầu chuỗi được viết hoa. Hàm giữ nguyên số dấu cách nên hai dấu cách liên tiếp vẫn còn trong kết quả."
+ }
+];
+
+const KW = {
+  cpp:/\b(int|double|float|long|short|bool|return|using|namespace|include|cout|cin|fixed|setprecision)\b/,
+  java:/\b(public|class|static|void|int|double|long|new|String)\b/,
+  py:/\b(print|input|int|float|map|import|True|False)\b/,
+  sh:/\b(g\+\+|javac|java|python)\b/
+};
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function hl(src, lang){
+  const kw = KW[lang];
+  const cm = lang==="py"||lang==="sh" ? "#[^\\n]*" : "//[^\\n]*";
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*")|(#include|${kw.source})|(\\b\\d+(?:\\.\\d+)?(?:[eE]\\d+)?\\b)`,"g");
+  let out="", last=0, m;
+  while((m=re.exec(src))){
+    out += esc(src.slice(last,m.index));
+    const cls = m[1]?"c":m[2]?"s":m[3]?"k":"n";
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+const LNAME = {cpp:"C++",java:"Java",py:"Python",sh:"Terminal"};
+const L = "ABCD";
+
+/* ===== Cấu hình ===== */
+const ACCESS_CODE = "583027";              // mã vào bài (6 chữ số)
+const POINTS = [10, 6, 3, 1];              // điểm khi đúng ở lần 1, 2, 3, từ lần 4 trở đi
+const MAX = Q.length * POINTS[0];
+const KEY = "bigo_green_lec07_quiz_v1";
+const ptsFor = tries => POINTS[Math.min(tries, POINTS.length) - 1];
+const LEAVE_FREE = 0;      // số lần rời tab được bỏ qua (không trừ điểm)
+const LEAVE_STEP = 5;      // % trừ cho mỗi lần rời tab vượt quá LEAVE_FREE
+const LEAVE_MAX  = 50;     // % trừ tối đa trên tổng điểm
+const penaltyPct = n => Math.min(LEAVE_MAX, Math.max(0, n - LEAVE_FREE) * LEAVE_STEP);
+
+/* ===== Lưu trữ ===== */
+const blank = () => ({sel:[], tries:0, tried:[], solved:false, gaveUp:false, pts:0});
+let store = {unlocked:false, leaves:0, qs:Q.map(blank)};
+try{
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if(s && Array.isArray(s.qs) && s.qs.length===Q.length) store = s;
+  else if(s && s.unlocked) store.unlocked = true;
+}catch(e){}
+if(!Number.isInteger(store.leaves) || store.leaves<0) store.leaves = 0;
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} };
+const st = i => store.qs[i];
+const isDone = s => s.solved || s.gaveUp;
+const rawScore = () => store.qs.reduce((a,s)=>a+s.pts,0);
+const finalScore = () => Math.round(rawScore() * (100 - penaltyPct(store.leaves)) / 100);
+
+/* ===== Đếm số lần rời khỏi tab ===== */
+// Chỉ đếm khi đã vào bài và chưa làm xong hết; tải lại / đóng trang không bị tính.
+let unloading = false;
+addEventListener("beforeunload", () => { unloading = true; });
+addEventListener("pagehide", () => { unloading = true; });
+addEventListener("pageshow", () => { unloading = false; });
+const quizActive = () => store.unlocked && !document.body.classList.contains("locked") && store.qs.filter(isDone).length < Q.length;
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "hidden"){
+    if(unloading || !quizActive()) return;
+    store.leaves++; save(); update(); showLeave();
+  }
+});
+function showLeave(){
+  const n = store.leaves, p = penaltyPct(n), box = document.getElementById("leaveBox");
+  let t = `Bạn đã rời khỏi tab bài quiz <b>${n} lần</b>. `;
+  if(n <= LEAVE_FREE) t += `Được bỏ qua ${LEAVE_FREE} lần đầu; từ lần thứ ${LEAVE_FREE+1}, mỗi lần rời tab sẽ bị trừ ${LEAVE_STEP}% tổng điểm.`;
+  else t += `Tổng điểm đang bị trừ <b>${p}%</b>${p>=LEAVE_MAX?" (mức tối đa)":""}.`;
+  document.getElementById("leaveMsg").innerHTML = t;
+  box.classList.add("show");
+}
+document.getElementById("leaveOk").onclick = () => document.getElementById("leaveBox").classList.remove("show");
+
+/* ===== Màn hình nhập mã ===== */
+function initGate(){
+  const boxes = [...document.querySelectorAll(".digits input")];
+  const err = document.getElementById("gErr");
+  const card = document.querySelector(".gcard");
+  const submit = () => {
+    const code = boxes.map(b=>b.value).join("");
+    if(code.length<6){ err.textContent="Vui lòng nhập đủ 6 chữ số."; return; }
+    if(code===ACCESS_CODE){
+      store.unlocked = true; save();
+      document.body.classList.remove("locked");
+      window.scrollTo(0,0);
+    }else{
+      err.textContent="Mã không đúng. Vui lòng thử lại.";
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      boxes.forEach(b=>b.value=""); boxes[0].focus();
+    }
+  };
+  boxes.forEach((b,k)=>{
+    b.addEventListener("input",()=>{
+      b.value = b.value.replace(/\D/g,"").slice(-1);
+      err.textContent="";
+      if(b.value && k<5) boxes[k+1].focus();
+      if(boxes.every(x=>x.value)) submit();
+    });
+    b.addEventListener("keydown",e=>{
+      if(e.key==="Backspace" && !b.value && k>0) boxes[k-1].focus();
+      if(e.key==="Enter") submit();
+    });
+    b.addEventListener("paste",e=>{
+      e.preventDefault();
+      const d=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);
+      d.split("").forEach((c,j)=>boxes[j].value=c);
+      if(d.length===6) submit(); else boxes[Math.min(d.length,5)].focus();
+    });
+  });
+  document.getElementById("gGo").onclick = submit;
+  if(store.unlocked) document.body.classList.remove("locked");
+  else boxes[0].focus();
+}
+
+/* ===== Quiz ===== */
+function render(){
+  document.getElementById("quiz").innerHTML = Q.map((q,i)=>`
+  <section class="q" id="q${i}">
+    <div class="qh"><span class="qn">Câu ${i+1}</span><span class="tag">${q.tag}</span><span class="tries"></span><span class="res"></span></div>
+    <div class="qt">${q.q}</div>
+    ${q.code?`<pre><span class="lbl">${LNAME[q.code.lang]}</span>${hl(q.code.src,q.code.lang)}</pre>`:""}
+    <div class="hint">Chọn tất cả đáp án đúng</div>
+    <div class="opts">${q.opts.map((o,j)=>`
+      <label class="opt" data-j="${j}"><span class="box">${L[j]}</span><span class="otext">${o}</span><span class="mark"></span></label>`).join("")}
+    </div>
+    <div class="msg"></div>
+    <div class="acts"><button class="btn chk">Kiểm tra</button><button class="btn ghost give" hidden>Xem đáp án (0 điểm)</button></div>
+    <div class="exp"></div>
+  </section>`).join("");
+  document.querySelectorAll(".sTotal").forEach(e=>e.textContent=Q.length);
+  document.querySelectorAll(".sMax").forEach(e=>e.textContent=MAX);
+  document.getElementById("leaveRule").innerHTML =
+    (LEAVE_FREE ? `bỏ qua <b>${LEAVE_FREE} lần</b> đầu, sau đó ` : "") + `mỗi lần rời tab bị trừ <b>${LEAVE_STEP}%</b> tổng điểm, trừ tối đa <b>${LEAVE_MAX}%</b>.`;
+
+  Q.forEach((q,i)=>{
+    const el = document.getElementById("q"+i);
+    el.querySelectorAll(".opt").forEach(op=>{
+      op.addEventListener("click",e=>{
+        e.preventDefault();
+        const s = st(i); if(isDone(s)) return;
+        const j = +op.dataset.j;
+        s.sel = s.sel.includes(j) ? s.sel.filter(x=>x!==j) : [...s.sel, j].sort();
+        save(); paint(i);
+      });
+    });
+    el.querySelector(".chk").addEventListener("click",()=>check(i));
+    el.querySelector(".give").addEventListener("click",()=>giveUp(i));
+    paint(i);
+  });
+  update();
+}
+
+function paint(i){
+  const q=Q[i], s=st(i), el=document.getElementById("q"+i), ans=new Set(q.ans), done=isDone(s);
+  el.classList.toggle("done",done);
+  el.classList.toggle("ok",s.solved);
+  el.querySelectorAll(".opt").forEach(op=>{
+    const j=+op.dataset.j, sel=s.sel.includes(j), mk=op.querySelector(".mark");
+    op.className="opt"+(sel?" sel":""); mk.textContent="";
+    if(done){
+      if(s.solved && ans.has(j)){op.classList.add("right");mk.textContent="✓ Đúng";}
+      else if(s.gaveUp && ans.has(j)){op.classList.add("miss");mk.textContent="✓ Đáp án";}
+    }
+  });
+  el.querySelector(".tries").textContent = s.tries ? `Lần thử: ${s.tries}` : "";
+  const r=el.querySelector(".res");
+  if(s.solved){ r.className="res pts"; r.textContent=`+${s.pts} điểm`; }
+  else if(s.gaveUp){ r.className="res pts zero"; r.textContent="0 điểm"; }
+  else { r.className="res"; r.textContent=""; }
+
+  const chk=el.querySelector(".chk"), give=el.querySelector(".give"), msg=el.querySelector(".msg");
+  chk.hidden=done; chk.disabled=s.sel.length===0;
+  give.hidden=done || s.tries===0;
+  if(!done && s.tries>0){
+    msg.className="msg show";
+    msg.innerHTML=`✗ Chưa chính xác (đã thử ${s.tries} lần). Nếu đúng ở lần tiếp theo, bạn được <b>${ptsFor(s.tries+1)} điểm</b>.`;
+  }else if(s.solved){
+    msg.className="msg show good";
+    msg.innerHTML=`✓ Chính xác ở lần thử thứ ${s.tries} → <b>+${s.pts} điểm</b>.`;
+  }else msg.className="msg";
+  el.querySelector(".exp").innerHTML = done ? `<b>Đáp án: ${q.ans.map(j=>L[j]).join(", ")}.</b> ${q.exp}` : "";
+}
+
+function check(i){
+  const q=Q[i], s=st(i), el=document.getElementById("q"+i);
+  if(isDone(s) || !s.sel.length) return;
+  const combo = s.sel.join(",");
+  if(s.tried.includes(combo)){
+    const msg=el.querySelector(".msg");
+    msg.className="msg show";
+    msg.innerHTML="Bạn đã thử đúng tổ hợp này rồi (không tính thêm lần thử). Hãy chọn tổ hợp khác.";
+    return;
+  }
+  s.tries++; s.tried.push(combo);
+  const ans=new Set(q.ans);
+  if(s.sel.length===ans.size && s.sel.every(j=>ans.has(j))){ s.solved=true; s.pts=ptsFor(s.tries); }
+  save(); paint(i); update();
+}
+
+function giveUp(i){
+  const s=st(i);
+  if(!confirm("Xem đáp án câu này? Câu này sẽ được 0 điểm và không thể làm lại.")) return;
+  s.gaveUp=true; s.pts=0; save(); paint(i); update();
+}
+
+function update(){
+  const qs=store.qs, done=qs.filter(isDone).length, raw=rawScore(), score=finalScore(), pen=penaltyPct(store.leaves);
+  document.getElementById("sDone").textContent=done;
+  document.getElementById("sScore").textContent=score;
+  document.getElementById("sLeave").textContent=store.leaves;
+  document.getElementById("sPen").textContent = pen ? ` (−${pen}% điểm)` : "";
+  document.getElementById("progFill").style.width=(done/Q.length*100)+"%";
+  const sum=document.getElementById("summary");
+  if(done===Q.length){
+    sum.classList.add("show");
+    document.getElementById("sumScore").textContent=`${score}/${MAX}`;
+    const c=t=>qs.filter(s=>s.solved && Math.min(s.tries,4)===t).length;
+    document.getElementById("sumBreak").innerHTML=
+      `<span>Đúng lần 1: <b>${c(1)}</b></span><span>Đúng lần 2: <b>${c(2)}</b></span><span>Đúng lần 3: <b>${c(3)}</b></span><span>Đúng từ lần 4: <b>${c(4)}</b></span><span>Xem đáp án: <b>${qs.filter(s=>s.gaveUp).length}</b></span>`+
+      `<span>Rời tab: <b>${store.leaves} lần</b></span>`+
+      (pen ? `<span>Điểm trước khi trừ: <b>${raw}</b> → trừ <b>${pen}%</b></span>` : "");
+    const p=score/MAX;
+    document.getElementById("sumMsg").textContent =
+      p>=.9?"Xuất sắc! Bạn đã nắm vững chủ đề này.":
+      p>=.7?"Rất tốt! Xem lại phần giải thích các câu phải làm nhiều lần nhé.":
+      p>=.5?"Khá ổn. Hãy đọc lại slide và xem phần giải thích các câu còn sai.":
+      "Cần ôn lại bài giảng và làm lại quiz nhé.";
+  } else sum.classList.remove("show");
+}
+
+function resetAll(){
+  if(!confirm("Xóa toàn bộ tiến độ và điểm số đã lưu để làm lại từ đầu?")) return;
+  store.qs = Q.map(blank); store.leaves = 0; save();
+  document.getElementById("leaveBox").classList.remove("show");
+  Q.forEach((_,i)=>paint(i)); update();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("resetAll").onclick=resetAll;
+document.getElementById("resetAll2").onclick=resetAll;
+initGate();
+render();
+</script>
+</body>
+</html>
