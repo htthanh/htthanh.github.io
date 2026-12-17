@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chạy chung khung giờ: DPD/OPD khớp golden, connectivity không khớp</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+:root { --ink:#14213D; --soft:#4A5568; --paper:#F7F5F0; --paper2:#EDEAE2; --accent:#C2560F; --line:#D5D9E0; --r1:#5B6472; --r2:#0F7B6C; --r3:#7A4E9F; --r4:#2B6CB0; }
+html, body { margin:0; height:100%; background:#0B141C; overflow:hidden; }
+body { font-family:'Be Vietnam Pro', Arial, sans-serif; color:var(--ink); }
+#viewport { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; }
+#stage { position:relative; width:1920px; height:1080px; flex:none; overflow:hidden; box-shadow:0 10px 60px rgba(0,0,0,.5); }
+#stage * { box-sizing:border-box; }
+:where(#stage *) { margin:0; }
+#stage > section { position:absolute; inset:0; display:none; flex-direction:column; gap:24px; background:var(--paper); padding:72px 96px 84px; }
+#stage > section.active { display:flex; }
+#stage > section > aside { display:none; }
+#stage > section.dark { background:var(--ink); color:#F2EFE8; justify-content:center; gap:40px; padding:96px 128px; }
+#ctrl { position:fixed; right:16px; bottom:12px; display:flex; gap:8px; align-items:center; font:14px Arial, sans-serif; color:#7A8190; z-index:10; }
+#ctrl button { background:#1F2C40; color:#E8EDF4; border:1px solid #3A4A63; border-radius:6px; padding:6px 10px; cursor:pointer; font:14px Arial, sans-serif; }
+#bar { position:fixed; left:0; bottom:0; height:4px; background:var(--accent); z-index:10; }
+#notes { position:fixed; left:16px; right:16px; bottom:52px; max-height:32vh; overflow:auto; background:rgba(20,33,61,.96); color:#E8EDF4; font:17px/1.55 Arial, sans-serif; padding:14px 18px; border-radius:8px; display:none; z-index:10; }
+#notes.show { display:block; }
+.eyebrow { font-size:22px; font-weight:600; letter-spacing:1.5px; color:var(--accent); }
+section.dark .eyebrow { color:#F0A46B; }
+h1 { font-size:78px; font-weight:700; line-height:1.12; }
+h1, h2 { text-wrap:balance; }
+h2 { font-size:46px; font-weight:700; line-height:1.18; }
+h3 { font-size:28px; font-weight:600; line-height:1.25; }
+.lead { font-size:31px; color:var(--soft); line-height:1.42; }
+.dark .lead { color:#C9D3E0; }
+p, li { line-height:1.42; }
+.b { font-size:26px; color:var(--soft); }
+.s { font-size:22px; color:var(--soft); line-height:1.4; }
+.src { position:absolute; left:96px; bottom:34px; width:1400px; font-size:19px; color:#6B7280; }
+.stats { display:flex; gap:40px; }
+.stat { flex:1; border-top:4px solid var(--accent); padding-top:20px; }
+.stat .num { font-size:66px; font-weight:700; line-height:1.1; }
+.stat .lbl { font-size:24px; line-height:1.35; color:#C9D3E0; margin-top:8px; }
+.card { background:#FBFAF6; border:2px solid var(--line); border-radius:14px; padding:22px 26px; }
+.card h3 { margin-bottom:8px; }
+.row { display:flex; gap:36px; }
+.grow { flex:1; min-width:0; }
+table { border-collapse:collapse; font-size:24px; }
+th { text-align:left; font-weight:600; vertical-align:bottom; padding:8px 20px 8px 0; border-bottom:2px solid var(--ink); }
+th .vi { display:block; font-weight:400; font-size:19px; color:var(--soft); }
+td { padding:9px 20px 9px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+td.n, th.n { text-align:right; padding-right:34px; font-variant-numeric:tabular-nums; }
+tr.late td { color:var(--accent); font-weight:600; }
+tr.hl td { background:#FBE9DC; }
+tr.run td { background:#E4EDF7; }
+.ok { color:#0F7B6C; font-weight:700; } .no { color:var(--accent); font-weight:700; }
+.r1 { color:var(--r1); } .r2 { color:var(--r2); } .r3 { color:var(--r3); } .r4 { color:var(--r4); }
+b.r2, b.r3, b.r4, b.r1 { font-weight:700; }
+code, pre { font-family:Menlo, Consolas, monospace; }
+code { font-size:.88em; background:#EDEAE2; padding:1px 7px; border-radius:5px; }
+pre { font-size:22px; line-height:1.62; background:#14213D; color:#DDE5F0; border-radius:14px; padding:24px 28px; white-space:pre; }
+pre mark { background:#F0A46B; color:#14213D; border-radius:4px; padding:1px 5px; }
+pre i { color:#8FA3BF; font-style:normal; }
+.frag { opacity:0; transform:translateY(16px); transition:opacity .45s ease, transform .45s ease; }
+.frag.on { opacity:1; transform:none; }
+@keyframes rise { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:none; } }
+.active .rise { animation:rise 600ms cubic-bezier(.2,.7,.2,1) both; animation-delay:calc(var(--i,0)*120ms); }
+.btns { display:flex; gap:10px; align-items:center; }
+.btn { font:600 20px 'Be Vietnam Pro', Arial, sans-serif; color:var(--ink); background:#fff; border:2px solid #B8C1CC; border-radius:8px; padding:8px 16px; cursor:pointer; }
+.btn:hover { border-color:var(--ink); } .btn:focus-visible, #ctrl button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
+svg text { font-family:'Be Vietnam Pro', Arial, sans-serif; }
+
+/* heap view */
+.hv { position:relative; }
+.hv svg { position:absolute; inset:0; overflow:visible; }
+.slotno { font-size:18px; fill:#6B7280; }
+.nd { position:absolute; left:0; top:0; width:176px; height:84px; margin:-42px 0 0 -88px; border-radius:42px; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:transform var(--dt,.5s) cubic-bezier(.4,0,.2,1), opacity .35s ease, box-shadow .25s; box-shadow:0 2px 6px rgba(20,33,61,.22); }
+.nd b { font-size:26px; line-height:1.1; } .nd span { font-size:17px; line-height:1.25; }
+.nd.R1 { background:var(--r1); } .nd.R2 { background:var(--r2); } .nd.R3 { background:var(--r3); } .nd.R4 { background:var(--r4); }
+.nd.late { outline:4px dashed #E07B39; outline-offset:3px; }
+.nd.act { box-shadow:0 0 0 7px rgba(224,123,57,.38); z-index:3; }
+.nd.cmp { box-shadow:0 0 0 7px rgba(20,33,61,.2); }
+.nd.off { opacity:0; pointer-events:none; }
+.inst .nd, .inst .frag, .inst * { transition:none !important; animation:none !important; }
+.strip { display:flex; align-items:center; gap:10px; font-size:22px; height:56px; }
+.cell { border-radius:8px; color:#fff; font-weight:600; padding:8px 14px; font-size:21px; white-space:nowrap; }
+.cell.R1 { background:var(--r1); } .cell.R2 { background:var(--r2); } .cell.R3 { background:var(--r3); } .cell.R4 { background:var(--r4); }
+.cell.late { outline:3px dashed #E07B39; outline-offset:2px; }
+.cap { background:#fff; border:2px solid var(--line); border-radius:14px; padding:16px 22px; display:flex; gap:24px; align-items:center; height:124px; }
+.cap .txt { flex:1; font-size:26px; line-height:1.36; }
+.btn:disabled { opacity:.4; cursor:default; border-color:#B8C1CC; } .btn[hidden] { display:none; }
+.step { width:500px; display:flex; flex-direction:column; gap:10px; align-items:flex-end; } .step .btn { white-space:nowrap; }
+.pst { font-size:20px; color:var(--soft); } .pst b { color:#B4500F; }
+.btn.pz { width:162px; } .paused .btn.pz { background:var(--ink); border-color:var(--ink); color:#fff; } .paused .cap { border-color:#E07B39; }
+.ic { display:inline-block; width:14px; height:16px; margin-right:9px; vertical-align:-2px; background:currentColor; pointer-events:none; } .ic.bars { clip-path:polygon(0 0,36% 0,36% 100%,64% 100%,64% 0,100% 0,100% 100%,0 100%); } .ic.play { clip-path:polygon(0 0,100% 50%,0 100%); }
+.cap .txt small { display:block; font-size:20px; color:var(--soft); }
+.side { width:600px; display:flex; flex-direction:column; gap:16px; }
+.side .card { padding:16px 22px; }
+.side h3 { font-size:22px; color:var(--soft); margin-bottom:6px; }
+.big { font-size:29px; font-weight:700; line-height:1.3; }
+.chips { display:flex; align-items:center; flex-wrap:wrap; gap:12px; min-height:42px; }
+.chips .cell { font-size:20px; padding:6px 12px; }
+.arrow { color:var(--soft); }
+.cnt { display:grid; grid-template-columns:64px 1fr 64px; align-items:center; gap:14px; font-size:28px; font-weight:700; }
+.cnt .trk { height:40px; background:var(--paper2); border-radius:6px; overflow:hidden; }
+.cnt .fil { height:100%; width:0; border-radius:6px; transition:width .4s ease; background:#8FA3BF; }
+.pl { display:grid; grid-template-columns:1fr 1fr; gap:6px 24px; }
+.pl div { font-size:23px; padding:7px 12px; border-radius:8px; border:2px solid transparent; transition:background .25s, border-color .25s; display:flex; justify-content:space-between; }
+.pl div.cur { background:#FBE9DC; border-color:#E07B39; } .pl div.done { background:#fff; border-color:var(--line); }
+.mid { font-weight:600; }
+@media (prefers-reduced-motion:reduce) { .nd, .frag, .active .rise { transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+<section class="dark">
+<p class="eyebrow rise" style="--i:0">TIE-BREAKING TRONG DIJKSTRA · VÍ DỤ 6 STOP, 7 CHUYẾN · KHUNG [7, 8]</p>
+<h1 class="rise" style="--i:1">Chạy chung các khung giờ: DPD/OPD khớp golden, connectivity không khớp</h1>
+<p class="lead rise" style="--i:2">DPD/OPD chỉ dùng giờ đến và khoảng cách của mỗi cặp stop. Connectivity đếm các stop nằm giữa đường đi. Khi hai đường đi ngang nhau, việc chọn đường nào không đổi giờ đến nhưng đổi stop trung gian.</p>
+<div class="stats rise" style="--i:3">
+<div class="stat"><p class="num">14 / 14</p><p class="lbl">cặp stop có cùng giờ đến và cùng khoảng cách: DPD/OPD khớp</p></div>
+<div class="stat"><p class="num">1 / 14</p><p class="lbl">cặp đổi đường đi: A → D chuyển từ qua Y sang qua X</p></div>
+<div class="stat"><p class="num">X 3 → 4, Y 1 → 0</p><p class="lbl">connectivity lệch ở đúng hai stop X và Y</p></div>
+</div>
+<aside>Phím → hoặc dấu cách: bước tiếp theo, hết bước thì sang slide sau. Phím ←: lùi. P: tạm dừng hoặc chạy tiếp ở các slide heap (7 đến 11); khi tạm dừng, ← và → đi từng thao tác. N: ghi chú. F: toàn màn hình. Mọi trạng thái heap trong deck lấy từ trace của kernel Dijkstra v6 chạy trên đồ thị ví dụ.</aside>
+</section>
+
+<section id="s-shared">
+<p class="eyebrow">CÂU HỎI</p>
+<h2>Chạy chung: khung [7, 8] dùng kết quả tìm kiếm trên đồ thị [7, 9]</h2>
+<svg width="1728" height="600" viewBox="0 0 1728 600" id="flow" style="flex:none"></svg>
+<div class="row">
+<div class="card grow frag"><h3>Phần được giữ nguyên</h3><p class="b">Giờ khởi hành vẫn trong [7, 8] và giờ đến vẫn phải ≤ 8:00. Chỉ đồ thị dùng để tìm kiếm rộng hơn.</p></div>
+<div class="card grow frag"><h3>Câu hỏi</h3><p class="b">Kết quả của khung [7, 8] có trùng với golden, tức là khi chạy riêng trên đồ thị [7, 8], hay không?</p></div>
+</div>
+<aside>Golden: mỗi khung được cắt đồ thị riêng và tìm kiếm riêng. Chạy chung: tìm kiếm trên đồ thị của khung dài nhất rồi lọc kết quả cho từng khung ngắn hơn.</aside>
+</section>
+
+<section id="s-bus">
+<p class="eyebrow">VÍ DỤ · TIMETABLE GIẢ ĐỊNH</p>
+<h2>Sáu stop, bảy chuyến; hai chuyến cuối khởi hành sau 8:00</h2>
+<div class="row" style="gap:48px">
+<div style="width:1040px"><svg id="busnet" width="1040" height="610" viewBox="0 20 1000 520"></svg>
+<div class="row" style="align-items:center; gap:20px; margin-top:14px"><button class="btn" id="busPlay" style="width:130px">Dừng</button><input type="range" id="busT" min="420" max="525" step="0.25" value="420" style="flex:1" aria-label="Thời điểm"><span id="busClock" style="font-size:44px; font-weight:700; width:130px; text-align:right">7:00</span></div></div>
+<div class="grow"><table id="tt" style="width:100%"><thead><tr><th>Chuyến</th><th>Lộ trình và giờ</th></tr></thead><tbody></tbody></table>
+<p class="s" style="margin-top:18px">Hai chuyến màu cam khởi hành sau 8:00. Hành khách của khung [7, 8] không lên được hai chuyến này; chúng chỉ dùng được khi đồ thị mở rộng đến 9:00.</p></div>
+</div>
+<aside>Cách đọc: mỗi viên màu là một chuyến đang chạy. Hàng của bảng được tô khi chuyến đang chạy. Kéo thanh trượt để xem một thời điểm bất kỳ.</aside>
+</section>
+
+<section id="s-st">
+<p class="eyebrow">ĐỒ THỊ THỜI GIAN</p>
+<h2 id="stT">Đồ thị khung [7, 8]: 5 cạnh chuyển tuyến nằm trong khung</h2>
+<svg id="stsvg" width="1728" height="640" viewBox="0 0 1728 640"></svg>
+<p class="b" id="stC" style="min-height:74px"></p>
+<p class="src">Cách đọc: mỗi hàng là một stop, trục ngang là giờ. Đường liền là chuyến xe, cung nét đứt là cạnh chuyển tuyến (chờ tại cùng stop, tối đa 60 phút).</p>
+<aside>Đồ thị khung giữ mọi cạnh của chuyến xe trong ngày và chỉ giới hạn cạnh chuyển tuyến trong [w0, w1] (hàm window_mask của fullday_graph.py). Vì vậy chuyến 8:07 vẫn có trong đồ thị [7, 8] nhưng không có cạnh nào chuyển sang nó.</aside>
+</section>
+
+<section id="s-two">
+<p class="eyebrow">HAI ĐƯỜNG NGANG NHAU</p>
+<h2>Từ A đến D có hai đường: cùng đến lúc 7:50, cùng 2 lần chuyển</h2>
+<div class="row" style="gap:48px">
+<div style="width:1040px"><svg id="twonet" width="1040" height="610" viewBox="0 20 1000 520"></svg>
+<div class="row" style="align-items:center; gap:20px; margin-top:14px"><button class="btn" id="twoPlay" style="width:130px">Dừng</button><input type="range" id="twoT" min="420" max="470" step="0.1" value="420" style="flex:1" aria-label="Thời điểm"><span id="twoClock" style="font-size:44px; font-weight:700; width:130px; text-align:right">7:00</span></div></div>
+<div class="grow" style="display:flex; flex-direction:column; gap:20px">
+<table style="width:100%"><thead><tr><th></th><th class="r2">Đường qua X</th><th class="r3">Đường qua Y</th></tr></thead><tbody>
+<tr><td>Chuyến</td><td>R1, R2, R4</td><td>R1, R3, R4</td></tr>
+<tr><td>Đến M</td><td>7:30</td><td>7:32</td></tr>
+<tr><td>Số lần chuyển</td><td>2</td><td>2</td></tr>
+<tr class="hl"><td>Đến D</td><td><b>7:50</b></td><td><b>7:50</b></td></tr>
+<tr><td>Stop trung gian</td><td>B, <b class="r2">X</b>, M</td><td>B, <b class="r3">Y</b>, M</td></tr></tbody></table>
+<div class="card frag"><h3>Dijkstra chỉ giữ một đường</h3><p class="b">Cả hai hành khách đều lên R4 lúc 7:40. Chuyến nào nối vào R4 7:40 <b>trước trong quá trình tìm kiếm</b> sẽ được ghi nhận. Chuyến sau ngang bằng thì không thay thế.</p></div>
+</div></div>
+<aside>Đến M sớm hơn 2 phút không có ý nghĩa với Dijkstra ở đây: trọng số là số lần chuyển, và cả hai đều kịp lên R4 7:40.</aside>
+</section>
+
+<section id="s-rule">
+<p class="eyebrow">HEAP · HAI QUY TẮC</p>
+<h2>Heap là cây nhị phân; phần tử ở vị trí 1 được lấy ra trước</h2>
+<div class="row" style="gap:56px">
+<div style="width:760px"><svg width="760" height="430" viewBox="0 0 760 430" id="ruletree"></svg>
+<p class="b">Phần tử ít lần chuyển hơn được ưu tiên. Giờ chạy <b>không</b> được xét. Ngoài vị trí 1, các vị trí còn lại không được sắp thứ tự hoàn toàn.</p></div>
+<div class="grow" style="display:flex; flex-direction:column; gap:22px">
+<div class="card frag"><h3>Thêm vào: đặt ở cuối, rồi đổi chỗ với cha</h3><pre style="margin:10px 0 12px">if <mark>val &lt; pv</mark>:   <i># kém hơn hẳn cha</i>
+    break       <i># dừng; ngược lại thì đổi chỗ</i></pre><p class="b">Khóa là âm số lần chuyển. Ngang nhau: −1 &lt; −1 là sai, nên <b>vẫn đổi chỗ</b>.</p></div>
+<div class="card frag"><h3>Lấy ra: lấy vị trí 1, đưa phần tử cuối lên thế chỗ</h3><pre style="margin:10px 0 12px">if <mark>xv &lt; cv</mark>:   <i># kém hơn hẳn con</i>
+    ...         <i># con đi lên, phần tử đi xuống</i></pre><p class="b">Ngang nhau: phần tử vừa lên <b>ở lại</b> vị trí 1.</p></div>
+</div></div>
+<p class="src">Code: 29_part_b591b1_…_v6-2026.py, dòng 283 và vòng sink(0). Theo chú thích của code, heap này chép lại từ igraph.</p>
+<aside>Hai quy tắc khi ngang nhau chỉ là quy ước cài đặt. Cả hai chiều đều cho số lần chuyển nhỏ nhất đúng.</aside>
+</section>
+
+<section class="heap" data-run="g78" data-from="2" data-groups="add"><p class="eyebrow">GOLDEN · ĐỒ THỊ [7, 8] · THÊM VÀO HEAP</p><h2>Tại B, ba chuyến được thêm vào heap; R3 7:42 lên vị trí 1, R2 7:15 đứng yên</h2>
+<aside>R2 7:15 nằm ở nhánh trái (vị trí 2) nên không tham gia lần đổi chỗ giữa vị trí 3 và vị trí 1. Vì vậy kết quả là R3 7:42, R2 7:15, R3 7:17.</aside></section>
+
+<section class="heap" data-run="g78" data-groups="pops"><p class="eyebrow">GOLDEN · ĐỒ THỊ [7, 8] · LẤY RA</p><h2>Golden: R3 7:17 ra trước R2 7:15, nên đường qua Y được ghi nhận</h2>
+<aside>Mỗi lần bấm → là một chuyến chạy từ B đến M. Nút "Tạm dừng" (phím P) dừng ngay tại thao tác đang xem; sau đó → tiến 1 thao tác, ← lùi 1 thao tác. Nút "Chạy tiếp" chạy tự động từ đúng chỗ đang dừng. Nút "Bước nhỏ" vừa tạm dừng vừa tiến 1 thao tác.</aside></section>
+
+<section class="heap" data-run="g79" data-from="2" data-groups="add"><p class="eyebrow">CHẠY CHUNG · ĐỒ THỊ [7, 9] · THÊM VÀO HEAP</p><h2>Chuyến R3 8:07 cũng được thêm vào và lên vị trí 1</h2>
+<aside>R3 8:07 đi lên theo nhánh trái: đổi chỗ với R2 7:15 ở vị trí 2, rồi với R3 7:42 ở vị trí 1. R3 7:17 không nằm trên đường đi lên nên đứng yên.</aside></section>
+
+<section class="heap" data-run="g79" data-groups="chain"><p class="eyebrow">CHẠY CHUNG · CHUYẾN R3 8:07 CHẠY TỪ B ĐẾN M</p><h2>R3 8:07 đưa thêm R4 8:30 vào cuối heap</h2>
+<aside>Mỗi đỉnh trên chuyến R3 8:07 được thêm vào rồi lấy ra ngay. Mỗi lần như vậy, phần tử cuối lên vị trí 1, nên R2 7:15 và R3 7:42 đổi chỗ cho nhau. Sau bốn lần lấy ra, R3 7:42 ở vị trí 1.</aside></section>
+
+<section class="heap" data-run="g79" data-groups="pops"><p class="eyebrow">CHẠY CHUNG · ĐỒ THỊ [7, 9] · LẤY RA</p><h2>Chạy chung: R2 7:15 ra trước R3 7:17, nên đường qua X được ghi nhận</h2>
+<aside>R4 8:30 có 2 lần chuyển nên không giữ được vị trí 1. R2 7:15 ở nhánh trái được chọn lên thay (ngang nhau thì heap ưu tiên con bên trái).</aside></section>
+
+<section id="s-fork">
+<p class="eyebrow">ĐIỂM RẼ</p>
+<h2>Cùng một thao tác lấy R3 7:42, nhưng phần tử cuối heap khác nhau</h2>
+<div class="row" style="gap:40px">
+<div class="card grow"><h3>Golden · đồ thị [7, 8]</h3><div class="hv" id="fA" style="height:440px"></div><p class="b" id="fAt" style="min-height:112px"></p></div>
+<div class="card grow"><h3>Chạy chung · đồ thị [7, 9]</h3><div class="hv" id="fB" style="height:440px"></div><p class="b" id="fBt" style="min-height:112px"></p></div>
+</div>
+<div class="btns"><button class="btn" data-a="back">Lùi</button><button class="btn" data-a="next">Bước tiếp</button><span class="s" id="fS"></span></div>
+<aside>R4 8:30 chỉ có mặt trong heap khi đồ thị mở rộng đến 9:00. Nó không nằm trên đường đi nào được đếm cho khung [7, 8].</aside>
+</section>
+
+<section id="s-code">
+<p class="eyebrow">CODE TÍNH CHỈ SỐ</p>
+<h2>DPD/OPD không đọc đường đi; connectivity chỉ đọc đường đi</h2>
+<div class="row" style="gap:40px">
+<div class="grow"><h3 style="margin-bottom:12px">DPD/OPD</h3><pre style="font-size:24px">bin_value = f_find_nearest_larger(BINS,
+                <mark>time_to - time_fr</mark>)
+<mark>pair_dist</mark> = float(row[si[d]])
+dpd_dict[s].add_accessibility(1, <mark>pair_dist</mark>, d)
+opd_dict[d].add_accessibility(1, <mark>pair_dist</mark>, s)</pre>
+<div class="card frag" style="margin-top:20px"><p class="b">Đầu vào: giờ đi, giờ đến, khoảng cách giữa hai stop. Với A → D: 50 phút, 11 km ở <b>cả hai</b> cách chạy.</p></div></div>
+<div class="grow"><h3 style="margin-bottom:12px">Connectivity và betweenness</h3><pre style="font-size:24px">intermediate_stations =
+        {node_stop[v] for v in <mark>path[1:-1]</mark>}
+for stop_id in intermediate_stations:
+    bc_total[stop_id] += 1
+    dpd_dict[stop_id].add_connectivity(1)</pre>
+<div class="card frag" style="margin-top:20px"><p class="b">Đầu vào: các stop nằm giữa đường đi. Với A → D: {B, <b class="r3">Y</b>, M} ở golden, {B, <b class="r2">X</b>, M} khi chạy chung.</p></div></div>
+</div>
+<p class="src">Trích 29_part_b591b1_…_v6-2026.py, dòng 681–693, rút gọn phần không liên quan và xuống dòng lại.</p>
+<aside>Betweenness (bc_total) và connectivity (num_stp) tăng cùng một chỗ trong code, nên lệch giống nhau.</aside>
+</section>
+
+<section id="s-acc">
+<p class="eyebrow">KẾT QUẢ · DPD/OPD</p>
+<h2>Giờ đến và khoảng cách trùng nhau, nên DPD và OPD trùng nhau</h2>
+<div class="row" style="gap:56px"><div class="grow"><h3>DPD của A: từ A đến các stop khác</h3><table id="tA" style="width:100%; margin-top:8px"></table></div><div class="grow"><h3>OPD của D: từ các stop khác đến D</h3><table id="tD" style="width:100%; margin-top:8px"></table></div></div>
+<div class="row"><div class="card grow frag" id="sumA"></div><div class="card grow frag" id="sumD"></div></div>
+<p class="src">Cách đọc: cột Golden và cột Chạy chung là thời gian đi (phút). Bin của DPD/OPD là (0, 30] và (30, 60] phút.</p>
+<aside>Cặp A → D đổi đường đi nhưng thời gian đi vẫn là 50 phút, nên vẫn rơi vào bin 30–60 phút với cùng khoảng cách 11 km.</aside>
+</section>
+
+<section id="s-con">
+<p class="eyebrow">KẾT QUẢ · CONNECTIVITY</p>
+<h2 id="conT">Golden: đếm số đường đi qua mỗi stop trung gian</h2>
+<div class="row" style="gap:56px">
+<div style="width:960px"><h3 style="margin-bottom:10px">14 cặp stop và các stop trung gian</h3><div class="pl" id="pl"></div></div>
+<div class="grow"><h3 style="margin-bottom:16px">Connectivity (num_stp)</h3><div id="cnts" style="display:flex; flex-direction:column; gap:18px"></div>
+<p class="b" id="conC" style="margin-top:24px; min-height:150px"></p></div></div>
+<div class="btns"><button class="btn" data-a="replay">Đếm lại</button></div>
+<p class="src">Cách đọc: mỗi cặp cộng 1 cho mọi stop trung gian của đường đi. Ví dụ A → M đi qua B và X, nên B và X mỗi stop tăng 1.</p>
+<aside>A và D luôn bằng 0 vì chúng chỉ là điểm đầu hoặc điểm cuối.</aside>
+</section>
+
+<section id="s-min">
+<p class="eyebrow">QUY TẮC CHÍNH TẮC</p>
+<h2>Quy tắc id nhỏ nhất: không phụ thuộc khung, nhưng vẫn khác golden</h2>
+<div class="row" style="gap:48px"><div style="width:900px"><svg id="minsvg" width="900" height="520" viewBox="0 0 900 520"></svg></div>
+<div class="grow" style="display:flex; flex-direction:column; gap:20px">
+<div class="card frag"><h3>Không phụ thuộc heap</h3><p class="b">Hai đỉnh cha của R4 7:40 là M đến 7:30 (id 5) và M đến 7:32 (id 9). Quy tắc luôn chọn id 5, dù đỉnh nào ra khỏi heap trước.</p></div>
+<div class="card frag"><h3>Không phụ thuộc khung</h3><p class="b">Đỉnh cha luôn sớm hơn đỉnh con. Mở rộng khung chỉ thêm cạnh dẫn đến đỉnh sau 8:00, nên tập đỉnh cha của một đỉnh ≤ 8:00 không đổi.</p></div>
+<div class="card frag" style="border-color:#E07B39"><h3>Không trùng golden</h3><p class="b">Golden chọn theo heap và được đường qua Y. Quy tắc mới được đường qua X ở cả hai đồ thị.</p></div>
+</div></div>
+<aside>Đây là đề xuất, chưa được cài đặt trong pipeline. Nó cho phép chạy chung mọi chỉ số, đổi lại betweenness và connectivity có một mốc tham chiếu mới.</aside>
+</section>
+
+<section id="s-sum">
+<p class="eyebrow">TỔNG HỢP VÍ DỤ</p>
+<h2>DPD/OPD luôn trùng; connectivity phụ thuộc quy tắc chọn đường</h2>
+<table id="tS" style="width:100%; font-size:25px"></table>
+<p class="b frag">Cột 2 khác cột 1 vì heap có thêm phần tử sau 8:00. Cột 3 và cột 4 trùng nhau vì quy tắc id nhỏ nhất không dùng heap. Trong ví dụ này cột 2 trùng cột 3 và cột 4, nhưng điều này không được đảm bảo với đồ thị khác.</p>
+<p class="src">Chạy bằng fullday_graph.py slice và v6 (kernel Python; hai cột đầu đã kiểm lại bằng kernel Numba) trên máy Mac, 2026-12-17.</p>
+<aside>Quy tắc id nhỏ nhất được thử trong script ví dụ, không có trong code của pipeline.</aside>
+</section>
+
+<section id="s-real">
+<p class="eyebrow">DỮ LIỆU THẬT · HCMC</p>
+<h2>HCMC: giờ đến không đổi; đường đi đổi ở 13,8–15,4 % số cặp</h2>
+<table style="width:100%; font-size:24px; table-layout:fixed"><thead><tr><th style="width:540px">Tiêu chí</th><th class="n">Khung [7, 10] trên đồ thị [7, 13]</th><th class="n">Khung [7, 8] trên đồ thị [7, 13]</th><th style="width:340px">Ảnh hưởng đến</th></tr></thead><tbody>
+<tr><td>Lần tìm kiếm có tập đỉnh đến được khác</td><td class="n">0 / 397</td><td class="n">0 / 370</td><td>DPD/OPD</td></tr>
+<tr><td>Cặp có giờ đến khác</td><td class="n">0 / 1.655.129</td><td class="n">0 / 602.966</td><td>DPD/OPD</td></tr>
+<tr class="hl"><td><b>Cặp có đường đi khác</b></td><td class="n"><b>254.896 (15,4 %)</b></td><td class="n"><b>83.148 (13,8 %)</b></td><td>connectivity, betweenness</td></tr></tbody></table>
+<div class="row"><div class="card grow frag"><h3>Điều kiện cho DPD/OPD</h3><p class="b">Thứ tự chuyến khởi hành phải tính riêng cho từng khung: 1 trong 4.324 stop của khung [7, 8] có thứ tự khác khi lấy từ khung [7, 13].</p></div>
+<div class="card grow frag"><h3>Điều chưa biết</h3><p class="b">Đường đi đổi không đồng nghĩa với thứ hạng đổi. Mức thay đổi top-k của betweenness giữa hai cách chạy chưa được đo.</p></div></div>
+<p class="src">Nguồn: nested_window_test_20261215/README.md; 150 stop nguồn ngẫu nhiên (seed 0), FitPrivate, 2026-12-15.</p>
+<aside>Cặp ở đây là cặp (chuyến khởi hành, stop đích) có kết quả trong mẫu.</aside>
+</section>
+
+<section class="dark" id="s-end">
+<p class="eyebrow">KẾT LUẬN</p>
+<h1 style="font-size:60px">Dùng chung một lần tìm kiếm được cho DPD/OPD, không được cho connectivity nếu cần giữ golden</h1>
+<div class="stats">
+<div class="stat"><p class="num" style="font-size:40px">DPD/OPD</p><p class="lbl">Chỉ dùng giờ đến và khoảng cách. Hai đại lượng này không đổi khi đồ thị mở rộng, nên chạy chung cho kết quả đúng.</p></div>
+<div class="stat"><p class="num" style="font-size:40px">Connectivity, betweenness</p><p class="lbl">Dùng stop trung gian của một đường đi. Khi có nhiều đường ngang nhau, heap quyết định đường nào được giữ.</p></div>
+<div class="stat"><p class="num" style="font-size:40px">Dùng chung tất cả</p><p class="lbl">Cần quy tắc chọn đường không phụ thuộc heap, ví dụ id nhỏ nhất, và chấp nhận một mốc tham chiếu khác golden.</p></div>
+</div>
+<p class="lead" style="font-size:24px">Giới hạn: timetable của ví dụ được chọn có chủ đích để đường đi bị đổi; nhiều biến thể khác đã thử không đổi. Tỉ lệ trên dữ liệu thật là 13,8–15,4 % số cặp.</p>
+<aside>Hết.</aside>
+</section>
+
+</div></div>
+<div id="notes"></div><div id="bar"></div>
+<div id="ctrl"><span id="cnt"></span><button id="bPrev" aria-label="Lùi">&#8592;</button><button id="bNext" aria-label="Tiếp">&#8594;</button><button id="bNotes">Ghi chú (N)</button><button id="bFs">Toàn màn hình (F)</button></div>
+<script>
+const DATA = {"V": [{"id": 0, "trip": "R1 7:00", "route": "R1", "stop": "A", "kind": "dep", "time": "7:00", "late": false}, {"id": 1, "trip": "R1 7:00", "route": "R1", "stop": "B", "kind": "arr", "time": "7:10", "late": false}, {"id": 2, "trip": "R2 7:15", "route": "R2", "stop": "B", "kind": "dep", "time": "7:15", "late": false}, {"id": 3, "trip": "R2 7:15", "route": "R2", "stop": "X", "kind": "arr", "time": "7:22", "late": false}, {"id": 4, "trip": "R2 7:15", "route": "R2", "stop": "X", "kind": "dep", "time": "7:23", "late": false}, {"id": 5, "trip": "R2 7:15", "route": "R2", "stop": "M", "kind": "arr", "time": "7:30", "late": false}, {"id": 6, "trip": "R3 7:17", "route": "R3", "stop": "B", "kind": "dep", "time": "7:17", "late": false}, {"id": 7, "trip": "R3 7:17", "route": "R3", "stop": "Y", "kind": "arr", "time": "7:24", "late": false}, {"id": 8, "trip": "R3 7:17", "route": "R3", "stop": "Y", "kind": "dep", "time": "7:25", "late": false}, {"id": 9, "trip": "R3 7:17", "route": "R3", "stop": "M", "kind": "arr", "time": "7:32", "late": false}, {"id": 10, "trip": "R3 7:42", "route": "R3", "stop": "B", "kind": "dep", "time": "7:42", "late": false}, {"id": 11, "trip": "R3 7:42", "route": "R3", "stop": "Y", "kind": "arr", "time": "7:49", "late": false}, {"id": 12, "trip": "R3 7:42", "route": "R3", "stop": "Y", "kind": "dep", "time": "7:50", "late": false}, {"id": 13, "trip": "R3 7:42", "route": "R3", "stop": "M", "kind": "arr", "time": "7:57", "late": false}, {"id": 14, "trip": "R3 8:07", "route": "R3", "stop": "B", "kind": "dep", "time": "8:07", "late": true}, {"id": 15, "trip": "R3 8:07", "route": "R3", "stop": "Y", "kind": "arr", "time": "8:14", "late": true}, {"id": 16, "trip": "R3 8:07", "route": "R3", "stop": "Y", "kind": "dep", "time": "8:15", "late": true}, {"id": 17, "trip": "R3 8:07", "route": "R3", "stop": "M", "kind": "arr", "time": "8:22", "late": true}, {"id": 18, "trip": "R4 7:40", "route": "R4", "stop": "M", "kind": "dep", "time": "7:40", "late": false}, {"id": 19, "trip": "R4 7:40", "route": "R4", "stop": "D", "kind": "arr", "time": "7:50", "late": false}, {"id": 20, "trip": "R4 8:30", "route": "R4", "stop": "M", "kind": "dep", "time": "8:30", "late": true}, {"id": 21, "trip": "R4 8:30", "route": "R4", "stop": "D", "kind": "arr", "time": "8:40", "late": true}], "g78": [{"t": "pop", "heap": [], "v": 0, "d": 0, "kv": 0}, {"t": "push", "heap": [1], "v": 1, "u": 0, "d": 0, "pos": 1, "kv": 0}, {"t": "pop", "heap": [], "v": 1, "d": 0, "kv": 0}, {"t": "push", "heap": [2], "v": 2, "u": 1, "d": 1, "pos": 1, "kv": -1}, {"t": "push", "heap": [2, 6], "v": 6, "u": 1, "d": 1, "pos": 2, "kv": -1}, {"t": "up", "heap": [6, 2], "v": 6, "o": 2, "kv": -1, "ko": -1}, {"t": "push", "heap": [6, 2, 10], "v": 10, "u": 1, "d": 1, "pos": 3, "kv": -1}, {"t": "up", "heap": [10, 2, 6], "v": 10, "o": 6, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 2, 6], "v": 10, "d": 1, "kv": -1}, {"t": "last", "heap": [6, 2], "v": 6}, {"t": "stay", "heap": [6, 2], "v": 6, "o": 2, "kv": -1, "ko": -1}, {"t": "push", "heap": [6, 2, 11], "v": 11, "u": 10, "d": 1, "pos": 3, "kv": -1}, {"t": "up", "heap": [11, 2, 6], "v": 11, "o": 6, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 2, 6], "v": 11, "d": 1, "kv": -1}, {"t": "last", "heap": [6, 2], "v": 6}, {"t": "stay", "heap": [6, 2], "v": 6, "o": 2, "kv": -1, "ko": -1}, {"t": "push", "heap": [6, 2, 12], "v": 12, "u": 11, "d": 1, "pos": 3, "kv": -1}, {"t": "up", "heap": [12, 2, 6], "v": 12, "o": 6, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 2, 6], "v": 12, "d": 1, "kv": -1}, {"t": "last", "heap": [6, 2], "v": 6}, {"t": "stay", "heap": [6, 2], "v": 6, "o": 2, "kv": -1, "ko": -1}, {"t": "push", "heap": [6, 2, 13], "v": 13, "u": 12, "d": 1, "pos": 3, "kv": -1}, {"t": "up", "heap": [13, 2, 6], "v": 13, "o": 6, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 2, 6], "v": 13, "d": 1, "kv": -1}, {"t": "last", "heap": [6, 2], "v": 6}, {"t": "stay", "heap": [6, 2], "v": 6, "o": 2, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 2], "v": 6, "d": 1, "kv": -1}, {"t": "last", "heap": [2], "v": 2}, {"t": "push", "heap": [2, 7], "v": 7, "u": 6, "d": 1, "pos": 2, "kv": -1}, {"t": "up", "heap": [7, 2], "v": 7, "o": 2, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 2], "v": 7, "d": 1, "kv": -1}, {"t": "last", "heap": [2], "v": 2}, {"t": "push", "heap": [2, 8], "v": 8, "u": 7, "d": 1, "pos": 2, "kv": -1}, {"t": "up", "heap": [8, 2], "v": 8, "o": 2, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 2], "v": 8, "d": 1, "kv": -1}, {"t": "last", "heap": [2], "v": 2}, {"t": "push", "heap": [2, 9], "v": 9, "u": 8, "d": 1, "pos": 2, "kv": -1}, {"t": "up", "heap": [9, 2], "v": 9, "o": 2, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 2], "v": 9, "d": 1, "kv": -1}, {"t": "last", "heap": [2], "v": 2}, {"t": "push", "heap": [2, 18], "v": 18, "u": 9, "d": 2, "pos": 2, "kv": -2}, {"t": "upstop", "heap": [2, 18], "v": 18, "o": 2, "kv": -2, "ko": -1}, {"t": "pop", "heap": [null, 18], "v": 2, "d": 1, "kv": -1}, {"t": "last", "heap": [18], "v": 18}, {"t": "push", "heap": [18, 3], "v": 3, "u": 2, "d": 1, "pos": 2, "kv": -1}, {"t": "up", "heap": [3, 18], "v": 3, "o": 18, "kv": -1, "ko": -2}, {"t": "pop", "heap": [null, 18], "v": 3, "d": 1, "kv": -1}, {"t": "last", "heap": [18], "v": 18}, {"t": "push", "heap": [18, 4], "v": 4, "u": 3, "d": 1, "pos": 2, "kv": -1}, {"t": "up", "heap": [4, 18], "v": 4, "o": 18, "kv": -1, "ko": -2}, {"t": "pop", "heap": [null, 18], "v": 4, "d": 1, "kv": -1}, {"t": "last", "heap": [18], "v": 18}, {"t": "push", "heap": [18, 5], "v": 5, "u": 4, "d": 1, "pos": 2, "kv": -1}, {"t": "up", "heap": [5, 18], "v": 5, "o": 18, "kv": -1, "ko": -2}, {"t": "pop", "heap": [null, 18], "v": 5, "d": 1, "kv": -1}, {"t": "last", "heap": [18], "v": 18}, {"t": "tie", "heap": [18], "v": 18, "u": 5, "d": 2, "cur": 2, "kv": -2}, {"t": "pop", "heap": [], "v": 18, "d": 2, "kv": -2}, {"t": "push", "heap": [19], "v": 19, "u": 18, "d": 2, "pos": 1, "kv": -2}, {"t": "pop", "heap": [], "v": 19, "d": 2, "kv": -2}], "g79": [{"t": "pop", "heap": [], "v": 0, "d": 0, "kv": 0}, {"t": "push", "heap": [1], "v": 1, "u": 0, "d": 0, "pos": 1, "kv": 0}, {"t": "pop", "heap": [], "v": 1, "d": 0, "kv": 0}, {"t": "push", "heap": [2], "v": 2, "u": 1, "d": 1, "pos": 1, "kv": -1}, {"t": "push", "heap": [2, 6], "v": 6, "u": 1, "d": 1, "pos": 2, "kv": -1}, {"t": "up", "heap": [6, 2], "v": 6, "o": 2, "kv": -1, "ko": -1}, {"t": "push", "heap": [6, 2, 10], "v": 10, "u": 1, "d": 1, "pos": 3, "kv": -1}, {"t": "up", "heap": [10, 2, 6], "v": 10, "o": 6, "kv": -1, "ko": -1}, {"t": "push", "heap": [10, 2, 6, 14], "v": 14, "u": 1, "d": 1, "pos": 4, "kv": -1}, {"t": "up", "heap": [10, 14, 6, 2], "v": 14, "o": 2, "kv": -1, "ko": -1}, {"t": "up", "heap": [14, 10, 6, 2], "v": 14, "o": 10, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 10, 6, 2], "v": 14, "d": 1, "kv": -1}, {"t": "last", "heap": [2, 10, 6], "v": 2}, {"t": "stay", "heap": [2, 10, 6], "v": 2, "o": 10, "kv": -1, "ko": -1}, {"t": "push", "heap": [2, 10, 6, 15], "v": 15, "u": 14, "d": 1, "pos": 4, "kv": -1}, {"t": "up", "heap": [2, 15, 6, 10], "v": 15, "o": 10, "kv": -1, "ko": -1}, {"t": "up", "heap": [15, 2, 6, 10], "v": 15, "o": 2, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 2, 6, 10], "v": 15, "d": 1, "kv": -1}, {"t": "last", "heap": [10, 2, 6], "v": 10}, {"t": "stay", "heap": [10, 2, 6], "v": 10, "o": 2, "kv": -1, "ko": -1}, {"t": "push", "heap": [10, 2, 6, 16], "v": 16, "u": 15, "d": 1, "pos": 4, "kv": -1}, {"t": "up", "heap": [10, 16, 6, 2], "v": 16, "o": 2, "kv": -1, "ko": -1}, {"t": "up", "heap": [16, 10, 6, 2], "v": 16, "o": 10, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 10, 6, 2], "v": 16, "d": 1, "kv": -1}, {"t": "last", "heap": [2, 10, 6], "v": 2}, {"t": "stay", "heap": [2, 10, 6], "v": 2, "o": 10, "kv": -1, "ko": -1}, {"t": "push", "heap": [2, 10, 6, 17], "v": 17, "u": 16, "d": 1, "pos": 4, "kv": -1}, {"t": "up", "heap": [2, 17, 6, 10], "v": 17, "o": 10, "kv": -1, "ko": -1}, {"t": "up", "heap": [17, 2, 6, 10], "v": 17, "o": 2, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 2, 6, 10], "v": 17, "d": 1, "kv": -1}, {"t": "last", "heap": [10, 2, 6], "v": 10}, {"t": "stay", "heap": [10, 2, 6], "v": 10, "o": 2, "kv": -1, "ko": -1}, {"t": "push", "heap": [10, 2, 6, 20], "v": 20, "u": 17, "d": 2, "pos": 4, "kv": -2}, {"t": "upstop", "heap": [10, 2, 6, 20], "v": 20, "o": 2, "kv": -2, "ko": -1}, {"t": "pop", "heap": [null, 2, 6, 20], "v": 10, "d": 1, "kv": -1}, {"t": "last", "heap": [20, 2, 6], "v": 20}, {"t": "sink", "heap": [2, 20, 6], "v": 20, "o": 2, "kv": -2, "ko": -1}, {"t": "push", "heap": [2, 20, 6, 11], "v": 11, "u": 10, "d": 1, "pos": 4, "kv": -1}, {"t": "up", "heap": [2, 11, 6, 20], "v": 11, "o": 20, "kv": -1, "ko": -2}, {"t": "up", "heap": [11, 2, 6, 20], "v": 11, "o": 2, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 2, 6, 20], "v": 11, "d": 1, "kv": -1}, {"t": "last", "heap": [20, 2, 6], "v": 20}, {"t": "sink", "heap": [2, 20, 6], "v": 20, "o": 2, "kv": -2, "ko": -1}, {"t": "push", "heap": [2, 20, 6, 12], "v": 12, "u": 11, "d": 1, "pos": 4, "kv": -1}, {"t": "up", "heap": [2, 12, 6, 20], "v": 12, "o": 20, "kv": -1, "ko": -2}, {"t": "up", "heap": [12, 2, 6, 20], "v": 12, "o": 2, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 2, 6, 20], "v": 12, "d": 1, "kv": -1}, {"t": "last", "heap": [20, 2, 6], "v": 20}, {"t": "sink", "heap": [2, 20, 6], "v": 20, "o": 2, "kv": -2, "ko": -1}, {"t": "push", "heap": [2, 20, 6, 13], "v": 13, "u": 12, "d": 1, "pos": 4, "kv": -1}, {"t": "up", "heap": [2, 13, 6, 20], "v": 13, "o": 20, "kv": -1, "ko": -2}, {"t": "up", "heap": [13, 2, 6, 20], "v": 13, "o": 2, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 2, 6, 20], "v": 13, "d": 1, "kv": -1}, {"t": "last", "heap": [20, 2, 6], "v": 20}, {"t": "sink", "heap": [2, 20, 6], "v": 20, "o": 2, "kv": -2, "ko": -1}, {"t": "tie", "heap": [2, 20, 6], "v": 20, "u": 13, "d": 2, "cur": 2, "kv": -2}, {"t": "pop", "heap": [null, 20, 6], "v": 2, "d": 1, "kv": -1}, {"t": "last", "heap": [6, 20], "v": 6}, {"t": "stay", "heap": [6, 20], "v": 6, "o": 20, "kv": -1, "ko": -2}, {"t": "push", "heap": [6, 20, 3], "v": 3, "u": 2, "d": 1, "pos": 3, "kv": -1}, {"t": "up", "heap": [3, 20, 6], "v": 3, "o": 6, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 20, 6], "v": 3, "d": 1, "kv": -1}, {"t": "last", "heap": [6, 20], "v": 6}, {"t": "stay", "heap": [6, 20], "v": 6, "o": 20, "kv": -1, "ko": -2}, {"t": "push", "heap": [6, 20, 4], "v": 4, "u": 3, "d": 1, "pos": 3, "kv": -1}, {"t": "up", "heap": [4, 20, 6], "v": 4, "o": 6, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 20, 6], "v": 4, "d": 1, "kv": -1}, {"t": "last", "heap": [6, 20], "v": 6}, {"t": "stay", "heap": [6, 20], "v": 6, "o": 20, "kv": -1, "ko": -2}, {"t": "push", "heap": [6, 20, 5], "v": 5, "u": 4, "d": 1, "pos": 3, "kv": -1}, {"t": "up", "heap": [5, 20, 6], "v": 5, "o": 6, "kv": -1, "ko": -1}, {"t": "pop", "heap": [null, 20, 6], "v": 5, "d": 1, "kv": -1}, {"t": "last", "heap": [6, 20], "v": 6}, {"t": "stay", "heap": [6, 20], "v": 6, "o": 20, "kv": -1, "ko": -2}, {"t": "push", "heap": [6, 20, 18], "v": 18, "u": 5, "d": 2, "pos": 3, "kv": -2}, {"t": "upstop", "heap": [6, 20, 18], "v": 18, "o": 6, "kv": -2, "ko": -1}, {"t": "tie", "heap": [6, 20, 18], "v": 20, "u": 5, "d": 2, "cur": 2, "kv": -2}, {"t": "pop", "heap": [null, 20, 18], "v": 6, "d": 1, "kv": -1}, {"t": "last", "heap": [18, 20], "v": 18}, {"t": "stay", "heap": [18, 20], "v": 18, "o": 20, "kv": -2, "ko": -2}, {"t": "push", "heap": [18, 20, 7], "v": 7, "u": 6, "d": 1, "pos": 3, "kv": -1}, {"t": "up", "heap": [7, 20, 18], "v": 7, "o": 18, "kv": -1, "ko": -2}, {"t": "pop", "heap": [null, 20, 18], "v": 7, "d": 1, "kv": -1}, {"t": "last", "heap": [18, 20], "v": 18}, {"t": "stay", "heap": [18, 20], "v": 18, "o": 20, "kv": -2, "ko": -2}, {"t": "push", "heap": [18, 20, 8], "v": 8, "u": 7, "d": 1, "pos": 3, "kv": -1}, {"t": "up", "heap": [8, 20, 18], "v": 8, "o": 18, "kv": -1, "ko": -2}, {"t": "pop", "heap": [null, 20, 18], "v": 8, "d": 1, "kv": -1}, {"t": "last", "heap": [18, 20], "v": 18}, {"t": "stay", "heap": [18, 20], "v": 18, "o": 20, "kv": -2, "ko": -2}, {"t": "push", "heap": [18, 20, 9], "v": 9, "u": 8, "d": 1, "pos": 3, "kv": -1}, {"t": "up", "heap": [9, 20, 18], "v": 9, "o": 18, "kv": -1, "ko": -2}, {"t": "pop", "heap": [null, 20, 18], "v": 9, "d": 1, "kv": -1}, {"t": "last", "heap": [18, 20], "v": 18}, {"t": "stay", "heap": [18, 20], "v": 18, "o": 20, "kv": -2, "ko": -2}, {"t": "tie", "heap": [18, 20], "v": 18, "u": 9, "d": 2, "cur": 2, "kv": -2}, {"t": "tie", "heap": [18, 20], "v": 20, "u": 9, "d": 2, "cur": 2, "kv": -2}, {"t": "pop", "heap": [null, 20], "v": 18, "d": 2, "kv": -2}, {"t": "last", "heap": [20], "v": 20}, {"t": "push", "heap": [20, 19], "v": 19, "u": 18, "d": 2, "pos": 2, "kv": -2}, {"t": "up", "heap": [19, 20], "v": 19, "o": 20, "kv": -2, "ko": -2}, {"t": "pop", "heap": [null, 20], "v": 19, "d": 2, "kv": -2}, {"t": "last", "heap": [20], "v": 20}, {"t": "pop", "heap": [], "v": 20, "d": 2, "kv": -2}, {"t": "push", "heap": [21], "v": 21, "u": 20, "d": 2, "pos": 1, "kv": -2}, {"t": "pop", "heap": [], "v": 21, "d": 2, "kv": -2}], "res": {"golden: graph [7,8]": {"A": [[4, 21500.0], [1, 11000.0], [0, 0], [0, 0]], "D": [[3, 14500.0], [2, 19000.0], [0, 0], [0, 0]], "con": {"A": 0, "B": 4, "X": 3, "Y": 1, "M": 4, "D": 0}, "pairs": [{"s": "A", "d": "B", "min": 10, "km": 3.0, "mid": []}, {"s": "A", "d": "X", "min": 22, "km": 5.0, "mid": ["B"]}, {"s": "A", "d": "Y", "min": 24, "km": 5.5, "mid": ["B"]}, {"s": "A", "d": "M", "min": 30, "km": 8.0, "mid": ["B", "X"]}, {"s": "A", "d": "D", "min": 50, "km": 11.0, "mid": ["B", "Y", "M"]}, {"s": "B", "d": "X", "min": 7, "km": 2.0, "mid": []}, {"s": "B", "d": "Y", "min": 7, "km": 2.5, "mid": []}, {"s": "B", "d": "M", "min": 15, "km": 5.0, "mid": ["X"]}, {"s": "B", "d": "D", "min": 35, "km": 8.0, "mid": ["X", "M"]}, {"s": "X", "d": "M", "min": 7, "km": 3.0, "mid": []}, {"s": "X", "d": "D", "min": 27, "km": 6.0, "mid": ["M"]}, {"s": "Y", "d": "M", "min": 7, "km": 2.5, "mid": []}, {"s": "Y", "d": "D", "min": 25, "km": 5.5, "mid": ["M"]}, {"s": "M", "d": "D", "min": 10, "km": 3.0, "mid": []}]}, "shared: graph [7,9], igraph heap": {"A": [[4, 21500.0], [1, 11000.0], [0, 0], [0, 0]], "D": [[3, 14500.0], [2, 19000.0], [0, 0], [0, 0]], "con": {"A": 0, "B": 4, "X": 4, "Y": 0, "M": 4, "D": 0}, "pairs": [{"s": "A", "d": "B", "min": 10, "km": 3.0, "mid": []}, {"s": "A", "d": "X", "min": 22, "km": 5.0, "mid": ["B"]}, {"s": "A", "d": "Y", "min": 24, "km": 5.5, "mid": ["B"]}, {"s": "A", "d": "M", "min": 30, "km": 8.0, "mid": ["B", "X"]}, {"s": "A", "d": "D", "min": 50, "km": 11.0, "mid": ["B", "X", "M"]}, {"s": "B", "d": "X", "min": 7, "km": 2.0, "mid": []}, {"s": "B", "d": "Y", "min": 7, "km": 2.5, "mid": []}, {"s": "B", "d": "M", "min": 15, "km": 5.0, "mid": ["X"]}, {"s": "B", "d": "D", "min": 35, "km": 8.0, "mid": ["X", "M"]}, {"s": "X", "d": "M", "min": 7, "km": 3.0, "mid": []}, {"s": "X", "d": "D", "min": 27, "km": 6.0, "mid": ["M"]}, {"s": "Y", "d": "M", "min": 7, "km": 2.5, "mid": []}, {"s": "Y", "d": "D", "min": 25, "km": 5.5, "mid": ["M"]}, {"s": "M", "d": "D", "min": 10, "km": 3.0, "mid": []}]}, "canonical on [7,8]": {"A": [[4, 21500.0], [1, 11000.0], [0, 0], [0, 0]], "D": [[3, 14500.0], [2, 19000.0], [0, 0], [0, 0]], "con": {"A": 0, "B": 4, "X": 4, "Y": 0, "M": 4, "D": 0}, "pairs": [{"s": "A", "d": "B", "min": 10, "km": 3.0, "mid": []}, {"s": "A", "d": "X", "min": 22, "km": 5.0, "mid": ["B"]}, {"s": "A", "d": "Y", "min": 24, "km": 5.5, "mid": ["B"]}, {"s": "A", "d": "M", "min": 30, "km": 8.0, "mid": ["B", "X"]}, {"s": "A", "d": "D", "min": 50, "km": 11.0, "mid": ["B", "X", "M"]}, {"s": "B", "d": "X", "min": 7, "km": 2.0, "mid": []}, {"s": "B", "d": "Y", "min": 7, "km": 2.5, "mid": []}, {"s": "B", "d": "M", "min": 15, "km": 5.0, "mid": ["X"]}, {"s": "B", "d": "D", "min": 35, "km": 8.0, "mid": ["X", "M"]}, {"s": "X", "d": "M", "min": 7, "km": 3.0, "mid": []}, {"s": "X", "d": "D", "min": 27, "km": 6.0, "mid": ["M"]}, {"s": "Y", "d": "M", "min": 7, "km": 2.5, "mid": []}, {"s": "Y", "d": "D", "min": 25, "km": 5.5, "mid": ["M"]}, {"s": "M", "d": "D", "min": 10, "km": 3.0, "mid": []}]}, "canonical on [7,9]": {"A": [[4, 21500.0], [1, 11000.0], [0, 0], [0, 0]], "D": [[3, 14500.0], [2, 19000.0], [0, 0], [0, 0]], "con": {"A": 0, "B": 4, "X": 4, "Y": 0, "M": 4, "D": 0}, "pairs": [{"s": "A", "d": "B", "min": 10, "km": 3.0, "mid": []}, {"s": "A", "d": "X", "min": 22, "km": 5.0, "mid": ["B"]}, {"s": "A", "d": "Y", "min": 24, "km": 5.5, "mid": ["B"]}, {"s": "A", "d": "M", "min": 30, "km": 8.0, "mid": ["B", "X"]}, {"s": "A", "d": "D", "min": 50, "km": 11.0, "mid": ["B", "X", "M"]}, {"s": "B", "d": "X", "min": 7, "km": 2.0, "mid": []}, {"s": "B", "d": "Y", "min": 7, "km": 2.5, "mid": []}, {"s": "B", "d": "M", "min": 15, "km": 5.0, "mid": ["X"]}, {"s": "B", "d": "D", "min": 35, "km": 8.0, "mid": ["X", "M"]}, {"s": "X", "d": "M", "min": 7, "km": 3.0, "mid": []}, {"s": "X", "d": "D", "min": 27, "km": 6.0, "mid": ["M"]}, {"s": "Y", "d": "M", "min": 7, "km": 2.5, "mid": []}, {"s": "Y", "d": "D", "min": 25, "km": 5.5, "mid": ["M"]}, {"s": "M", "d": "D", "min": 10, "km": 3.0, "mid": []}]}}};
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const V = DATA.V, GOLD = DATA.res['golden: graph [7,8]'], SHARE = DATA.res['shared: graph [7,9], igraph heap'];
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COL = { R1: '#5B6472', R2: '#0F7B6C', R3: '#7A4E9F', R4: '#2B6CB0' }, OR = '#C2560F', INK = '#14213D', SOFT = '#4A5568', LINE = '#B8C1CC';
+const min = s => { const [h, m] = s.split(':'); return h * 60 + +m; }, clk = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+const TRIPS = [
+  { n: 'R1 7:00', r: 'R1', s: [['A', 0, '7:00'], ['B', '7:10', 0]] },
+  { n: 'R2 7:15', r: 'R2', s: [['B', 0, '7:15'], ['X', '7:22', '7:23'], ['M', '7:30', 0]] },
+  { n: 'R3 7:17', r: 'R3', s: [['B', 0, '7:17'], ['Y', '7:24', '7:25'], ['M', '7:32', 0]] },
+  { n: 'R4 7:40', r: 'R4', s: [['M', 0, '7:40'], ['D', '7:50', 0]] },
+  { n: 'R3 7:42', r: 'R3', s: [['B', 0, '7:42'], ['Y', '7:49', '7:50'], ['M', '7:57', 0]] },
+  { n: 'R3 8:07', r: 'R3', late: 1, s: [['B', 0, '8:07'], ['Y', '8:14', '8:15'], ['M', '8:22', 0]] },
+  { n: 'R4 8:30', r: 'R4', late: 1, s: [['M', 0, '8:30'], ['D', '8:40', 0]] }];
+const H = new Map();                       // section -> {enter(last), next(), prev(), leave()}
+
+/* ---------- network drawing ---------- */
+const P = { A: [80, 280], B: [330, 280], X: [520, 110], Y: [520, 450], M: [710, 280], D: [920, 280] };
+const LEGS = [['R1', 'A', 'B'], ['R2', 'B', 'X'], ['R2', 'X', 'M'], ['R3', 'B', 'Y'], ['R3', 'Y', 'M'], ['R4', 'M', 'D']];
+function net(svg, big) {
+  const r = big ? 44 : 34, f = big ? 46 : 32;
+  let o = LEGS.map(([c, a, b]) => `<line data-l="${a}${b}" x1="${P[a][0]}" y1="${P[a][1]}" x2="${P[b][0]}" y2="${P[b][1]}" stroke="${COL[c]}" stroke-width="${big ? 12 : 8}" stroke-linecap="round" opacity="${big ? .35 : .45}"/>`).join('');
+  if (!big) o += [['R1', 205, 258], ['R2', 400, 170], ['R2', 640, 170], ['R3', 400, 408], ['R3', 640, 408], ['R4', 815, 258]].map(([c, x, y]) => `<text x="${x}" y="${y}" font-size="26" font-weight="700" text-anchor="middle" fill="${COL[c]}">${c}</text>`).join('');
+  o += Object.entries(P).map(([k, [x, y]]) => `<circle data-s="${k}" cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="5"/><text x="${x}" y="${y + f * .36}" font-size="${f}" font-weight="700" text-anchor="middle" fill="${INK}">${k}</text>`).join('');
+  svg.innerHTML = o + '<g class="mv"></g>';
+}
+function at(stops, t) {                    // position of a trip or passenger at minute t
+  const w = []; stops.forEach(([s, a, d]) => { if (a) w.push([min(a), s]); if (d) w.push([min(d), s]); });
+  if (t < w[0][0] || t > w[w.length - 1][0]) return null;
+  for (let i = 1; i < w.length; i++) if (t <= w[i][0]) { const k = (t - w[i - 1][0]) / (w[i][0] - w[i - 1][0] || 1), a = P[w[i - 1][1]], b = P[w[i][1]]; return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k]; }
+}
+function clockPlayer(sec, range, clock, btn, speed, draw) {
+  let on = false, raf = 0, prev = 0, pos = +range.value; const hi = +range.max, lo = +range.min;
+  const paint = () => { range.value = pos; clock.textContent = clk(pos + 1e-6); draw(pos); };
+  const label = () => btn.textContent = on ? 'Dừng' : (pos >= hi ? 'Phát lại' : 'Phát');
+  const tick = ts => { if (!on) return; if (prev) pos = Math.min(hi, pos + (ts - prev) / 1000 * speed); prev = ts; paint(); if (pos >= hi) { on = false; label(); return; } raf = requestAnimationFrame(tick); };
+  const play = () => { if (pos >= hi) pos = lo; on = true; prev = 0; label(); cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); };
+  const stop = () => { on = false; cancelAnimationFrame(raf); label(); };
+  btn.onclick = () => on ? stop() : play(); range.oninput = () => { pos = +range.value; stop(); paint(); };
+  return { play, stop, set: v => { pos = v; paint(); label(); }, lo, hi };
+}
+
+/* ---------- slide: shared search flow ---------- */
+{
+  const box = (x, y, w, h, t, s, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="#FBFAF6" stroke="${c}" stroke-width="3"/><text x="${x + w / 2}" y="${y + (s ? h / 2 - 4 : h / 2 + 9)}" text-anchor="middle" font-size="28" font-weight="700" fill="${INK}">${t}</text>${s ? `<text x="${x + w / 2}" y="${y + h / 2 + 30}" text-anchor="middle" font-size="22" fill="${SOFT}">${s}</text>` : ''}`;
+  const arr = (x1, y1, x2, y2) => `<line x1="${x1}" y1="${y1}" x2="${x2 - 12}" y2="${y2}" stroke="${INK}" stroke-width="3" marker-end="url(#ah)"/>`;
+  $('#flow').innerHTML = `<defs><marker id="ah" markerWidth="10" markerHeight="10" refX="6" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${INK}"/></marker></defs>
+  <g><text x="0" y="44" font-size="27" font-weight="700" fill="${INK}">Golden: chạy riêng</text>${box(0, 66, 380, 120, 'Đồ thị [7, 8]', 'cạnh chuyển tuyến đến 8:00', COL.R4)}${arr(380, 126, 500, 126)}${box(500, 66, 340, 120, 'Dijkstra', 'một lần cho khung này', LINE)}${arr(840, 126, 1180, 126)}${box(1180, 66, 548, 120, 'Kết quả khung [7, 8]', 'mốc tham chiếu', COL.R4)}</g>
+  <g class="frag"><text x="0" y="290" font-size="27" font-weight="700" fill="${INK}">Chạy chung</text>${box(0, 312, 380, 120, 'Đồ thị [7, 9]', 'cạnh chuyển tuyến đến 9:00', '#E07B39')}${arr(380, 372, 500, 372)}${box(500, 312, 340, 120, 'Dijkstra', 'một lần cho cả hai khung', LINE)}${arr(840, 372, 1180, 372)}<text x="1004" y="352" text-anchor="middle" font-size="22" fill="${SOFT}">lọc giờ đến ≤ 8:00</text>${box(1180, 312, 548, 120, 'Kết quả khung [7, 8]', 'lấy từ lần tìm kiếm chung', '#E07B39')}<path d="M 1004 372 V 526 H 1168" fill="none" stroke="${INK}" stroke-width="3" marker-end="url(#ah)"/><text x="1090" y="512" text-anchor="middle" font-size="22" fill="${SOFT}">≤ 9:00</text>${box(1180, 480, 548, 92, 'Kết quả khung [7, 9]', '', LINE)}</g>
+  <g class="frag"><line x1="1454" y1="192" x2="1454" y2="306" stroke="${OR}" stroke-width="4" stroke-dasharray="8 7"/><rect x="1334" y="222" width="240" height="54" rx="27" fill="${OR}"/><text x="1454" y="258" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">có trùng không?</text></g>`;
+}
+
+/* ---------- slide: buses ---------- */
+{
+  const sec = $('#s-bus'), svg = $('#busnet'), tb = $('#tt tbody'); net(svg);
+  const route = t => t.s.map(([s, a, d]) => `${s} ${a || d}`).join(' → ');
+  tb.innerHTML = TRIPS.map(t => `<tr class="${t.late ? 'late' : ''}"><td><b class="${t.late ? '' : t.r.toLowerCase()}">${t.r}</b></td><td>${route(t)}</td></tr>`).join('');
+  const rows = $$('tr', tb), mv = $('.mv', svg);
+  mv.innerHTML = TRIPS.map(t => `<g visibility="hidden"><rect x="-62" y="-24" width="124" height="48" rx="24" fill="${COL[t.r]}" stroke="${t.late ? '#E07B39' : '#fff'}" stroke-width="${t.late ? 6 : 3}"/><text y="9" text-anchor="middle" font-size="24" font-weight="700" fill="#fff">${t.n}</text></g>`).join('');
+  const gs = [...mv.children];
+  const cp = clockPlayer(sec, $('#busT'), $('#busClock'), $('#busPlay'), 7, t => TRIPS.forEach((tr, i) => {
+    const p = at(tr.s, t); gs[i].setAttribute('visibility', p ? 'visible' : 'hidden'); if (p) gs[i].setAttribute('transform', `translate(${p[0]},${p[1]})`); rows[i].classList.toggle('run', !!p); $('#busClock').style.color = t > 480 ? OR : INK; }));
+  H.set(sec, { enter: last => { cp.set(last ? cp.hi : cp.lo); if (!last && !INST) cp.play(); }, leave: cp.stop });
+}
+
+/* ---------- slide: space-time ---------- */
+{
+  const sec = $('#s-st'), svg = $('#stsvg'), X = t => 90 + (t - 420) * 12.6, R = { A: 50, B: 150, X: 250, Y: 350, M: 470, D: 570 };
+  let o = `<rect id="stshade" x="${X(480)}" y="10" width="${X(547) - X(480)}" height="590" fill="#DAD6CB" opacity=".75"/>`;
+  for (const k in R) o += `<line x1="90" x2="${X(547)}" y1="${R[k]}" y2="${R[k]}" stroke="#C9CED6"/><text x="40" y="${R[k] + 12}" font-size="34" font-weight="700" text-anchor="middle" fill="${INK}">${k}</text>`;
+  for (let t = 420; t <= 540; t += 15) o += `<text x="${X(t)}" y="630" font-size="22" text-anchor="middle" fill="${SOFT}">${clk(t)}</text>`;
+  TRIPS.forEach(t => { const w = []; t.s.forEach(([s, a, d]) => { if (a) w.push([min(a), s]); if (d) w.push([min(d), s]); });
+    o += `<polyline points="${w.map(([m, s]) => X(m) + ',' + R[s]).join(' ')}" fill="none" stroke="${COL[t.r]}" stroke-width="5"${t.late ? ' opacity=".75"' : ''}/>` + w.map(([m, s]) => `<circle cx="${X(m)}" cy="${R[s]}" r="7" fill="${COL[t.r]}"/>`).join('');
+    const i = t.r === 'R1' || t.r === 'R4' ? 0 : 1, q = w[i], lx = t.r === 'R1' ? X(425) + 14 : t.r === 'R4' ? X(q[0] + 7) + 14 : X(q[0] + 1) + 16, ly = t.r === 'R1' ? 96 : t.r === 'R4' ? 534 : R[q[1]] - 12;
+    o += `<text x="${lx}" y="${ly}" font-size="23" font-weight="700" fill="${COL[t.r]}">${t.n}</text>`; });
+  const arc = (s, a, b, late) => { const x1 = X(min(a)), x2 = X(min(b)), h = Math.min(62, 14 + (x2 - x1) * .13); return `<path class="${late ? 'frag' : ''}" d="M${x1},${R[s]} C${x1 + (x2 - x1) * .2},${R[s] - h * 1.35} ${x1 + (x2 - x1) * .8},${R[s] - h * 1.35} ${x2},${R[s]}" fill="none" stroke="${late ? '#D9621A' : INK}" stroke-width="${late ? 4 : 3.5}" stroke-dasharray="9 6"/>`; };
+  [['B', '7:10', '7:15'], ['B', '7:10', '7:17'], ['B', '7:10', '7:42'], ['M', '7:30', '7:40'], ['M', '7:32', '7:40']].forEach(e => o += arc(...e));
+  [['B', '7:10', '8:07'], ['M', '7:30', '8:30'], ['M', '7:32', '8:30'], ['M', '7:57', '8:30'], ['M', '8:22', '8:30']].forEach(e => o += arc(...e, 1));
+  o += `<g id="stw1" style="transition:transform .9s ease"><line x1="${X(480)}" x2="${X(480)}" y1="10" y2="600" stroke="${OR}" stroke-width="4"/><text x="${X(480) - 12}" y="32" font-size="23" font-weight="700" text-anchor="end" fill="${OR}">cuối khung</text></g>`;
+  svg.innerHTML = o; const sh = $('#stshade'), dx = X(540) - X(480); sh.style.transition = 'transform .9s ease'; sh.style.transformBox = 'view-box';
+  let k = 0;
+  const draw = () => { $('#stw1').style.transform = k ? `translateX(${dx}px)` : ''; sh.style.transform = k ? `translateX(${dx}px)` : ''; $$('.frag', svg).forEach(p => p.classList.toggle('on', k > 0));
+    $('#stT').textContent = k ? 'Đồ thị khung [7, 9]: thêm 5 cạnh, không cạnh nào giúp đến D trước 8:00' : 'Đồ thị khung [7, 8]: 5 cạnh chuyển tuyến nằm trong khung';
+    $('#stC').innerHTML = k ? 'Năm cạnh màu cam chỉ dẫn đến hai chuyến R3 8:07 và R4 8:30, tức là đến các đỉnh sau 8:00. Không có thêm đường đi nào đến các đỉnh ≤ 8:00, nên tập đỉnh đến được và số lần chuyển không đổi.' : 'Hai chuyến R3 8:07 và R4 8:30 vẫn có trong đồ thị, nhưng không có cạnh chuyển tuyến nào dẫn đến chúng vì thời điểm khởi hành nằm sau 8:00.'; };
+  H.set(sec, { enter: l => { k = l ? 1 : 0; draw(); }, next: () => k ? false : (k = 1, draw(), true), prev: () => k ? (k = 0, draw(), true) : false });
+}
+
+/* ---------- slide: two equal paths ---------- */
+{
+  const sec = $('#s-two'), svg = $('#twonet'); net(svg); const mv = $('.mv', svg), fr = $('.frag', sec);
+  const S1 = [['A', 0, '7:00'], ['B', '7:10', '7:15'], ['X', '7:22', '7:23'], ['M', '7:30', '7:40'], ['D', '7:50', '7:52']], S2 = [['A', 0, '7:00'], ['B', '7:10', '7:17'], ['Y', '7:24', '7:25'], ['M', '7:32', '7:40'], ['D', '7:50', '7:52']];
+  mv.innerHTML = [[COL.R2, 'qua X'], [COL.R3, 'qua Y']].map(([c, n]) => `<g><rect x="-56" y="-21" width="112" height="42" rx="21" fill="${c}" stroke="#fff" stroke-width="3"/><text y="8" text-anchor="middle" font-size="23" font-weight="700" fill="#fff">${n}</text></g>`).join('');
+  const [g1, g2] = mv.children;
+  const cp = clockPlayer(sec, $('#twoT'), $('#twoClock'), $('#twoPlay'), 4.5, t => { const a = at(S1, t), b = at(S2, t), off = 64; g1.setAttribute('transform', `translate(${a[0]},${a[1] - (a[1] > 200 ? off : 0)})`); g2.setAttribute('transform', `translate(${b[0]},${b[1] + (b[1] < 360 ? off : 0)})`); });
+  H.set(sec, { enter: l => { fr.classList.toggle('on', l); cp.set(l ? cp.hi : cp.lo); if (!l && !INST) cp.play(); }, leave: cp.stop, next: () => fr.classList.contains('on') ? false : (cp.stop(), cp.set(cp.hi), fr.classList.add('on'), true), prev: () => fr.classList.contains('on') ? (fr.classList.remove('on'), true) : false });
+}
+
+/* ---------- heap view ---------- */
+const XY = (w, h) => [[.5, .14], [.27, .5], [.73, .5], [.15, .86], [.39, .86]].map(([x, y]) => [x * w, y * h]);
+class HeapView {
+  constructor(host, w, h) {
+    this.host = host; this.pos = XY(w, h); this.el = {}; this.in = new Set();
+    const L = [[0, 1], [0, 2], [1, 3]], p = this.pos;
+    host.innerHTML = `<svg width="${w}" height="${h}">${L.map(([a, b]) => `<line x1="${p[a][0]}" y1="${p[a][1]}" x2="${p[b][0]}" y2="${p[b][1]}" stroke="${LINE}" stroke-width="3"/>`).join('')}${p.slice(0, 4).map(([x, y], i) => `<rect x="${x - 84}" y="${y - 38}" width="168" height="76" rx="38" fill="#fff" stroke="${LINE}" stroke-width="2.5" stroke-dasharray="7 6"/><text class="slotno" x="${x + 98}" y="${y - 26}">vị trí ${i + 1}</text>`).join('')}</svg>`;
+  }
+  node(v) {
+    if (!this.el[v]) { const x = V[v], d = document.createElement('div'); d.className = `nd ${x.route} off${x.late ? ' late' : ''}`; d.innerHTML = `<b>${x.trip}</b><span>${x.stop} ${x.kind === 'arr' ? 'đến' : 'đi'} · ${x.route === 'R4' ? 2 : 1} lần chuyển</span>`; this.host.append(d); this.el[v] = d; }
+    return this.el[v];
+  }
+  show(ev, fast) {
+    this.host.style.setProperty('--dt', fast ? '.26s' : '.5s');
+    const now = new Set(ev.heap.filter(v => v !== null));
+    ev.heap.forEach((v, i) => { if (v === null) return; const d = this.node(v), [x, y] = this.pos[i];
+      if (!this.in.has(v)) { d.style.transition = 'none'; d.style.transform = `translate(${x}px,${y + 70}px)`; void d.offsetWidth; d.style.transition = ''; }
+      d.style.transform = `translate(${x}px,${y}px)`; d.classList.remove('off'); });
+    this.in.forEach(v => { if (!now.has(v)) { const d = this.el[v]; d.classList.add('off'); d.style.transform = `translate(${this.pos[0][0]}px,${this.pos[0][1] - 80}px)`; } });
+    for (const v in this.el) { this.el[v].classList.toggle('act', +v === ev.v && now.has(+v)); this.el[v].classList.toggle('cmp', +v === ev.o); }
+    this.in = now;
+  }
+}
+const nm = v => `<b class="${V[v].route.toLowerCase()}">${V[v].trip}</b>`, kd = k => String(k).replace('-', '−');
+const place = v => `${V[v].stop} ${V[v].kind === 'arr' ? 'đến' : 'đi'} ${V[v].time}`;
+function caption(e) {
+  switch (e.t) {
+    case 'pop': return [`Lấy phần tử ở vị trí 1 ra: ${nm(e.v)} (${place(e.v)}).`, ''];
+    case 'last': return [`Phần tử cuối, ${nm(e.v)}, lên thế chỗ ở vị trí 1.`, ''];
+    case 'stay': return [`So với con ${nm(e.o)}: ${kd(e.kv)} < ${kd(e.ko)} là <b>sai</b> → ${nm(e.v)} ở lại vị trí 1.`, 'Khóa = âm số lần chuyển.'];
+    case 'sink': return [`So với con ${nm(e.o)}: ${kd(e.kv)} < ${kd(e.ko)} là <b>đúng</b> → ${nm(e.v)} đi xuống, ${nm(e.o)} lên vị trí 1.`, 'Khóa = âm số lần chuyển. Hai con ngang nhau thì con bên trái được chọn.'];
+    case 'push': return [`Thêm ${nm(e.v)} (${place(e.v)}) vào cuối heap, vị trí ${e.pos}.`, e.d === 2 ? '2 lần chuyển.' : '1 lần chuyển.'];
+    case 'up': return [`So với cha ${nm(e.o)}: ${kd(e.kv)} < ${kd(e.ko)} là <b>sai</b> → không dừng, ${nm(e.v)} đổi chỗ với cha.`, 'Khóa = âm số lần chuyển.'];
+    case 'upstop': return [`So với cha ${nm(e.o)}: ${kd(e.kv)} < ${kd(e.ko)} là <b>đúng</b> → dừng, ${nm(e.v)} giữ chỗ.`, 'Khóa = âm số lần chuyển.'];
+    case 'tie': return [`${nm(e.v)} đã được ghi nhận với ${e.cur} lần chuyển; đường này cũng ${e.d} → không thay thế.`, ''];
+  }
+}
+const R740 = V.find(v => v.trip === 'R4 7:40' && v.kind === 'dep').id;
+const SUMM = {
+  g78: { 'R3 7:42': ['R3 7:42 đến M lúc 7:57, trễ hơn 7:40: không nối được vào R4 7:40.', 'Sau khi lấy ra, phần tử cuối là R3 7:17. Nó lên vị trí 1 và ở lại vì ngang với R2 7:15.'],
+    'R3 7:17': ['R3 7:17 đến M lúc 7:32, là chuyến đầu tiên nối được vào R4 7:40: ghi nhận đường qua Y.', 'R4 7:40 được thêm vào heap với 2 lần chuyển.'],
+    'R2 7:15': ['R2 7:15 đến M lúc 7:30 và cũng nối được, nhưng 2 lần chuyển chỉ ngang bằng: không thay thế.', 'Đường qua Y được giữ.'],
+    'R4 7:40': ['R4 7:40 đến D lúc 7:50. Đường A → D của golden: A, B, Y, M, D.', 'Thứ tự lấy ra: R3 7:42, R3 7:17, R2 7:15.'] },
+  g79: { 'R3 7:42': ['R3 7:42 đến M lúc 7:57, trễ hơn 7:40: không nối được vào R4 7:40.', 'Sau khi lấy ra, phần tử cuối là R4 8:30 (2 lần chuyển). Nó đi xuống, R2 7:15 lên vị trí 1.'],
+    'R2 7:15': ['R2 7:15 đến M lúc 7:30, là chuyến đầu tiên nối được vào R4 7:40: ghi nhận đường qua X.', 'R4 7:40 được thêm vào heap với 2 lần chuyển.'],
+    'R3 7:17': ['R3 7:17 đến M lúc 7:32 và cũng nối được, nhưng 2 lần chuyển chỉ ngang bằng: không thay thế.', 'Đường qua X được giữ.'],
+    'R4 7:40': ['R4 7:40 đến D lúc 7:50. Đường A → D khi chạy chung: A, B, X, M, D.', 'Thứ tự lấy ra: R3 8:07, R3 7:42, R2 7:15, R3 7:17.'] } };
+const START = {
+  g78add: ['R1 vừa đến B lúc 7:10. Heap đang rỗng.', 'Ba chuyến có thể lên tại B trước 8:00: R2 7:15, R3 7:17, R3 7:42, mỗi chuyến 1 lần chuyển.'],
+  g78pops: ['Heap sau khi thêm ba chuyến. Vị trí 1 là R3 7:42.', 'Bấm → để cho từng chuyến chạy từ B đến M. Bấm "Tạm dừng" (phím P) để tự đi từng bước bằng phím ← và →.'],
+  g79add: ['Ba chuyến đầu được thêm giống hệt golden.', 'Đồ thị [7, 9] có thêm cạnh từ B đến R3 8:07, nên còn một chuyến nữa phải thêm.'],
+  g79chain: ['Vị trí 1 là R3 8:07, nên chuyến này được lấy ra trước tiên.', 'Các đỉnh tiếp theo của chuyến là Y đến, Y đi và M đến; mỗi đỉnh được thêm vào rồi lấy ra ngay.'],
+  g79pops: ['Heap sau khi R3 8:07 chạy xong: R3 7:42, R2 7:15, R3 7:17 và R4 8:30 ở cuối.', 'So với golden, khác biệt duy nhất là R4 8:30 ở vị trí 4.'] };
+const CHAIN = [['Lấy R3 8:07 tại B: R2 7:15 ở cuối lên vị trí 1.', 'Heap: R2 7:15, R3 7:42, R3 7:17.'], ['Qua đỉnh Y đến: R3 7:42 ở cuối lên vị trí 1.', 'Heap: R3 7:42, R2 7:15, R3 7:17.'], ['Qua đỉnh Y đi: R2 7:15 lại lên vị trí 1.', 'Heap: R2 7:15, R3 7:42, R3 7:17.'], ['Qua đỉnh M đến (8:22): R3 7:42 lại lên vị trí 1. Trễ hơn 7:40 nên không nối được R4 7:40.', 'Heap: R3 7:42, R2 7:15, R3 7:17, đúng như golden ở cùng thời điểm.'], ['Tại M, hành khách có thể chờ R4 8:30: thêm vào cuối heap với 2 lần chuyển và giữ chỗ.', 'Đây là phần tử mà golden không có.']];
+
+$$('section.heap').forEach(sec => {
+  const run = sec.dataset.run, E = DATA[run], kind = sec.dataset.groups, key = run + kind;
+  const firstPop = t => E.findIndex(e => e.t === 'pop' && V[e.v].trip === t);
+  let start, groups = [];                                   // groups: [from, to, caption]
+  if (kind === 'add') { start = run === 'g79' ? E.findIndex(e => e.t === 'push' && V[e.v].trip === 'R3 8:07') - 1 : 2; const end = (run === 'g79' ? firstPop('R3 8:07') : firstPop('R3 7:42')) - 1; for (let i = start + 1; i <= end; i++) groups.push([i, i, null]); }
+  else if (kind === 'chain') { start = firstPop('R3 8:07') - 1; const end = firstPop('R3 7:42') - 1; let a = start + 1; for (let i = a; i <= end; i++) { const nx = E[i + 1]; if (i === end || (nx.t === 'push')) { groups.push([a, i, null]); a = i + 1; } } groups.forEach((g, i) => g[2] = CHAIN[i]); }
+  else { start = firstPop('R3 7:42') - 1; let a = start + 1; for (let i = a; i < E.length; i++) { const t = V[E[a].v].trip, nx = E.slice(i + 1).find(e => e.t === 'pop'); if (E[i + 1] === undefined || (E[i + 1].t === 'pop' && V[nx.v].trip !== t)) { if (SUMM[run][t]) groups.push([a, i, SUMM[run][t]]); a = i + 1; } } }
+  $('h2', sec).style.fontSize = '41px';
+  $('h2', sec).insertAdjacentHTML('afterend', `<div class="row" style="gap:40px; flex:1; min-height:0"><div style="width:1088px"><div class="hv" style="height:490px"></div><div class="strip"></div></div>
+   <div class="side"><div class="card"><h3>Đang xét</h3><p class="big cur"></p></div><div class="card" style="padding:8px 14px"><svg class="mini" width="540" height="206" viewBox="20 50 960 460"></svg></div><div class="card"><h3>Đường vào R4 7:40 được ghi nhận</h3><p class="big rec"></p></div><div class="card"><h3>Thứ tự lấy ra</h3><div class="chips ord"></div></div></div></div>
+   <div class="cap"><div class="txt"></div><div class="step"><div class="pst" role="status"></div><div class="btns"><button class="btn" data-a="back"></button><button class="btn" data-a="micro"></button><button class="btn" data-a="next">Tiếp</button><button class="btn pz" data-a="pause"></button></div></div></div>`);
+  const hv = new HeapView($('.hv', sec), 1088, 490), mini = $('.mini', sec), G = c => $(c, sec); net(mini, 1);
+  const F = [{ i: start, cap: START[key] }], B = [0];       // F: one frame per heap operation, plus one summary frame per group; B: frames where a group ends
+  groups.forEach(([a, b, c]) => { for (let x = a; x <= b; x++) F.push({ i: x, cap: null }); if (c) F.push({ i: b, cap: c }); B.push(F.length - 1); });
+  let f = 0, i = start, timer = 0, paused = false;          // f = current frame, i = its event
+  const paint = (cap, fast) => {
+    const e = E[i], past = E.slice(0, i + 1); hv.show(i === start ? { heap: e.heap } : e, fast);
+    const lp = past.filter(x => x.t === 'pop').pop(), rec = past.find(x => x.t === 'push' && x.v === R740);
+    G('.cur').innerHTML = i === start && kind !== 'add' ? 'chưa lấy phần tử nào' : `${nm(lp.v)}, ${place(lp.v)}`;
+    $$('circle', mini).forEach(c => { const on = c.dataset.s === V[lp.v].stop && !(i === start && kind !== 'add'); c.setAttribute('stroke', on ? '#E07B39' : INK); c.setAttribute('stroke-width', on ? 13 : 5); });
+    const via = rec && V[rec.u].route, ls = via ? (via === 'R2' ? ['AB', 'BX', 'XM', 'MD'] : ['AB', 'BY', 'YM', 'MD']) : [];
+    $$('line', mini).forEach(l => { const on = ls.includes(l.dataset.l); l.setAttribute('opacity', on ? 1 : .28); l.setAttribute('stroke-width', on ? 20 : 12); });
+    G('.rec').innerHTML = rec ? `<span class="${via.toLowerCase()}">qua ${via === 'R2' ? 'X' : 'Y'}</span>, bằng chuyến ${nm(rec.u)}` : '<span style="color:#6B7280">chưa có</span>';
+    const ord = []; past.forEach(x => { if (x.t === 'pop' && !/^R[14]/.test(V[x.v].trip) && !ord.includes(x.v) && !ord.some(v => V[v].trip === V[x.v].trip)) ord.push(x.v); });
+    const cell = v => `<span class="cell ${V[v].route}${V[v].late ? ' late' : ''}">${V[v].trip}</span>`;
+    G('.ord').innerHTML = ord.length ? ord.map(cell).join('<span class="arrow">→</span>') : '<span class="s">chưa có</span>';
+    const hp = e.heap.filter(v => v !== null);
+    G('.strip').innerHTML = `<span class="s" style="width:170px">Viết thành dãy:</span>` + (hp.length ? (e.heap[0] === null ? '<span class="s">(trống)</span>' : '') + hp.map(cell).join('') : '<span class="s">heap rỗng</span>');
+    const [a, b] = cap || caption(e); G('.txt').innerHTML = a + (b ? `<small>${b}</small>` : '');
+  };
+  const ui = () => {                                        // buttons and status line for the current mode
+    sec.classList.toggle('paused', paused); const q = a => G(`[data-a=${a}]`), end = f === F.length - 1;
+    q('back').textContent = paused ? 'Lùi 1 bước' : 'Lùi'; q('micro').textContent = paused ? 'Tiến 1 bước' : 'Bước nhỏ'; q('next').hidden = paused;
+    q('pause').innerHTML = paused ? '<i class="ic play"></i>Chạy tiếp' : '<i class="ic bars"></i>Tạm dừng';
+    q('back').disabled = !f; q('micro').disabled = end; q('next').disabled = end && !timer; q('pause').disabled = end && !paused;
+    G('.pst').innerHTML = `${paused ? '<b>Đang tạm dừng</b> · ' : timer ? 'Đang chạy · ' : ''}bước ${f} / ${F.length - 1}`;
+  };
+  const go = (n, fast) => { f = n; i = F[f].i; paint(F[f].cap, fast); ui(); };
+  const halt = () => { clearTimeout(timer); timer = 0; };
+  const goal = () => B.find(b => b > f);                    // end of the group being shown
+  const run1 = () => {                                      // run automatically to the end of the group
+    const to = goal(), fast = to - B.filter(b => b <= f).pop() > 9, dt = fast ? 430 : 900; if (to === undefined) return false;
+    if (INST || REDUCED) { go(to); return true; }
+    const step = () => { timer = 0; const sum = F[f + 1].cap, more = f + 1 < to; if (more) timer = setTimeout(step, F[f + 2].cap ? dt * 1.4 : dt); go(f + 1, fast && !sum); };
+    step(); return true;
+  };
+  const micro = d => { halt(); paused = true; const n = f + d; if (n < 0 || n >= F.length) { ui(); return false; } go(n); return true; };
+  const next = () => { if (paused) return micro(1); if (timer) { const to = goal(); halt(); go(to); return true; } return run1(); };
+  const prev = () => { if (paused) return micro(-1); halt(); if (!f) return false; go(B.filter(b => b < f).pop()); return true; };
+  const pause = () => { if (paused) { paused = false; if (!run1()) ui(); } else if (f < F.length - 1) { halt(); paused = true; ui(); } };
+  sec.addEventListener('click', e => { const a = e.target.closest('[data-a]')?.dataset.a; if (a === 'next') next(); if (a === 'micro') micro(1); if (a === 'back') prev(); if (a === 'pause') pause(); });
+  H.set(sec, { enter: l => { halt(); paused = false; sec.classList.add('inst'); go(l ? F.length - 1 : 0); void sec.offsetWidth; sec.classList.remove('inst'); }, next, prev, pause, leave: halt });
+});
+
+/* ---------- slide: rules tree ---------- */
+{
+  const p = [[380, 60], [190, 200], [570, 200], [95, 345], [285, 345]], lb = ['ra trước tiên', 'con trái', 'con phải', '', ''];
+  $('#ruletree').innerHTML = [[0, 1], [0, 2], [1, 3], [1, 4]].map(([a, b]) => `<line x1="${p[a][0]}" y1="${p[a][1]}" x2="${p[b][0]}" y2="${p[b][1]}" stroke="${LINE}" stroke-width="4"/>`).join('') + p.map(([x, y], i) => `<rect x="${x - 84}" y="${y - 42}" width="168" height="84" rx="42" fill="${i ? '#fff' : INK}" stroke="${INK}" stroke-width="3"/><text x="${x}" y="${y + (lb[i] ? -2 : 9)}" text-anchor="middle" font-size="25" font-weight="700" fill="${i ? INK : '#fff'}">vị trí ${i + 1}</text>${lb[i] ? `<text x="${x}" y="${y + 24}" text-anchor="middle" font-size="19" fill="${i ? SOFT : '#C9D3E0'}">${lb[i]}</text>` : ''}`).join('');
+}
+
+/* ---------- slide: fork ---------- */
+{
+  const sec = $('#s-fork'), A = new HeapView($('#fA'), 780, 440), B = new HeapView($('#fB'), 780, 440);
+  const ix = E => E.findIndex(e => e.t === 'pop' && V[e.v].trip === 'R3 7:42'), a = ix(DATA.g78), b = ix(DATA.g79); let k = 0;
+  const T = [['Phần tử cuối là <b class="r3">R3 7:17</b> (1 lần chuyển).', 'Phần tử cuối là <b class="r4">R4 8:30</b> (2 lần chuyển).'], ['R3 7:42 được lấy ra; vị trí 1 trống.', 'R3 7:42 được lấy ra; vị trí 1 trống.'], ['R3 7:17 lên thế chỗ.', 'R4 8:30 lên thế chỗ.'],
+    ['So với R2 7:15: −1 &lt; −1 là sai. R3 7:17 ở lại. <b>Chuyến kế tiếp: <span class="r3">R3 7:17</span> → đường qua Y.</b>', 'So với R2 7:15: −2 &lt; −1 là đúng. R4 8:30 đi xuống. <b>Chuyến kế tiếp: <span class="r2">R2 7:15</span> → đường qua X.</b>']];
+  const L = ['Trước khi lấy R3 7:42', 'Bước 1: lấy vị trí 1 ra', 'Bước 2: phần tử cuối lên vị trí 1', 'Bước 3: so với con'];
+  const draw = () => { const f = (E, i) => k ? E[i - 1 + k] : { heap: E[i - 1].heap }; A.show(f(DATA.g78, a)); B.show(f(DATA.g79, b)); $('#fAt').innerHTML = T[k][0]; $('#fBt').innerHTML = T[k][1]; $('#fS').textContent = L[k]; };
+  const next = () => k < 3 ? (k++, draw(), true) : false, prev = () => k ? (k--, draw(), true) : false;
+  sec.addEventListener('click', e => { if (e.target.dataset.a === 'next') next(); if (e.target.dataset.a === 'back') prev(); });
+  H.set(sec, { enter: l => { k = l ? 3 : 0; draw(); }, next, prev });
+}
+
+/* ---------- slide: accessibility ---------- */
+{
+  const km = x => String(x).replace('.', ','), tab = (f, o) => { const r = GOLD.pairs.map((p, i) => [p, SHARE.pairs[i]]).filter(([p]) => p[f] === (f === 's' ? 'A' : 'D'));
+    return `<thead><tr><th>Cặp</th><th class="n">Golden<span class="vi">phút</span></th><th class="n">Chạy chung<span class="vi">phút</span></th><th class="n">Khoảng cách<span class="vi">km</span></th><th>Trùng</th></tr></thead><tbody>` + r.map(([p, q]) => `<tr class="${p.s === 'A' && p.d === 'D' ? 'hl' : ''}"><td>${p.s} → ${p.d}</td><td class="n">${p.min}</td><td class="n">${q.min}</td><td class="n">${km(p.km)}</td><td class="${p.min === q.min && p.km === q.km ? 'ok' : 'no'}">${p.min === q.min && p.km === q.km ? 'có' : 'không'}</td></tr>`).join('') + '</tbody>'; };
+  $('#tA').innerHTML = tab('s'); $('#tD').innerHTML = tab('d');
+  const line = (g, s) => `(0, 30] phút: <b>${g[0][0]} stop, ${km(g[0][1] / 1000)} km</b>; (30, 60] phút: <b>${g[1][0]} stop, ${km(g[1][1] / 1000)} km</b>. Chạy chung: ${JSON.stringify(g) === JSON.stringify(s) ? '<span class="ok">trùng</span>' : '<span class="no">khác</span>'}.`;
+  $('#sumA').innerHTML = `<h3>DPD của A</h3><p class="b">${line(GOLD.A, SHARE.A)}</p>`; $('#sumD').innerHTML = `<h3>OPD của D</h3><p class="b">${line(GOLD.D, SHARE.D)}</p>`;
+}
+
+/* ---------- slide: connectivity count ---------- */
+{
+  const sec = $('#s-con'), pl = $('#pl'), ST = ['B', 'X', 'Y', 'M'], c = $('#cnts'); let k = 0, n = 0, timer = 0; const N = GOLD.pairs.length;
+  c.innerHTML = ST.map(s => `<div class="cnt"><span>${s}</span><div class="trk"><div class="fil" data-f="${s}"></div></div><span data-n="${s}" style="text-align:right">0</span></div>`).join('');
+  const mid = m => m.length ? m.map(s => `<span class="${s === 'X' ? 'r2' : s === 'Y' ? 'r3' : ''}">${s}</span>`).join(', ') : '<span style="color:#6B7280; font-weight:400">không có</span>';
+  const draw = () => { const src = k ? SHARE : GOLD; pl.innerHTML = src.pairs.map((p, i) => { const ch = k && String(p.mid) !== String(GOLD.pairs[i].mid); return `<div class="${ch || (!k && i === n - 1 && n < N) ? 'cur' : i < n ? 'done' : ''}"><span>${p.s} → ${p.d}</span><span class="mid">${i < n ? mid(p.mid) : ''}</span></div>`; }).join('');
+    ST.forEach(s => { const q = src.pairs.slice(0, n).filter(p => p.mid.includes(s)).length, d = n === N && k ? q - GOLD.con[s] : 0; $(`[data-f=${s}]`).style.width = q / 4 * 100 + '%'; $(`[data-f=${s}]`).style.background = d ? OR : s === 'X' ? COL.R2 : s === 'Y' ? COL.R3 : '#8FA3BF'; $(`[data-n=${s}]`).innerHTML = q; });
+    $('#conT').textContent = k ? 'Chạy chung: một cặp đổi đường đi làm lệch connectivity của X và Y' : 'Golden: đếm số đường đi qua mỗi stop trung gian';
+    $('#conC').innerHTML = k ? 'A → D đổi từ B, <b class="r3">Y</b>, M sang B, <b class="r2">X</b>, M. Do đó X tăng từ 3 lên <b>4</b>, Y giảm từ 1 xuống <b>0</b>. B và M không đổi vì cả hai đường đều đi qua chúng.' : n === N ? 'Golden: B = 4, X = 3, Y = 1, M = 4. Stop Y chỉ được đếm một lần, nhờ cặp A → D.' : 'Đang đếm…'; };
+  const stop = () => { clearInterval(timer); timer = 0; }, count = () => { stop(); k = 0; n = 0; draw(); timer = setInterval(() => { n++; if (n >= N) stop(); draw(); }, 480); };
+  sec.addEventListener('click', e => { if (e.target.dataset.a === 'replay') count(); });
+  H.set(sec, { enter: l => { stop(); if (l) { k = 1; n = N; draw(); } else if (INST || REDUCED) { k = 0; n = N; draw(); } else count(); }, next: () => { if (timer) { stop(); n = N; draw(); return true; } if (k) return false; k = 1; n = N; draw(); return true; }, prev: () => { if (!k) return false; k = 0; draw(); return true; }, leave: stop });
+}
+
+/* ---------- slide: smallest id ---------- */
+{
+  const nd = (x, y, c, a, b, id) => `<rect x="${x}" y="${y}" width="290" height="104" rx="16" fill="${c}"/><text x="${x + 145}" y="${y + 44}" text-anchor="middle" font-size="28" font-weight="700" fill="#fff">${a}</text><text x="${x + 145}" y="${y + 80}" text-anchor="middle" font-size="23" fill="#fff">${b} · id ${id}</text>`;
+  $('#minsvg').innerHTML = `<defs><marker id="am" markerWidth="5" markerHeight="5" refX="3" refY="2.5" orient="auto"><path d="M0,0 L5,2.5 L0,5 z" fill="${COL.R2}"/></marker></defs>
+   <line x1="300" y1="92" x2="556" y2="176" stroke="${COL.R2}" stroke-width="9" marker-end="url(#am)"/><line x1="300" y1="292" x2="570" y2="214" stroke="${LINE}" stroke-width="5" stroke-dasharray="10 8"/>
+   <text x="480" y="80" font-size="25" font-weight="700" text-anchor="middle" fill="${COL.R2}">được chọn: 5 &lt; 9</text>
+   ${nd(8, 40, COL.R2, 'R2 7:15', 'M đến 7:30', 5)}${nd(8, 240, COL.R3, 'R3 7:17', 'M đến 7:32', 9)}${nd(590, 142, COL.R4, 'R4 7:40', 'M đi 7:40', 18)}
+   <line x1="8" x2="892" y1="388" y2="388" stroke="${LINE}"/>
+   <text x="8" y="428" font-size="24" fill="${SOFT}">Đỉnh ra khỏi heap trước</text><text x="420" y="428" font-size="24" fill="${INK}">đồ thị [7, 8]: id 9</text><text x="670" y="428" font-size="24" fill="${INK}">đồ thị [7, 9]: id 5</text>
+   <text x="8" y="474" font-size="24" fill="${SOFT}">Quy tắc id nhỏ nhất chọn</text><text x="420" y="474" font-size="24" font-weight="700" fill="${COL.R2}">đồ thị [7, 8]: id 5</text><text x="670" y="474" font-size="24" font-weight="700" fill="${COL.R2}">đồ thị [7, 9]: id 5</text>`;
+}
+
+/* ---------- slide: summary table ---------- */
+{
+  const R = [GOLD, SHARE, DATA.res['canonical on [7,8]'], DATA.res['canonical on [7,9]']], km = x => String(x / 1000).replace('.', ',');
+  const acc = (k, j) => r => `${r[k][j][0]} stop, ${km(r[k][j][1])} km`, rows = [['DPD của A, (0, 30] phút', acc('A', 0)], ['DPD của A, (30, 60] phút', acc('A', 1)], ['OPD của D, (0, 30] phút', acc('D', 0)], ['OPD của D, (30, 60] phút', acc('D', 1)], ['Đường A → D đi qua', r => r.pairs.find(p => p.s === 'A' && p.d === 'D').mid.join(', ')], ['Connectivity của B và M', r => `${r.con.B} và ${r.con.M}`], ['Connectivity của X', r => r.con.X], ['Connectivity của Y', r => r.con.Y]];
+  $('#tS').innerHTML = `<thead><tr><th>Chỉ số</th><th>1. Golden<span class="vi">đồ thị [7, 8], heap</span></th><th>2. Chạy chung<span class="vi">đồ thị [7, 9], heap</span></th><th>3. Id nhỏ nhất<span class="vi">đồ thị [7, 8]</span></th><th>4. Id nhỏ nhất<span class="vi">đồ thị [7, 9]</span></th></tr></thead><tbody>` + rows.map(([n, f]) => { const g = String(f(R[0])); return `<tr><td>${n}</td>` + R.map((r, i) => { const x = String(f(r)); return `<td class="${i && x !== g ? 'no' : ''}">${x}</td>`; }).join('') + '</tr>'; }).join('') + '</tbody>';
+}
+
+/* ---------- navigation ---------- */
+let INST = false;
+{
+  const stage = $('#stage'), S = $$(':scope > section', stage); let cur = -1;
+  const fr = s => H.has(s) ? [] : $$('.frag', s);
+  const show = (i, last) => {
+    i = Math.max(0, Math.min(S.length - 1, i)); if (i === cur) return;
+    if (cur >= 0) { S[cur].classList.remove('active'); H.get(S[cur])?.leave?.(); }
+    cur = i; const s = S[i]; s.classList.add('active'); fr(s).forEach(f => f.classList.toggle('on', !!last)); H.get(s)?.enter?.(!!last);
+    $('#cnt').textContent = `${i + 1} / ${S.length}`; $('#bar').style.width = (i + 1) / S.length * 100 + '%'; $('#notes').textContent = $(':scope > aside', s)?.textContent.trim() || '(không có ghi chú)'; history.replaceState(null, '', '#' + (i + 1));
+  };
+  const next = () => { const s = S[cur]; if (H.get(s)?.next?.()) return; const f = fr(s).find(x => !x.classList.contains('on')); if (f) return f.classList.add('on'); show(cur + 1); };
+  const prev = () => { const s = S[cur]; if (H.get(s)?.prev?.()) return; const f = fr(s).filter(x => x.classList.contains('on')).pop(); if (f) return f.classList.remove('on'); show(cur - 1, true); };
+  const fit = () => stage.style.transform = `scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`;
+  const fs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(), note = () => $('#notes').classList.toggle('show');
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return; const t = e.target, btn = t.tagName === 'BUTTON' && (e.key === ' ' || e.key === 'Enter'); if (btn || (t.type === 'range' && e.key.startsWith('Arrow'))) return;
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); } else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') show(0); else if (e.key === 'End') show(S.length - 1); else if (/^p$/i.test(e.key)) H.get(S[cur])?.pause?.(); else if (/^n$/i.test(e.key)) note(); else if (/^f$/i.test(e.key)) fs();
+  });
+  $('#bPrev').onclick = prev; $('#bNext').onclick = next; $('#bNotes').onclick = note; $('#bFs').onclick = fs;
+  $$('button').forEach(b => b.addEventListener('pointerup', () => setTimeout(() => b.blur())));
+  addEventListener('resize', fit); fit();
+  const [h, k] = location.hash.slice(1).split('.').map(Number);        // #8.2 = slide 8 after 2 steps
+  INST = !!k; if (k) stage.classList.add('inst'); show((h || 1) - 1); for (let i = 0; i < (k || 0); i++) next(); INST = false; if (k) setTimeout(() => stage.classList.remove('inst'), 50);
+  addEventListener('hashchange', () => show((parseInt(location.hash.slice(1)) || 1) - 1));
+}
+
+</script>
+</body>
+</html>
