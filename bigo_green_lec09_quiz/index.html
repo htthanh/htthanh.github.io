@@ -1,0 +1,792 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big-O Green · Bài 09 – Đệ quy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315803d'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='24' font-weight='700' fill='%23fff' text-anchor='middle'%3EHTT%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#15803d; --g-dark:#14532d; --g-mid:#16a34a; --g-soft:#dcfce7; --g-50:#f0fdf4; --g-line:#bbf7d0;
+  --text:#1c2b22; --muted:#5b6b61; --line:#e3ebe5; --bg:#f7faf8; --card:#ffffff; --code:#f6fbf7;
+  --mono:"JetBrains Mono",Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Be Vietnam Pro",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
+header.top{background:var(--g);color:#fff;padding:28px 16px 24px}
+header.top .wrap{padding-bottom:0}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+h1{font-size:30px;font-weight:800;margin:4px 0 6px}
+.sub{font-size:15px;opacity:.92}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.prog{flex:1;min-width:160px;height:10px;background:var(--g-soft);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--g);transition:width .3s}
+.stat{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.stat b{color:var(--g-dark)}
+.btn{font:inherit;font-weight:700;font-size:14px;border-radius:10px;padding:9px 16px;cursor:pointer;border:1.5px solid var(--g);background:var(--g);color:#fff;transition:background .15s}
+.btn:hover{background:var(--g-dark);border-color:var(--g-dark)}
+.btn.ghost{background:#fff;color:var(--g)}
+.btn.ghost:hover{background:var(--g-50)}
+.btn:disabled{opacity:.45;cursor:default}
+.intro{margin:22px 0 8px;padding:14px 16px;background:var(--g-50);border:1px solid var(--g-line);border-radius:12px;font-size:14.5px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;margin-top:18px}
+.q.ok{border-color:var(--g);box-shadow:0 0 0 2px var(--g-soft)}
+.qh{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.qn{background:var(--g);color:#fff;font-weight:800;font-size:13px;padding:3px 11px;border-radius:99px}
+.tag{font-size:12px;font-weight:700;color:var(--g-dark);background:var(--g-soft);padding:3px 9px;border-radius:6px}
+.res{margin-left:auto;font-size:13px;font-weight:700}
+.res.good{color:var(--g)} .res.bad{color:var(--text)}
+.qt{font-size:16px;font-weight:600}
+.qt code,.opt code,.exp code{font-family:var(--mono);font-size:.9em;background:var(--g-50);border:1px solid var(--g-line);padding:0 5px;border-radius:5px}
+pre{font-family:var(--mono);font-size:13.5px;line-height:1.6;background:var(--code);border:1px solid var(--g-line);border-left:4px solid var(--g);border-radius:10px;padding:12px 14px;margin:12px 0 4px;overflow-x:auto;white-space:pre}
+pre .lbl{display:block;font-family:"Be Vietnam Pro",sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.k{color:var(--g-dark);font-weight:600}.s{color:var(--g-mid)}.n{color:var(--g)}.c{color:#8a9a90;font-style:italic}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 8px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--g-line);background:var(--g-50)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.box{flex:none;width:22px;height:22px;border:2px solid #b7c6bc;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--muted);margin-top:1px}
+.opt.sel{border-color:var(--g);background:var(--g-50)}
+.opt.sel .box{background:var(--g);border-color:var(--g);color:#fff}
+.otext{flex:1;min-width:0;font-size:15px}
+.otext pre{margin:6px 0 0;font-size:13px;padding:8px 10px;border-left-width:3px}
+.mark{flex:none;font-weight:800;font-size:13px;white-space:nowrap;margin-top:2px}
+.q.done .opt{cursor:default}
+.q.done .opt:hover{background:#fff;border-color:var(--line)}
+.q.done .opt.right{border-color:var(--g);background:var(--g-50)}
+.q.done .opt.right .mark{color:var(--g)}
+.q.done .opt.wrong{border-color:#6b7280;border-style:dashed;background:#fafafa}
+.q.done .opt.wrong .mark{color:#4b5563}
+.q.done .opt.miss{border-color:var(--g);border-style:dashed}
+.q.done .opt.miss .mark{color:var(--g)}
+.acts{display:flex;gap:10px;margin-top:14px}
+.exp{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--g-50);border:1px solid var(--g-line);font-size:14.5px}
+.exp b{color:var(--g-dark)}
+.q.done .exp{display:block}
+.summary{display:none;margin-top:26px;padding:24px;text-align:center;background:#fff;border:2px solid var(--g);border-radius:14px}
+.summary.show{display:block}
+.summary .big{font-size:46px;font-weight:800;color:var(--g)}
+.summary p{color:var(--muted);margin:4px 0 14px}
+@media (max-width:560px){h1{font-size:24px}.q{padding:16px 14px}pre{font-size:12.5px}}
+/* gate */
+body.locked .top,body.locked .bar,body.locked main{display:none}
+body:not(.locked) .gate{display:none}
+.gate{min-height:100vh;display:grid;place-items:center;padding:16px}
+.gcard{background:#fff;border:1px solid var(--line);border-top:6px solid var(--g);border-radius:16px;padding:30px 24px 26px;max-width:440px;width:100%;text-align:center}
+.gcard .eyebrow{color:var(--g)}
+.gcard h2{font-size:22px;font-weight:800;margin:6px 0 4px}
+.gcard p{color:var(--muted);font-size:14.5px}
+.digits{display:flex;gap:8px;justify-content:center;margin:20px 0 10px}
+.digits input{width:46px;height:56px;font:700 24px var(--mono);text-align:center;color:var(--g-dark);border:2px solid var(--line);border-radius:10px;background:var(--g-50);outline:none}
+.digits input:focus{border-color:var(--g);background:#fff}
+.gerr{min-height:22px;font-size:14px;font-weight:600;color:#374151;margin-bottom:8px}
+.gcard .btn{width:100%;padding:12px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+@media (max-width:400px){.digits{gap:6px}.digits input{width:40px;height:50px;font-size:21px}}
+/* scoring */
+.tries{font-size:12.5px;font-weight:600;color:var(--muted)}
+.res.pts{font-size:12.5px;font-weight:800;color:#fff;background:var(--g);padding:3px 10px;border-radius:6px}
+.res.pts.zero{background:#6b7280}
+.msg{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;font-size:14px;background:#f5f6f5;border:1px dashed #9ca3af}
+.msg.show{display:block}
+.msg.good{background:var(--g-50);border:1px solid var(--g-line);color:var(--g-dark)}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rules span{background:#fff;border:1px solid var(--g-line);border-radius:8px;padding:4px 10px;font-size:13px}
+.rules b{color:var(--g)}
+.brk{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 16px}
+.brk span{background:var(--g-50);border:1px solid var(--g-line);border-radius:8px;padding:4px 10px;font-size:13.5px}
+/* logo (không phải link: bấm vào không điều hướng) */
+.logo{flex:none;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:12px;font-weight:800;font-size:17px;letter-spacing:.03em;line-height:1;user-select:none;-webkit-user-select:none;cursor:default}
+.logo.on-green{background:#fff;color:var(--g);border:2px solid #fff}
+.logo.on-white{background:var(--g);color:#fff;margin:0 auto 12px}
+.brand{display:flex;align-items:center;gap:16px}
+.brand > div{min-width:0}
+@media (max-width:560px){.logo{width:44px;height:44px;font-size:15px}}
+/* rời tab */
+.stat .pen{color:#374151;font-weight:700}
+.leave{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;width:calc(100% - 32px);max-width:520px;background:#fff;border:1.5px solid #6b7280;border-left:6px solid #374151;border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.leave.show{display:flex;gap:12px;align-items:flex-start}
+.leave div{flex:1}
+.leave button{flex:none;font:inherit;font-weight:700;font-size:13px;border:1.5px solid var(--g);color:var(--g);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+</style>
+</head>
+<body class="locked">
+<div class="gate">
+  <div class="gcard">
+    <div class="logo on-white" role="img" aria-label="HTT">HTT</div>
+    <div class="eyebrow">Big-O Coding · Green · Bài 09</div>
+    <h2>Nhập mã để vào bài</h2>
+    <p>Mã gồm 6 chữ số do giảng viên cung cấp.</p>
+    <div class="digits">
+      <input inputmode="numeric" maxlength="1" aria-label="Chữ số 1"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 2"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 3"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 4"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 5"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 6">
+    </div>
+    <div class="gerr" id="gErr"></div>
+    <button class="btn" id="gGo">Vào làm bài</button>
+  </div>
+</div>
+
+<header class="top"><div class="wrap brand">
+  <div class="logo on-green" role="img" aria-label="HTT">HTT</div>
+  <div>
+  <div class="eyebrow">Big-O Coding · Green · Bài 09</div>
+  <h1>Ôn tập đệ quy</h1>
+  <div class="sub">Điều kiện dừng, ngăn xếp lời gọi, khử đệ quy và dãy Fibonacci</div>
+  </div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <div class="prog"><i id="progFill"></i></div>
+  <div class="stat">Hoàn thành <b id="sDone">0</b>/<span class="sTotal"></span> · Điểm <b id="sScore">0</b>/<span class="sMax"></span> · Rời tab <b id="sLeave">0</b><span class="pen" id="sPen"></span></div>
+  <button class="btn ghost" id="resetAll">Làm lại</button>
+</div></div>
+
+<main class="wrap">
+  <div class="intro">Mỗi câu có <b>từ 1 đến 4 đáp án đúng</b>. Chọn <b>tất cả</b> đáp án đúng rồi bấm <b>Kiểm tra</b> (chọn đủ, không thừa). Làm sai thì có thể thử lại, nhưng điểm giảm dần theo số lần thử:
+    <div class="rules"><span>Đúng lần 1: <b>10đ</b></span><span>Lần 2: <b>6đ</b></span><span>Lần 3: <b>3đ</b></span><span>Từ lần 4: <b>1đ</b></span><span>Xem đáp án: <b>0đ</b></span></div>
+    <div style="margin-top:10px">Trang có <b>đếm số lần rời khỏi tab</b> (chuyển tab, thu nhỏ trình duyệt…) trong lúc làm bài: <span id="leaveRule"></span></div>
+    <div style="margin-top:8px;font-size:13px;color:var(--muted)">Tiến độ và điểm được lưu trên trình duyệt này.</div>
+  </div>
+  <div id="quiz"></div>
+  <div class="summary" id="summary">
+    <div class="big" id="sumScore"></div>
+    <p id="sumMsg"></p>
+    <div class="brk" id="sumBreak"></div>
+    <button class="btn" id="resetAll2">Làm lại từ đầu</button>
+  </div>
+</main>
+<div class="leave" id="leaveBox" role="alert"><div id="leaveMsg"></div><button id="leaveOk">Đã hiểu</button></div>
+
+<script>
+const Q = [
+ {
+  "tag": "Khái niệm",
+  "q": "Xét đệ quy trực tiếp trên bài toán có kích thước nguyên không âm. Phát biểu nào mô tả đúng cách thiết kế hàm để lời gọi kết thúc?",
+  "opts": [
+   "Mỗi lần gọi lại, hàm đệ quy xử lý dữ liệu nhỏ hơn để tiến dần về trường hợp dừng",
+   "Hàm đệ quy cần có base case: trường hợp trả về kết quả trực tiếp, không gọi đệ quy nữa",
+   "Hàm đệ quy là hàm mà trong thân hàm có lời gọi đến chính nó",
+   "Nếu <code>f()<\/code> gọi <code>g()<\/code> và <code>g()<\/code> gọi <code>h()<\/code> thì <code>f()<\/code> là hàm đệ quy"
+  ],
+  "ans": [
+   0,
+   1,
+   2
+  ],
+  "exp": "Hàm đệ quy là hàm gọi lại <b>chính nó<\/b> với dữ liệu nhỏ hơn và phải có base case để dừng. Chuỗi <code>f()<\/code> → <code>g()<\/code> → <code>h()<\/code> chỉ là các hàm gọi lẫn nhau như <code>main()<\/code> → <code>countPrimes()<\/code> → <code>isPrime()<\/code> trong slide; không hàm nào gọi lại chính nó."
+ },
+ {
+  "tag": "Java",
+  "q": "Đoạn code Java sau in ra gì?",
+  "opts": [
+   "<code>120 1<\/code>",
+   "<code>120 0<\/code>",
+   "Không in gì: <code>factorial(0)<\/code> gọi đệ quy mãi không dừng",
+   "<code>24 1<\/code>"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "<code>factorial(5)<\/code> = 5·4·3·2·<code>factorial(1)<\/code> = 120. Với <code>n = 0<\/code>, điều kiện <code>n &lt;= 1<\/code> đúng ngay nên trả về 1 (đúng với 0! = 1). Base case <code>n &lt;= 1<\/code> bao cả hai trường hợp f(0) = 1 và f(1) = 1 trong slide.",
+  "code": {
+   "lang": "java",
+   "src": "static int factorial(int n) {\n    if (n <= 1)\n        return 1;\n    return n * factorial(n - 1);\n}\n\npublic static void main(String[] args) {\n    System.out.println(factorial(5) + \" \" + factorial(0));\n}"
+  }
+ },
+ {
+  "tag": "Base case",
+  "q": "Hàm nào tính <b>đúng<\/b> n! với <b>mọi<\/b> số nguyên <code>0 ≤ n ≤ 7<\/code>?",
+  "opts": [
+   "Java:<pre>static int f(int n) {\n    if (n &lt;= 1) return 1;\n    return n * f(n - 1);\n}<\/pre>",
+   "C++:<pre>int f(int n) {\n    if (n &lt;= 1) return 0;\n    return n * f(n - 1);\n}<\/pre>",
+   "Python:<pre>def f(n):\n    if n == 1:\n        return 1\n    return n * f(n - 1)<\/pre>",
+   "C++:<pre>int f(int n) {\n    if (n == 0) return 1;\n    return n * f(n - 1);\n}<\/pre>"
+  ],
+  "ans": [
+   0,
+   3
+  ],
+  "exp": "Bản Python có base case <code>n == 1<\/code> nên khi gọi <code>f(0)<\/code> sẽ gọi tiếp f(-1), f(-2)… không bao giờ dừng (lỗi <code>RecursionError<\/code>). Bản trả về 0 ở base case làm mọi tích đều bằng 0. Base case <code>n == 0<\/code> trả về 1 hoặc <code>n &lt;= 1<\/code> trả về 1 đều đúng."
+ },
+ {
+  "tag": "Java",
+  "q": "Chương trình Java sau khi chạy sẽ thế nào?",
+  "opts": [
+   "In ra <code>6<\/code>",
+   "In ra <code>0<\/code>",
+   "Hàm gọi đệ quy liên tục đến khi tràn call stack, chương trình dừng với lỗi <code>StackOverflowError<\/code>",
+   "Lỗi biên dịch vì hàm đệ quy thiếu base case"
+  ],
+  "ans": [
+   2
+  ],
+  "exp": "Không có base case nên <code>sum(3)<\/code> gọi <code>sum(2)<\/code>, <code>sum(1)<\/code>, <code>sum(0)<\/code>, <code>sum(-1)<\/code>… không có thời điểm dừng. Mỗi lời gọi được push vào call stack cho đến khi stack đầy. Trình biên dịch không kiểm tra base case nên code vẫn biên dịch được; lỗi xảy ra lúc chạy.",
+  "code": {
+   "lang": "java",
+   "src": "static int sum(int n) {\n    return n + sum(n - 1);\n}\n\npublic static void main(String[] args) {\n    System.out.println(sum(3));\n}"
+  }
+ },
+ {
+  "tag": "Python",
+  "q": "Đoạn code Python sau (giới hạn đệ quy hiện tại là 1000) cho kết quả gì?",
+  "opts": [
+   "In <code>1000<\/code> rồi in <code>OK<\/code>",
+   "In <code>3000<\/code> rồi in <code>OK<\/code>",
+   "In <code>10003<\/code> rồi in <code>OK<\/code>",
+   "In <code>1000<\/code>, sau đó báo lỗi <code>RecursionError<\/code> và không in <code>OK<\/code>"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "Hàm in giới hạn đệ quy hiện tại là 1000. Để tính 3000!, chương trình cần 3000 lời gọi giai thừa lồng nhau. Python phát sinh <code>RecursionError<\/code> trước khi thực hiện lệnh in cuối.",
+  "code": {
+   "lang": "py",
+   "src": "import sys\n\ndef factorial(n):\n    if n <= 1:\n        return 1\n    return n * factorial(n - 1)\n\nprint(sys.getrecursionlimit())\nx = factorial(3000)\nprint(\"OK\")"
+  }
+ },
+ {
+  "tag": "C++",
+  "q": "Cho hàm C++ sau. Lệnh nào kết thúc bình thường và in ra <b>đúng<\/b> giá trị ghi bên cạnh?",
+  "opts": [
+   "<code>cout &lt;&lt; g(4);<\/code> → <code>6<\/code>",
+   "<code>cout &lt;&lt; g(0);<\/code> → <code>0<\/code>",
+   "<code>cout &lt;&lt; g(5);<\/code> → <code>9<\/code>",
+   "<code>cout &lt;&lt; g(6);<\/code> → <code>12<\/code>"
+  ],
+  "ans": [
+   0,
+   1,
+   3
+  ],
+  "exp": "<code>g(6)<\/code> = 6 + 4 + 2 + <code>g(0)<\/code> = 12; <code>g(4)<\/code> = 4 + 2 + 0 = 6; <code>g(0)<\/code> gặp base case ngay. Với n lẻ: <code>g(5)<\/code> → <code>g(3)<\/code> → <code>g(1)<\/code> → <code>g(-1)<\/code> → … bỏ qua 0 nên không bao giờ gặp base case, gây tràn call stack. Base case phải <b>chắc chắn đạt tới được<\/b>; ở đây nên viết <code>n &lt;= 0<\/code>.",
+  "code": {
+   "lang": "cpp",
+   "src": "int g(int n) {\n    if (n == 0) return 0;\n    return n + g(n - 2);\n}"
+  }
+ },
+ {
+  "tag": "Divide-and-conquer",
+  "q": "Tính dung lượng của một thư mục (gồm các tập tin và các thư mục con) theo hướng divide-and-conquer. Bước <b>Combine<\/b> là bước nào?",
+  "opts": [
+   "Cộng dung lượng các tập tin trực tiếp với dung lượng đã tính được của từng thư mục con",
+   "Sắp xếp các thư mục con theo dung lượng giảm dần",
+   "Gọi đệ quy để tính dung lượng của từng thư mục con",
+   "Tách nội dung thư mục thành danh sách tập tin và danh sách thư mục con"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "Divide: chia bài toán thành các bài toán con (tách tập tin và thư mục con). Conquer: giải từng bài toán con (gọi đệ quy cho từng thư mục con). Combine: gom kết quả các bài toán con thành kết quả cuối cùng (cộng các dung lượng). Sắp xếp không cần cho bài toán này."
+ },
+ {
+  "tag": "Khái niệm",
+  "q": "Phát biểu nào <b>đúng<\/b>?",
+  "opts": [
+   "Tháp Hà Nội, 8 hậu, mã đi tuần là các bài toán kinh điển thường được giải bằng đệ quy",
+   "Merge sort là giải thuật sắp xếp theo hướng tiếp cận divide-and-conquer",
+   "Trong hai phiên bản tháp Hà Nội được so sánh ở bài giảng, phiên bản đệ quy có ít dòng mã hơn.",
+   "Một hàm đã viết bằng đệ quy thì không thể viết lại thành phiên bản không đệ quy"
+  ],
+  "ans": [
+   0,
+   1,
+   2
+  ],
+  "exp": "Trong slide, lời giải tháp Hà Nội đệ quy khoảng 11 dòng code, bản không đệ quy khoảng 136 dòng. Phát biểu cuối sai: có thể <b>khử đệ quy<\/b> bằng vòng lặp hoặc bằng stack."
+ },
+ {
+  "tag": "Stack",
+  "q": "Trên một stack rỗng, thực hiện lần lượt: <code>push(10)<\/code>, <code>push(20)<\/code>, <code>push(30)<\/code>, <code>pop()<\/code>, <code>push(40)<\/code>, <code>pop()<\/code>, <code>pop()<\/code>. Phát biểu nào <b>đúng<\/b>?",
+  "opts": [
+   "Cuối cùng stack còn hai phần tử 10 và 20",
+   "Cuối cùng stack còn đúng một phần tử là 10",
+   "Phần tử bị lấy ra đầu tiên là 10 vì 10 được đưa vào đầu tiên",
+   "Các phần tử bị lấy ra theo thứ tự 30, 40, 20"
+  ],
+  "ans": [
+   1,
+   3
+  ],
+  "exp": "Stack hoạt động theo LIFO (Last In First Out): <code>pop()<\/code> luôn lấy phần tử ở đỉnh, tức phần tử được đưa vào sau cùng. Diễn biến: [10, 20, 30] → pop 30 → [10, 20] → push 40 → [10, 20, 40] → pop 40 → pop 20 → [10]."
+ },
+ {
+  "tag": "Stack",
+  "q": "So sánh stack và array (mảng), phát biểu nào <b>đúng<\/b>?",
+  "opts": [
+   "Stack cho phép lấy trực tiếp phần tử ở giữa bằng index, như <code>s[2]<\/code>",
+   "Array truy cập được phần tử ở vị trí bất kỳ bằng index, như <code>a[0]<\/code>, <code>a[2]<\/code>, <code>a[n-1]<\/code>",
+   "Stack chỉ cho phép lấy phần tử ở đỉnh (phần tử được đưa vào sau cùng)",
+   "Stack hoạt động theo cơ chế FIFO: phần tử vào trước được lấy ra trước"
+  ],
+  "ans": [
+   1,
+   2
+  ],
+  "exp": "Cả stack và array đều chứa danh sách phần tử, nhưng stack chỉ thao tác ở đỉnh (push/pop) theo LIFO. FIFO (First In First Out) là cơ chế của hàng đợi, không phải stack."
+ },
+ {
+  "tag": "Call stack",
+  "q": "Phát biểu nào <b>đúng<\/b> về mô hình ngăn xếp lời gọi của chương trình đơn luồng trong bài?",
+  "opts": [
+   "Khi chạy một chương trình, máy tính tạo một stack cho chương trình đó",
+   "Hàm được gọi sau cùng sẽ kết thúc trước hàm đã gọi nó",
+   "Khi một hàm kết thúc (return/exit), hàm đó được pop ra khỏi call stack",
+   "Mỗi khi chương trình gọi một hàm, hàm đó được push vào call stack"
+  ],
+  "ans": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "exp": "Cả bốn phát biểu đều đúng theo slide. Vì call stack hoạt động theo LIFO nên hàm được gọi sau (nằm trên đỉnh) phải kết thúc và được pop ra trước thì hàm gọi nó mới chạy tiếp."
+ },
+ {
+  "tag": "Call stack",
+  "q": "Chương trình đếm số nguyên tố trong mảng: <code>main()<\/code> gọi <code>input()<\/code> để nhập mảng <code>7 8 9 2<\/code>, sau đó gọi <code>countPrimes()<\/code>; <code>countPrimes()<\/code> gọi <code>isPrime()<\/code> cho từng phần tử. Trạng thái call stack nào (liệt kê từ đáy lên đỉnh) <b>có thể<\/b> xuất hiện khi chạy?",
+  "opts": [
+   "<code>main()<\/code> → <code>isPrime(7)<\/code>",
+   "<code>main()<\/code> → <code>input()<\/code>",
+   "<code>main()<\/code> → <code>countPrimes()<\/code> → <code>isPrime(8)<\/code> → <code>isPrime(9)<\/code>",
+   "<code>main()<\/code> → <code>countPrimes()<\/code> → <code>isPrime(9)<\/code>"
+  ],
+  "ans": [
+   1,
+   3
+  ],
+  "exp": "<code>isPrime()<\/code> chỉ được gọi từ <code>countPrimes()<\/code> nên không thể nằm ngay trên <code>main()<\/code>. <code>isPrime(8)<\/code> kết thúc và bị pop ra rồi <code>countPrimes()<\/code> mới gọi <code>isPrime(9)<\/code>, nên hai hàm này không bao giờ cùng nằm trong stack."
+ },
+ {
+  "tag": "Call stack",
+  "q": "Khi chạy chương trình C++ sau, tại thời điểm call stack cao nhất (lúc <code>factorial(1)<\/code> đang thực thi), call stack chứa bao nhiêu hàm, <b>tính cả<\/b> <code>main()<\/code>?",
+  "opts": [
+   "5",
+   "6",
+   "7",
+   "2"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "Call stack lúc đó gồm <code>main()<\/code>, <code>factorial(5)<\/code>, <code>factorial(4)<\/code>, <code>factorial(3)<\/code>, <code>factorial(2)<\/code>, <code>factorial(1)<\/code>: 6 hàm. <code>factorial(1)<\/code> gặp base case nên không gọi <code>factorial(0)<\/code>. Sau đó các hàm lần lượt trả về 1, 2, 6, 24, 120 và được pop ra.",
+  "code": {
+   "lang": "cpp",
+   "src": "int factorial(int n) {\n    if (n <= 1)\n        return 1;\n    return n * factorial(n - 1);\n}\n\nint main() {\n    cout << factorial(5);\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "C++",
+  "q": "Lời gọi <code>f(3)<\/code> in ra gì?",
+  "opts": [
+   "<code>3 2 1 3 2 1<\/code>",
+   "<code>3 2 1 0 0 1 2 3<\/code>",
+   "<code>1 2 3 3 2 1<\/code>",
+   "<code>3 2 1 1 2 3<\/code>"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "Lệnh in thứ nhất chạy <b>trước<\/b> lời gọi đệ quy nên in 3, 2, 1 trên đường đi xuống. <code>f(0)<\/code> gặp base case và trả về ngay, không in gì. Lệnh in thứ hai chạy khi từng hàm được pop ra khỏi call stack theo thứ tự ngược lại: <code>f(1)<\/code>, <code>f(2)<\/code>, <code>f(3)<\/code> nên in 1, 2, 3.",
+  "code": {
+   "lang": "cpp",
+   "src": "void f(int n) {\n    if (n == 0) return;\n    cout << n << \" \";\n    f(n - 1);\n    cout << n << \" \";\n}"
+  }
+ },
+ {
+  "tag": "Khử đệ quy",
+  "q": "Đoạn code nào tính <b>đúng<\/b> n! (với <code>1 ≤ n ≤ 7<\/code>) bằng vòng lặp, không dùng đệ quy?",
+  "opts": [
+   "C++:<pre>int ans = 1, i = 1;\nwhile (i &lt;= n) {\n    ans = ans * i;\n    i = i + 1;\n}<\/pre>",
+   "Python:<pre>ans = 1\nfor i in range(1, n):\n    ans *= i<\/pre>",
+   "Java:<pre>int ans = 0;\nfor (int i = 1; i &lt;= n; i++)\n    ans *= i;<\/pre>",
+   "Python:<pre>ans = 1\nfor i in range(1, n + 1):\n    ans *= i<\/pre>"
+  ],
+  "ans": [
+   0,
+   3
+  ],
+  "exp": "Bản <code>while<\/code> làm đúng theo lưu đồ trong slide: <code>i = 1<\/code>, <code>ans = 1<\/code>, lặp khi <code>i &lt;= n<\/code>. Khởi tạo <code>ans = 0<\/code> làm mọi tích bằng 0. <code>range(1, n)<\/code> dừng ở n − 1 nên chỉ tính (n − 1)!."
+ },
+ {
+  "tag": "Fibonacci",
+  "q": "Bài toán cặp thỏ: tháng 1 có 1 cặp thỏ mới sinh; một cặp thỏ từ 2 tháng tuổi trở đi mỗi tháng sinh 1 cặp mới; thỏ không chết. Tháng thứ 7 có bao nhiêu cặp thỏ?",
+  "opts": [
+   "8",
+   "13",
+   "21",
+   "64"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "Số cặp tháng này = số cặp tháng trước + số cặp mới sinh, mà số cặp mới sinh bằng số cặp của 2 tháng trước. Từ tháng 1 đến tháng 7: 1, 1, 2, 3, 5, 8, 13. Số 64 xuất hiện nếu nhầm rằng số cặp tăng gấp đôi mỗi tháng."
+ },
+ {
+  "tag": "Python",
+  "q": "Đoạn code Python sau in ra gì?",
+  "opts": [
+   "<code>8 0<\/code>",
+   "<code>8 6<\/code>",
+   "<code>5 15<\/code>",
+   "<code>8 15<\/code>"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "Với định nghĩa F(0) = F(1) = 1 thì F(5) = 8. Python tính các đối số của <code>print<\/code> từ trái sang phải nên <code>f(5)<\/code> chạy xong rồi mới lấy <code>cnt<\/code>. Số lần gọi: c(0) = c(1) = 1, c(n) = 1 + c(n−1) + c(n−2) ⇒ c(2) = 3, c(3) = 5, c(4) = 9, c(5) = 15. Nếu mỗi giá trị chỉ tính một lần thì chỉ cần 6 lời gọi; 15 lời gọi cho thấy đệ quy Fibonacci tính lặp lại rất nhiều.",
+  "code": {
+   "lang": "py",
+   "src": "cnt = 0\n\ndef f(n):\n    global cnt\n    cnt += 1\n    if n <= 1:\n        return 1\n    return f(n - 1) + f(n - 2)\n\nprint(f(5), cnt)"
+  }
+ },
+ {
+  "tag": "Fibonacci",
+  "q": "Tính <code>f(40)<\/code> bằng hàm đệ quy <code>f(n) = f(n-1) + f(n-2)<\/code> (base case <code>n &lt;= 1<\/code>). Phát biểu nào <b>đúng<\/b>?",
+  "opts": [
+   "<code>f(38)<\/code> được gọi 2 lần",
+   "<code>f(34)<\/code> được gọi 13 lần",
+   "Từ <code>f(39)<\/code> đến <code>f(2)<\/code>, số lần gọi lần lượt là 1, 2, 3, 5, … theo quy luật Fibonacci.",
+   "Mỗi giá trị <code>f(k)<\/code> chỉ được tính một lần vì call stack ghi nhớ kết quả đã tính"
+  ],
+  "ans": [
+   0,
+   1,
+   2
+  ],
+  "exp": "Mỗi lần gọi với n ≥ 2 sinh hai lời gọi con. Từ f(39) đến f(34), số lần gọi lần lượt là 1, 2, 3, 5, 8, 13. Vì f(1) dừng ngay, chỉ f(2) gọi f(0). Do đó f(0) xuất hiện 63.245.986 lần. Ngăn xếp chỉ lưu trạng thái của các lời gọi đang thực hiện."
+ },
+ {
+  "tag": "Tổng hợp",
+  "q": "Với định nghĩa trong slide F(0) = 1, F(1) = 1, F(n) = F(n−1) + F(n−2), hàm nào trả về <b>đúng<\/b> F(n) với mọi <code>0 ≤ n ≤ 20<\/code>?",
+  "opts": [
+   "C++:<pre>int F(int n) {\n    if (n &lt;= 1) return 1;\n    return F(n - 1) + F(n - 2);\n}<\/pre>",
+   "Java:<pre>static int F(int n) {\n    int a = 1, b = 1;\n    for (int i = 2; i &lt;= n; i++) {\n        int c = a + b;\n        a = b;\n        b = c;\n    }\n    return b;\n}<\/pre>",
+   "Python:<pre>def F(n):\n    if n &lt; 2:\n        return 1\n    return F(n - 2) + F(n - 1)<\/pre>",
+   "Python:<pre>def F(n):\n    a, b = 1, 1\n    for _ in range(n):\n        a, b = b, a + b\n    return a<\/pre>"
+  ],
+  "ans": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "exp": "Cả bốn đều đúng. Hai bản đệ quy có base case tương đương (<code>n &lt;= 1<\/code> và <code>n &lt; 2<\/code>); thứ tự cộng không ảnh hưởng kết quả. Hai bản vòng lặp là cách khử đệ quy: giữ hai giá trị liên tiếp và cập nhật dần, mỗi F(k) chỉ tính một lần. Thử n = 0, 1, 2, 3 đều cho 1, 1, 2, 3."
+ },
+ {
+  "tag": "BT2 · Java",
+  "q": "Hàm Java sau tìm ước số lẻ lớn nhất của số nguyên dương n. Phát biểu nào <b>đúng<\/b>?",
+  "opts": [
+   "<code>f(7)<\/code> trả về 7 mà không gọi đệ quy",
+   "<code>f(96)<\/code> trả về 3",
+   "<code>f(100)<\/code> gọi <code>f(50)<\/code>, <code>f(50)<\/code> gọi <code>f(25)<\/code>, và <code>f(25)<\/code> trả về 25",
+   "<code>f(0)<\/code> trả về 0"
+  ],
+  "ans": [
+   0,
+   1,
+   2
+  ],
+  "exp": "n lẻ thì chính n là ước lẻ lớn nhất (base case); n chẵn thì ước lẻ lớn nhất của n bằng của n/2. 96 → 48 → 24 → 12 → 6 → 3. Với n = 0: <code>0 / 2 = 0<\/code> nên <code>f(0)<\/code> gọi lại <code>f(0)<\/code> mãi, dữ liệu không nhỏ đi, dẫn đến <code>StackOverflowError<\/code>. Vì vậy đề bài yêu cầu n nguyên dương.",
+  "code": {
+   "lang": "java",
+   "src": "static int f(int n) {\n    if (n % 2 == 1) return n;\n    return f(n / 2);\n}"
+  }
+ },
+ {
+  "tag": "BT3 · Python",
+  "q": "Hàm nào đếm <b>đúng<\/b> số chữ số của mọi số nguyên dương có tối đa 12 chữ số <code>n<\/code> (ví dụ <code>c(2017)<\/code> = 4)?",
+  "opts": [
+   "<pre>def c(n):\n    if n == 0:\n        return 0\n    return 1 + c(n // 10)<\/pre>",
+   "<pre>def c(n):\n    return 1 + c(n // 10)<\/pre>",
+   "<pre>def c(n):\n    if n &lt; 10:\n        return 1\n    return 1 + c(n // 10)<\/pre>",
+   "<pre>def c(n):\n    if n &lt; 10:\n        return 0\n    return 1 + c(n // 10)<\/pre>"
+  ],
+  "ans": [
+   0,
+   2
+  ],
+  "exp": "Bản base case <code>n &lt; 10<\/code> trả về 1 khớp call stack trong slide: c(2017) → c(201) → c(20) → c(2). Bản <code>n == 0<\/code> trả về 0 đi thêm một bước c(2) → c(0) nhưng vẫn ra 4 với mọi n dương. Bản trả về 0 khi <code>n &lt; 10<\/code> bỏ sót chữ số cuối cùng (ra 3). Bản không có base case thì n về 0 và gọi <code>c(0)<\/code> mãi, gây <code>RecursionError<\/code>."
+ },
+ {
+  "tag": "BT4 · Java",
+  "q": "Hàm <code>f<\/code> tìm chữ số đầu tiên của số nguyên dương n. Đoạn code sau in ra gì?",
+  "opts": [
+   "<code>16<\/code>",
+   "<code>12<\/code>",
+   "<code>259<\/code>",
+   "Lỗi biên dịch vì không thể cộng trực tiếp giá trị trả về của các lời gọi hàm"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "<code>f(2017)<\/code> → <code>f(201)<\/code> → <code>f(20)<\/code> → <code>f(2)<\/code> = 2; <code>f(5)<\/code> = 5; <code>f(90)<\/code> → <code>f(9)<\/code> = 9. Ba giá trị kiểu <code>int<\/code> cộng lại thành 16 (không phải nối chuỗi thành 259). 12 là tổng các chữ số <b>cuối<\/b> 7 + 5 + 0.",
+  "code": {
+   "lang": "java",
+   "src": "static int f(int n) {\n    if (n < 10) return n;\n    return f(n / 10);\n}\n\npublic static void main(String[] args) {\n    System.out.println(f(2017) + f(5) + f(90));\n}"
+  }
+ },
+ {
+  "tag": "BT6",
+  "q": "Hàm <code>s(a, n)<\/code> tính tổng các số chẵn trong <code>n<\/code> phần tử đầu của mảng <code>a<\/code> (gọi với n là số phần tử, 1 ≤ n ≤ 100, mỗi phần tử từ −100 đến 100; ví dụ <code>s([4, 2, 5, 6], 4)<\/code> = 12). Hàm nào <b>đúng<\/b>?",
+  "opts": [
+   "Java:<pre>static int s(int[] a, int n) {\n    if (n == 0) return 0;\n    if (a[n] % 2 == 0)\n        return a[n] + s(a, n - 1);\n    return s(a, n - 1);\n}<\/pre>",
+   "Python:<pre>def s(a, n):\n    if n == 0:\n        return 0\n    if a[n - 1] % 2 == 0:\n        return a[n - 1] + s(a, n)\n    return s(a, n - 1)<\/pre>",
+   "Python:<pre>def s(a, n):\n    if n == 1:\n        return a[0] if a[0] % 2 == 0 else 0\n    last = a[n - 1] if a[n - 1] % 2 == 0 else 0\n    return s(a, n - 1) + last<\/pre>",
+   "C++:<pre>int s(int a[], int n) {\n    if (n == 0) return 0;\n    if (a[n - 1] % 2 == 0)\n        return a[n - 1] + s(a, n - 1);\n    return s(a, n - 1);\n}<\/pre>"
+  ],
+  "ans": [
+   2,
+   3
+  ],
+  "exp": "Phần tử cuối của n phần tử đầu là <code>a[n-1]<\/code>. Bản Java dùng <code>a[n]<\/code> nên với n = 4 truy cập <code>a[4]<\/code>, vượt khỏi mảng (<code>ArrayIndexOutOfBoundsException<\/code>). Phiên bản Python cộng <code>a[n - 1] + s(a, n)<\/code> gọi lại <code>s(a, n)<\/code> với n không giảm nên đệ quy vô hạn khi gặp số chẵn. Bản base case <code>n == 1<\/code> khớp call stack trong slide: s(…, 4) → s(…, 3) → s(…, 2) → s(…, 1)."
+ }
+];
+
+const KW = {
+  cpp:/\b(int|double|float|long|short|bool|return|using|namespace|include|cout|cin|fixed|setprecision)\b/,
+  java:/\b(public|class|static|void|int|double|long|new|String)\b/,
+  py:/\b(print|input|int|float|map|import|True|False)\b/,
+  sh:/\b(g\+\+|javac|java|python)\b/
+};
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function hl(src, lang){
+  const kw = KW[lang];
+  const cm = lang==="py"||lang==="sh" ? "#[^\\n]*" : "//[^\\n]*";
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*")|(#include|${kw.source})|(\\b\\d+(?:\\.\\d+)?(?:[eE]\\d+)?\\b)`,"g");
+  let out="", last=0, m;
+  while((m=re.exec(src))){
+    out += esc(src.slice(last,m.index));
+    const cls = m[1]?"c":m[2]?"s":m[3]?"k":"n";
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+const LNAME = {cpp:"C++",java:"Java",py:"Python",sh:"Terminal"};
+const L = "ABCD";
+
+/* ===== Cấu hình ===== */
+const ACCESS_CODE = "583027";              // mã vào bài (6 chữ số)
+const POINTS = [10, 6, 3, 1];              // điểm khi đúng ở lần 1, 2, 3, từ lần 4 trở đi
+const MAX = Q.length * POINTS[0];
+const KEY = "bigo_green_lec09_quiz_v2";
+const ptsFor = tries => POINTS[Math.min(tries, POINTS.length) - 1];
+const LEAVE_FREE = 0;      // số lần rời tab được bỏ qua (không trừ điểm)
+const LEAVE_STEP = 5;      // % trừ cho mỗi lần rời tab vượt quá LEAVE_FREE
+const LEAVE_MAX  = 50;     // % trừ tối đa trên tổng điểm
+const penaltyPct = n => Math.min(LEAVE_MAX, Math.max(0, n - LEAVE_FREE) * LEAVE_STEP);
+
+/* ===== Lưu trữ ===== */
+const blank = () => ({sel:[], tries:0, tried:[], solved:false, gaveUp:false, pts:0});
+let store = {unlocked:false, leaves:0, qs:Q.map(blank)};
+try{
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if(s && Array.isArray(s.qs) && s.qs.length===Q.length) store = s;
+  else if(s && s.unlocked) store.unlocked = true;
+}catch(e){}
+if(!Number.isInteger(store.leaves) || store.leaves<0) store.leaves = 0;
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} };
+const st = i => store.qs[i];
+const isDone = s => s.solved || s.gaveUp;
+const rawScore = () => store.qs.reduce((a,s)=>a+s.pts,0);
+const finalScore = () => Math.round(rawScore() * (100 - penaltyPct(store.leaves)) / 100);
+
+/* ===== Đếm số lần rời khỏi tab ===== */
+// Chỉ đếm khi đã vào bài và chưa làm xong hết; tải lại / đóng trang không bị tính.
+let unloading = false;
+addEventListener("beforeunload", () => { unloading = true; });
+addEventListener("pagehide", () => { unloading = true; });
+addEventListener("pageshow", () => { unloading = false; });
+const quizActive = () => store.unlocked && !document.body.classList.contains("locked") && store.qs.filter(isDone).length < Q.length;
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "hidden"){
+    if(unloading || !quizActive()) return;
+    store.leaves++; save(); update(); showLeave();
+  }
+});
+function showLeave(){
+  const n = store.leaves, p = penaltyPct(n), box = document.getElementById("leaveBox");
+  let t = `Bạn đã rời khỏi tab bài quiz <b>${n} lần</b>. `;
+  if(n <= LEAVE_FREE) t += `Được bỏ qua ${LEAVE_FREE} lần đầu; từ lần thứ ${LEAVE_FREE+1}, mỗi lần rời tab sẽ bị trừ ${LEAVE_STEP}% tổng điểm.`;
+  else t += `Tổng điểm đang bị trừ <b>${p}%</b>${p>=LEAVE_MAX?" (mức tối đa)":""}.`;
+  document.getElementById("leaveMsg").innerHTML = t;
+  box.classList.add("show");
+}
+document.getElementById("leaveOk").onclick = () => document.getElementById("leaveBox").classList.remove("show");
+
+/* ===== Màn hình nhập mã ===== */
+function initGate(){
+  const boxes = [...document.querySelectorAll(".digits input")];
+  const err = document.getElementById("gErr");
+  const card = document.querySelector(".gcard");
+  const submit = () => {
+    const code = boxes.map(b=>b.value).join("");
+    if(code.length<6){ err.textContent="Vui lòng nhập đủ 6 chữ số."; return; }
+    if(code===ACCESS_CODE){
+      store.unlocked = true; save();
+      document.body.classList.remove("locked");
+      window.scrollTo(0,0);
+    }else{
+      err.textContent="Mã không đúng. Vui lòng thử lại.";
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      boxes.forEach(b=>b.value=""); boxes[0].focus();
+    }
+  };
+  boxes.forEach((b,k)=>{
+    b.addEventListener("input",()=>{
+      b.value = b.value.replace(/\D/g,"").slice(-1);
+      err.textContent="";
+      if(b.value && k<5) boxes[k+1].focus();
+      if(boxes.every(x=>x.value)) submit();
+    });
+    b.addEventListener("keydown",e=>{
+      if(e.key==="Backspace" && !b.value && k>0) boxes[k-1].focus();
+      if(e.key==="Enter") submit();
+    });
+    b.addEventListener("paste",e=>{
+      e.preventDefault();
+      const d=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);
+      d.split("").forEach((c,j)=>boxes[j].value=c);
+      if(d.length===6) submit(); else boxes[Math.min(d.length,5)].focus();
+    });
+  });
+  document.getElementById("gGo").onclick = submit;
+  if(store.unlocked) document.body.classList.remove("locked");
+  else boxes[0].focus();
+}
+
+/* ===== Quiz ===== */
+function render(){
+  document.getElementById("quiz").innerHTML = Q.map((q,i)=>`
+  <section class="q" id="q${i}">
+    <div class="qh"><span class="qn">Câu ${i+1}</span><span class="tag">${q.tag}</span><span class="tries"></span><span class="res"></span></div>
+    <div class="qt">${q.q}</div>
+    ${q.code?`<pre><span class="lbl">${LNAME[q.code.lang]}</span>${hl(q.code.src,q.code.lang)}</pre>`:""}
+    <div class="hint">Chọn tất cả đáp án đúng</div>
+    <div class="opts">${q.opts.map((o,j)=>`
+      <label class="opt" data-j="${j}"><span class="box">${L[j]}</span><span class="otext">${o}</span><span class="mark"></span></label>`).join("")}
+    </div>
+    <div class="msg"></div>
+    <div class="acts"><button class="btn chk">Kiểm tra</button><button class="btn ghost give" hidden>Xem đáp án (0 điểm)</button></div>
+    <div class="exp"></div>
+  </section>`).join("");
+  document.querySelectorAll(".sTotal").forEach(e=>e.textContent=Q.length);
+  document.querySelectorAll(".sMax").forEach(e=>e.textContent=MAX);
+  document.getElementById("leaveRule").innerHTML =
+    (LEAVE_FREE ? `bỏ qua <b>${LEAVE_FREE} lần</b> đầu, sau đó ` : "") + `mỗi lần rời tab bị trừ <b>${LEAVE_STEP}%</b> tổng điểm, trừ tối đa <b>${LEAVE_MAX}%</b>.`;
+
+  Q.forEach((q,i)=>{
+    const el = document.getElementById("q"+i);
+    el.querySelectorAll(".opt").forEach(op=>{
+      op.addEventListener("click",e=>{
+        e.preventDefault();
+        const s = st(i); if(isDone(s)) return;
+        const j = +op.dataset.j;
+        s.sel = s.sel.includes(j) ? s.sel.filter(x=>x!==j) : [...s.sel, j].sort();
+        save(); paint(i);
+      });
+    });
+    el.querySelector(".chk").addEventListener("click",()=>check(i));
+    el.querySelector(".give").addEventListener("click",()=>giveUp(i));
+    paint(i);
+  });
+  update();
+}
+
+function paint(i){
+  const q=Q[i], s=st(i), el=document.getElementById("q"+i), ans=new Set(q.ans), done=isDone(s);
+  el.classList.toggle("done",done);
+  el.classList.toggle("ok",s.solved);
+  el.querySelectorAll(".opt").forEach(op=>{
+    const j=+op.dataset.j, sel=s.sel.includes(j), mk=op.querySelector(".mark");
+    op.className="opt"+(sel?" sel":""); mk.textContent="";
+    if(done){
+      if(s.solved && ans.has(j)){op.classList.add("right");mk.textContent="✓ Đúng";}
+      else if(s.gaveUp && ans.has(j)){op.classList.add("miss");mk.textContent="✓ Đáp án";}
+    }
+  });
+  el.querySelector(".tries").textContent = s.tries ? `Lần thử: ${s.tries}` : "";
+  const r=el.querySelector(".res");
+  if(s.solved){ r.className="res pts"; r.textContent=`+${s.pts} điểm`; }
+  else if(s.gaveUp){ r.className="res pts zero"; r.textContent="0 điểm"; }
+  else { r.className="res"; r.textContent=""; }
+
+  const chk=el.querySelector(".chk"), give=el.querySelector(".give"), msg=el.querySelector(".msg");
+  chk.hidden=done; chk.disabled=s.sel.length===0;
+  give.hidden=done || s.tries===0;
+  if(!done && s.tries>0){
+    msg.className="msg show";
+    msg.innerHTML=`✗ Chưa chính xác (đã thử ${s.tries} lần). Nếu đúng ở lần tiếp theo, bạn được <b>${ptsFor(s.tries+1)} điểm</b>.`;
+  }else if(s.solved){
+    msg.className="msg show good";
+    msg.innerHTML=`✓ Chính xác ở lần thử thứ ${s.tries} → <b>+${s.pts} điểm</b>.`;
+  }else msg.className="msg";
+  el.querySelector(".exp").innerHTML = done ? `<b>Đáp án: ${q.ans.map(j=>L[j]).join(", ")}.</b> ${q.exp}` : "";
+}
+
+function check(i){
+  const q=Q[i], s=st(i), el=document.getElementById("q"+i);
+  if(isDone(s) || !s.sel.length) return;
+  const combo = s.sel.join(",");
+  if(s.tried.includes(combo)){
+    const msg=el.querySelector(".msg");
+    msg.className="msg show";
+    msg.innerHTML="Bạn đã thử đúng tổ hợp này rồi (không tính thêm lần thử). Hãy chọn tổ hợp khác.";
+    return;
+  }
+  s.tries++; s.tried.push(combo);
+  const ans=new Set(q.ans);
+  if(s.sel.length===ans.size && s.sel.every(j=>ans.has(j))){ s.solved=true; s.pts=ptsFor(s.tries); }
+  save(); paint(i); update();
+}
+
+function giveUp(i){
+  const s=st(i);
+  if(!confirm("Xem đáp án câu này? Câu này sẽ được 0 điểm và không thể làm lại.")) return;
+  s.gaveUp=true; s.pts=0; save(); paint(i); update();
+}
+
+function update(){
+  const qs=store.qs, done=qs.filter(isDone).length, raw=rawScore(), score=finalScore(), pen=penaltyPct(store.leaves);
+  document.getElementById("sDone").textContent=done;
+  document.getElementById("sScore").textContent=score;
+  document.getElementById("sLeave").textContent=store.leaves;
+  document.getElementById("sPen").textContent = pen ? ` (−${pen}% điểm)` : "";
+  document.getElementById("progFill").style.width=(done/Q.length*100)+"%";
+  const sum=document.getElementById("summary");
+  if(done===Q.length){
+    sum.classList.add("show");
+    document.getElementById("sumScore").textContent=`${score}/${MAX}`;
+    const c=t=>qs.filter(s=>s.solved && Math.min(s.tries,4)===t).length;
+    document.getElementById("sumBreak").innerHTML=
+      `<span>Đúng lần 1: <b>${c(1)}</b></span><span>Đúng lần 2: <b>${c(2)}</b></span><span>Đúng lần 3: <b>${c(3)}</b></span><span>Đúng từ lần 4: <b>${c(4)}</b></span><span>Xem đáp án: <b>${qs.filter(s=>s.gaveUp).length}</b></span>`+
+      `<span>Rời tab: <b>${store.leaves} lần</b></span>`+
+      (pen ? `<span>Điểm trước khi trừ: <b>${raw}</b> → trừ <b>${pen}%</b></span>` : "");
+    const p=score/MAX;
+    document.getElementById("sumMsg").textContent =
+      p>=.9?"Xuất sắc! Bạn đã nắm vững chủ đề này.":
+      p>=.7?"Rất tốt! Xem lại phần giải thích các câu phải làm nhiều lần nhé.":
+      p>=.5?"Khá ổn. Hãy đọc lại slide và xem phần giải thích các câu còn sai.":
+      "Cần ôn lại bài giảng và làm lại quiz nhé.";
+  } else sum.classList.remove("show");
+}
+
+function resetAll(){
+  if(!confirm("Xóa toàn bộ tiến độ và điểm số đã lưu để làm lại từ đầu?")) return;
+  store.qs = Q.map(blank); store.leaves = 0; save();
+  document.getElementById("leaveBox").classList.remove("show");
+  Q.forEach((_,i)=>paint(i)); update();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("resetAll").onclick=resetAll;
+document.getElementById("resetAll2").onclick=resetAll;
+initGate();
+render();
+</script>
+</body>
+</html>
