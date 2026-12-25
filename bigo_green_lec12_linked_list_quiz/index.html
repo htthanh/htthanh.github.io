@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big-O Green · Bài 12 – Linked List</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315803d'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='24' font-weight='700' fill='%23fff' text-anchor='middle'%3EHTT%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#15803d; --g-dark:#14532d; --g-mid:#16a34a; --g-soft:#dcfce7; --g-50:#f0fdf4; --g-line:#bbf7d0;
+  --text:#1c2b22; --muted:#5b6b61; --line:#e3ebe5; --bg:#f7faf8; --card:#ffffff; --code:#f6fbf7;
+  --mono:"JetBrains Mono",Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Be Vietnam Pro",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
+header.top{background:var(--g);color:#fff;padding:28px 16px 24px}
+header.top .wrap{padding-bottom:0}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+h1{font-size:30px;font-weight:800;margin:4px 0 6px}
+.sub{font-size:15px;opacity:.92}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.prog{flex:1;min-width:160px;height:10px;background:var(--g-soft);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--g);transition:width .3s}
+.stat{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.stat b{color:var(--g-dark)}
+.btn{font:inherit;font-weight:700;font-size:14px;border-radius:10px;padding:9px 16px;cursor:pointer;border:1.5px solid var(--g);background:var(--g);color:#fff;transition:background .15s}
+.btn:hover{background:var(--g-dark);border-color:var(--g-dark)}
+.btn.ghost{background:#fff;color:var(--g)}
+.btn.ghost:hover{background:var(--g-50)}
+.btn:disabled{opacity:.45;cursor:default}
+.intro{margin:22px 0 8px;padding:14px 16px;background:var(--g-50);border:1px solid var(--g-line);border-radius:12px;font-size:14.5px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;margin-top:18px}
+.q.ok{border-color:var(--g);box-shadow:0 0 0 2px var(--g-soft)}
+.qh{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.qn{background:var(--g);color:#fff;font-weight:800;font-size:13px;padding:3px 11px;border-radius:99px}
+.tag{font-size:12px;font-weight:700;color:var(--g-dark);background:var(--g-soft);padding:3px 9px;border-radius:6px}
+.res{margin-left:auto;font-size:13px;font-weight:700}
+.res.good{color:var(--g)} .res.bad{color:var(--text)}
+.qt{font-size:16px;font-weight:600}
+.qt code,.opt code,.exp code{font-family:var(--mono);font-size:.9em;background:var(--g-50);border:1px solid var(--g-line);padding:0 5px;border-radius:5px}
+pre{font-family:var(--mono);font-size:13.5px;line-height:1.6;background:var(--code);border:1px solid var(--g-line);border-left:4px solid var(--g);border-radius:10px;padding:12px 14px;margin:12px 0 4px;overflow-x:auto;white-space:pre}
+pre .lbl{display:block;font-family:"Be Vietnam Pro",sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.k{color:var(--g-dark);font-weight:600}.s{color:var(--g-mid)}.n{color:var(--g)}.c{color:#8a9a90;font-style:italic}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 8px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--g-line);background:var(--g-50)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.box{flex:none;width:22px;height:22px;border:2px solid #b7c6bc;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--muted);margin-top:1px}
+.opt.sel{border-color:var(--g);background:var(--g-50)}
+.opt.sel .box{background:var(--g);border-color:var(--g);color:#fff}
+.otext{flex:1;min-width:0;font-size:15px}
+.otext pre{margin:6px 0 0;font-size:13px;padding:8px 10px;border-left-width:3px}
+.mark{flex:none;font-weight:800;font-size:13px;white-space:nowrap;margin-top:2px}
+.q.done .opt{cursor:default}
+.q.done .opt:hover{background:#fff;border-color:var(--line)}
+.q.done .opt.right{border-color:var(--g);background:var(--g-50)}
+.q.done .opt.right .mark{color:var(--g)}
+.q.done .opt.wrong{border-color:#6b7280;border-style:dashed;background:#fafafa}
+.q.done .opt.wrong .mark{color:#4b5563}
+.q.done .opt.miss{border-color:var(--g);border-style:dashed}
+.q.done .opt.miss .mark{color:var(--g)}
+.acts{display:flex;gap:10px;margin-top:14px}
+.exp{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--g-50);border:1px solid var(--g-line);font-size:14.5px}
+.exp b{color:var(--g-dark)}
+.q.done .exp{display:block}
+.summary{display:none;margin-top:26px;padding:24px;text-align:center;background:#fff;border:2px solid var(--g);border-radius:14px}
+.summary.show{display:block}
+.summary .big{font-size:46px;font-weight:800;color:var(--g)}
+.summary p{color:var(--muted);margin:4px 0 14px}
+@media (max-width:560px){h1{font-size:24px}.q{padding:16px 14px}pre{font-size:12.5px}}
+/* gate */
+body.locked .top,body.locked .bar,body.locked main{display:none}
+body:not(.locked) .gate{display:none}
+.gate{min-height:100vh;display:grid;place-items:center;padding:16px}
+.gcard{background:#fff;border:1px solid var(--line);border-top:6px solid var(--g);border-radius:16px;padding:30px 24px 26px;max-width:440px;width:100%;text-align:center}
+.gcard .eyebrow{color:var(--g)}
+.gcard h2{font-size:22px;font-weight:800;margin:6px 0 4px}
+.gcard p{color:var(--muted);font-size:14.5px}
+.digits{display:flex;gap:8px;justify-content:center;margin:20px 0 10px}
+.digits input{width:46px;height:56px;font:700 24px var(--mono);text-align:center;color:var(--g-dark);border:2px solid var(--line);border-radius:10px;background:var(--g-50);outline:none}
+.digits input:focus{border-color:var(--g);background:#fff}
+.gerr{min-height:22px;font-size:14px;font-weight:600;color:#374151;margin-bottom:8px}
+.gcard .btn{width:100%;padding:12px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+@media (max-width:400px){.digits{gap:6px}.digits input{width:40px;height:50px;font-size:21px}}
+/* scoring */
+.tries{font-size:12.5px;font-weight:600;color:var(--muted)}
+.res.pts{font-size:12.5px;font-weight:800;color:#fff;background:var(--g);padding:3px 10px;border-radius:6px}
+.res.pts.zero{background:#6b7280}
+.msg{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;font-size:14px;background:#f5f6f5;border:1px dashed #9ca3af}
+.msg.show{display:block}
+.msg.good{background:var(--g-50);border:1px solid var(--g-line);color:var(--g-dark)}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rules span{background:#fff;border:1px solid var(--g-line);border-radius:8px;padding:4px 10px;font-size:13px}
+.rules b{color:var(--g)}
+.brk{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 16px}
+.brk span{background:var(--g-50);border:1px solid var(--g-line);border-radius:8px;padding:4px 10px;font-size:13.5px}
+/* logo (không phải link: bấm vào không điều hướng) */
+.logo{flex:none;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:12px;font-weight:800;font-size:17px;letter-spacing:.03em;line-height:1;user-select:none;-webkit-user-select:none;cursor:default}
+.logo.on-green{background:#fff;color:var(--g);border:2px solid #fff}
+.logo.on-white{background:var(--g);color:#fff;margin:0 auto 12px}
+.brand{display:flex;align-items:center;gap:16px}
+.brand > div{min-width:0}
+@media (max-width:560px){.logo{width:44px;height:44px;font-size:15px}}
+/* rời tab */
+.stat .pen{color:#374151;font-weight:700}
+.leave{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;width:calc(100% - 32px);max-width:520px;background:#fff;border:1.5px solid #6b7280;border-left:6px solid #374151;border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.leave.show{display:flex;gap:12px;align-items:flex-start}
+.leave div{flex:1}
+.leave button{flex:none;font:inherit;font-weight:700;font-size:13px;border:1.5px solid var(--g);color:var(--g);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+</style>
+</head>
+<body class="locked">
+<div class="gate">
+  <div class="gcard">
+    <div class="logo on-white" role="img" aria-label="HTT">HTT</div>
+    <div class="eyebrow">Big-O Coding · Green · Bài 12</div>
+    <h2>Nhập mã để vào bài</h2>
+    <p>Mã gồm 6 chữ số do giảng viên cung cấp.</p>
+    <div class="digits">
+      <input inputmode="numeric" maxlength="1" aria-label="Chữ số 1"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 2"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 3"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 4"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 5"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 6">
+    </div>
+    <div class="gerr" id="gErr"></div>
+    <button class="btn" id="gGo">Vào làm bài</button>
+  </div>
+</div>
+
+<header class="top"><div class="wrap brand">
+  <div class="logo on-green" role="img" aria-label="HTT">HTT</div>
+  <div>
+  <div class="eyebrow">Big-O Coding · Green · Bài 12</div>
+  <h1>Ôn tập singly linked list</h1>
+  <div class="sub">Array và linked list, Node, head và tail, duyệt, thêm và xóa phần tử</div>
+  </div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <div class="prog"><i id="progFill"></i></div>
+  <div class="stat">Hoàn thành <b id="sDone">0</b>/<span class="sTotal"></span> · Điểm <b id="sScore">0</b>/<span class="sMax"></span> · Rời tab <b id="sLeave">0</b><span class="pen" id="sPen"></span></div>
+  <button class="btn ghost" id="resetAll">Làm lại</button>
+</div></div>
+
+<main class="wrap">
+  <div class="intro">Mỗi câu có <b>từ 1 đến 4 đáp án đúng</b>. Chọn <b>tất cả</b> đáp án đúng rồi bấm <b>Kiểm tra</b> (chọn đủ, không thừa). Làm sai thì có thể thử lại, nhưng điểm giảm dần theo số lần thử:
+    <div class="rules"><span>Đúng lần 1: <b>10đ</b></span><span>Lần 2: <b>6đ</b></span><span>Lần 3: <b>3đ</b></span><span>Từ lần 4: <b>1đ</b></span><span>Xem đáp án: <b>0đ</b></span></div>
+    <div style="margin-top:10px">Trang có <b>đếm số lần rời khỏi tab</b> (chuyển tab, thu nhỏ trình duyệt…) trong lúc làm bài: <span id="leaveRule"></span></div>
+    <div style="margin-top:8px;font-size:13px;color:var(--muted)">Tiến độ và điểm được lưu trên trình duyệt này.</div>
+  </div>
+  <div id="quiz"></div>
+  <div class="summary" id="summary">
+    <div class="big" id="sumScore"></div>
+    <p id="sumMsg"></p>
+    <div class="brk" id="sumBreak"></div>
+    <button class="btn" id="resetAll2">Làm lại từ đầu</button>
+  </div>
+</main>
+<div class="leave" id="leaveBox" role="alert"><div id="leaveMsg"></div><button id="leaveOk">Đã hiểu</button></div>
+
+<script>
+const Q = [
+ {
+  "tag": "Array",
+  "q": "Mảng <code>int a[1000]<\/code> có địa chỉ của <code>a[0]<\/code> là 100, mỗi <code>int<\/code> chiếm 4 byte. Địa chỉ của <code>a[25]<\/code> là bao nhiêu?",
+  "opts": [
+   "<code>125<\/code>",
+   "<code>200<\/code>",
+   "<code>204<\/code>",
+   "<code>2500<\/code>"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "Các phần tử của array nằm liên tiếp trong bộ nhớ, nên địa chỉ của <code>a[i]<\/code> bằng địa chỉ của <code>a[0]<\/code> cộng <code>i × 4<\/code>: 100 + 25 × 4 = 200. Nhờ công thức này, việc truy cập phần tử thứ i có độ phức tạp O(1)."
+ },
+ {
+  "tag": "Linked list",
+  "q": "Linked list (danh sách liên kết) <code>lst<\/code> có 1.000.000 phần tử, node đầu tiên có địa chỉ 100. Nhận định nào <b>đúng<\/b> khi cần truy cập phần tử thứ 6789?",
+  "opts": [
+   "Địa chỉ của phần tử này là 100 + 6789 × kích thước một node",
+   "Không thể tính trực tiếp địa chỉ của phần tử này từ địa chỉ của node đầu tiên",
+   "Cần đi từ <code>head<\/code> qua các liên kết <code>next<\/code>",
+   "Độ phức tạp thời gian của việc lấy phần tử thứ i là O(n)"
+  ],
+  "ans": [
+   1,
+   2,
+   3
+  ],
+  "exp": "Các node của linked list không được bảo đảm nằm liên tiếp trong bộ nhớ, nên công thức tính địa chỉ của array không áp dụng được. Mỗi node chỉ lưu liên kết đến node kế tiếp, vì vậy phải duyệt tuần tự từ <code>head<\/code>."
+ },
+ {
+  "tag": "So sánh",
+  "q": "Theo bảng “Linked List vs Array” trong slide, nhận định nào <b>đúng<\/b>?",
+  "opts": [
+   "Nên dùng linked list khi cần truy cập theo index nhiều lần",
+   "Tìm một phần tử có giá trị <code>x<\/code> có độ phức tạp O(n) ở cả hai cấu trúc",
+   "Thêm phần tử vào array có độ phức tạp O(n)",
+   "Mỗi node của linked list tốn thêm bộ nhớ để lưu <code>next<\/code>"
+  ],
+  "ans": [
+   1,
+   2,
+   3
+  ],
+  "exp": "Array lấy phần tử thứ i với O(1), còn linked list cần O(n), nên nhu cầu truy cập theo index nhiều lần phù hợp với array. Linked list phù hợp khi thêm hoặc xóa phần tử nhiều lần. Chi phí O(1) của thao tác thêm trong linked list áp dụng khi đã có node đứng trước vị trí cần chèn."
+ },
+ {
+  "tag": "C++ · Array",
+  "q": "Đoạn code sau dự định chèn 100 vào vị trí 1 của mảng, nhưng dời phần tử theo thứ tự từ trái sang phải. Kết quả in ra là gì?",
+  "opts": [
+   "<code>7 100 99 10 0<\/code>",
+   "<code>7 100 -2 -2 -2<\/code>",
+   "<code>7 100 -2 99 99<\/code>",
+   "<code>7 100 -2 99 10<\/code>"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "Khi dời từ trái sang phải, <code>a[2]<\/code> bị ghi đè bằng −2 trước khi giá trị 99 được sao chép, và −2 tiếp tục lan sang <code>a[3]<\/code>, <code>a[4]<\/code>. Để chèn đúng, cần dời từ phải sang trái: <code>a[4] = a[3]<\/code>, <code>a[3] = a[2]<\/code>, <code>a[2] = a[1]<\/code>.",
+  "code": {
+   "lang": "cpp",
+   "src": "int a[5] = {7, -2, 99, 10};\nfor (int i = 1; i < 4; i++) {\n    a[i + 1] = a[i];\n}\na[1] = 100;\nfor (int i = 0; i < 5; i++) {\n    cout << a[i] << \" \";\n}"
+  }
+ },
+ {
+  "tag": "Python · next",
+  "q": "Đoạn code sau in ra gì?",
+  "opts": [
+   "<code>16 23<\/code>",
+   "<code>8 15<\/code>",
+   "<code>15 16<\/code>",
+   "<code>15 23<\/code>"
+  ],
+  "ans": [
+   2
+  ],
+  "exp": "<code>lst.head<\/code> là node 4; mỗi lần dùng <code>.next<\/code> tiến một node, nên <code>head.next.next<\/code> là node 15. Biến <code>p<\/code> bắt đầu ở node 8, sau <code>p.next.next<\/code> thì đến node 16.",
+  "code": {
+   "lang": "py",
+   "src": "# lst: 4 -> 8 -> 15 -> 16 -> 23\nprint(lst.head.next.next.data, end=' ')\np = lst.head.next\np = p.next.next\nprint(p.data)"
+  }
+ },
+ {
+  "tag": "Python · next",
+  "q": "Linked list <code>lst<\/code> gồm 3 phần tử: <code>5 -&gt; 8 -&gt; 2<\/code>. Lệnh nào gây lỗi <code>AttributeError<\/code>?",
+  "opts": [
+   "<code>print(lst.head.next.next.data)<\/code>",
+   "<code>print(lst.tail.next.data)<\/code>",
+   "<code>print(lst.head.next.next.next.data)<\/code>",
+   "<code>print(lst.head.next.next.next)<\/code>"
+  ],
+  "ans": [
+   1,
+   2
+  ],
+  "exp": "<code>head.next.next<\/code> là node cuối (2), nên <code>next<\/code> của node này là <code>None<\/code>. In chính giá trị <code>None<\/code> là hợp lệ, nhưng lấy <code>.data<\/code> của <code>None<\/code> gây lỗi. Tương tự, <code>tail.next<\/code> luôn là <code>None<\/code>."
+ },
+ {
+  "tag": "Java · Liên kết",
+  "q": "Đoạn code sau in ra gì?",
+  "opts": [
+   "<code>7 | 7 99 10<\/code>",
+   "<code>99 | 7 99 10<\/code>",
+   "<code>99 | 99 10<\/code>",
+   "<code>99 | 7 -2 99 10<\/code>"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "<code>p.next = q<\/code> <b>sửa liên kết<\/b> trong list: node 7 trỏ thẳng đến node 99, nên node −2 bị bỏ qua. <code>p = q<\/code> chỉ <b>di chuyển biến<\/b> <code>p<\/code> đến node 99, không thay đổi list; <code>head<\/code> vẫn là node 7.",
+  "code": {
+   "lang": "java",
+   "src": "// list: 7 -> -2 -> 99 -> 10\nNode p = head;\nNode q = head.next.next;\np.next = q;\np = q;\nSystem.out.print(p.data + \" | \");\nfor (Node cur = head; cur != null; cur = cur.next) {\n    System.out.print(cur.data + \" \");\n}"
+  }
+ },
+ {
+  "tag": "C++ · insertTail",
+  "q": "Hàm <code>insertTail<\/code> sau có một lỗi. Với list ban đầu rỗng, nhận định nào <b>đúng<\/b>?",
+  "opts": [
+   "Mỗi lần gọi hàm khi list rỗng gây memory leak (rò rỉ bộ nhớ)",
+   "Chỉ phần tử đầu tiên bị mất, các phần tử sau được thêm bình thường",
+   "Sau khi gọi <code>insertTail(3)<\/code> rồi <code>insertTail(9)<\/code>, list vẫn rỗng",
+   "Có thể sửa lỗi bằng cách thay <code>head = tail = nullptr;<\/code> bằng <code>head = tail = p;<\/code>"
+  ],
+  "ans": [
+   0,
+   2,
+   3
+  ],
+  "exp": "Khi list rỗng, node mới phải trở thành cả <code>head<\/code> và <code>tail<\/code>. Do <code>head<\/code> luôn được gán <code>nullptr<\/code>, mọi lần gọi đều đi vào nhánh <code>if<\/code>, nên không phần tử nào được thêm. Node <code>p<\/code> đã <code>new<\/code> nhưng không còn pointer nào quản lí.",
+  "code": {
+   "lang": "cpp",
+   "src": "void insertTail(int x) {\n    Node *p = new Node(x);\n    if (head == nullptr) {\n        head = tail = nullptr;\n    }\n    else {\n        tail->next = p;\n        tail = p;\n    }\n}"
+  }
+ },
+ {
+  "tag": "Python · insertTail",
+  "q": "List khác rỗng và <code>p<\/code> là node mới. Đoạn code nào thêm <code>p<\/code> vào cuối list đúng?",
+  "opts": [
+   "<pre>self.tail.next = p\nself.tail = p<\/pre>",
+   "<pre>self.tail = p<\/pre>",
+   "<pre>self.tail.next = p\nself.tail = self.tail.next<\/pre>",
+   "<pre>self.tail = p\nself.tail.next = p<\/pre>"
+  ],
+  "ans": [
+   0,
+   2
+  ],
+  "exp": "Phải nối node cuối hiện tại với <code>p<\/code> trước, sau đó mới cập nhật <code>tail<\/code>. Nếu gán <code>tail = p<\/code> trước, lệnh <code>tail.next = p<\/code> làm <code>p<\/code> trỏ đến chính nó và <code>p<\/code> không được nối vào list. Nếu chỉ gán <code>tail = p<\/code>, node cuối cũ vẫn có <code>next<\/code> là <code>None<\/code>."
+ },
+ {
+  "tag": "Java · traverse",
+  "q": "Cho <code>int cnt = 0;<\/code>. Đoạn code nào đếm đúng số phần tử của mọi linked list, kể cả list rỗng?",
+  "opts": [
+   "<pre>Node cur = head;\nwhile (cur != null) {\n    cnt++;\n    cur = cur.next;\n}<\/pre>",
+   "<pre>Node cur = head;\nwhile (cur.next != null) {\n    cnt++;\n    cur = cur.next;\n}<\/pre>",
+   "<pre>Node cur = head;\nwhile (cur != tail) {\n    cnt++;\n    cur = cur.next;\n}<\/pre>",
+   "<pre>for (Node cur = head; cur != null; cur = cur.next) {\n    cnt++;\n}<\/pre>"
+  ],
+  "ans": [
+   0,
+   3
+  ],
+  "exp": "Kỹ thuật traverse (duyệt qua các phần tử) dừng khi <code>cur<\/code> là <code>null<\/code>. Điều kiện <code>cur.next != null<\/code> bỏ sót node cuối và gây <code>NullPointerException<\/code> khi list rỗng. Điều kiện <code>cur != tail<\/code> cũng bỏ sót node cuối."
+ },
+ {
+  "tag": "Python · min",
+  "q": "Đoạn code sau in ra gì?",
+  "opts": [
+   "<code>1 True<\/code>",
+   "<code>4 False<\/code>",
+   "<code>7 False<\/code>",
+   "<code>1 False<\/code>"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "Phép so sánh <code>&lt;=<\/code> cập nhật <code>ans<\/code> cả khi hai giá trị bằng nhau, nên <code>ans<\/code> là node nhỏ nhất <b>cuối cùng<\/b>, tức <code>tail<\/code>. Nếu dùng <code>&lt;<\/code> như trong slide, <code>ans<\/code> là node nhỏ nhất <b>đầu tiên<\/b> và kết quả là <code>1 False<\/code>.",
+  "code": {
+   "lang": "py",
+   "src": "# lst: 4 -> 1 -> 7 -> 1\nans = lst.head\ncur = lst.head\nwhile cur != None:\n    if cur.data <= ans.data:\n        ans = cur\n    cur = cur.next\nprint(ans.data, ans == lst.tail)"
+  }
+ },
+ {
+  "tag": "Python · traverse",
+  "q": "Đoạn code sau dự định in các điểm dưới 5.0. Điều gì xảy ra khi chạy?",
+  "opts": [
+   "In <code>4.5<\/code>, <code>3.0<\/code> rồi lặp vô hạn",
+   "Gây lỗi <code>AttributeError<\/code>",
+   "In <code>4.5<\/code>, <code>3.0<\/code>, <code>2.0<\/code> rồi kết thúc",
+   "In <code>4.5<\/code>, <code>3.0<\/code> rồi kết thúc"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "Lệnh <code>cur = cur.next<\/code> nằm trong khối <code>if<\/code>. Khi <code>cur<\/code> đến node 5.0, điều kiện sai nên <code>cur<\/code> không di chuyển và vòng lặp không kết thúc. Lệnh di chuyển phải được đặt ngoài <code>if<\/code> để luôn được thực hiện.",
+  "code": {
+   "lang": "py",
+   "src": "# lst: 4.5 -> 3.0 -> 5.0 -> 2.0\ncur = lst.head\nwhile cur != None:\n    if cur.data < 5.0:\n        print(cur.data)\n        cur = cur.next"
+  }
+ },
+ {
+  "tag": "C++ · removeAll",
+  "q": "Đoạn code nào xóa đúng toàn bộ các node của linked list, không truy cập vùng nhớ đã <code>delete<\/code>?",
+  "opts": [
+   "<pre>delete head;\nhead = nullptr;<\/pre>",
+   "<pre>while (head != nullptr) {\n    Node *cur = head;\n    delete cur;\n    head = head-&gt;next;\n}<\/pre>",
+   "<pre>while (head != nullptr) {\n    Node *cur = head-&gt;next;\n    delete head;\n    head = cur;\n}<\/pre>",
+   "<pre>while (head != nullptr) {\n    Node *cur = head;\n    head = head-&gt;next;\n    delete cur;\n}<\/pre>"
+  ],
+  "ans": [
+   2,
+   3
+  ],
+  "exp": "Phải lưu lại địa chỉ của node kế tiếp <b>trước<\/b> khi <code>delete<\/code> node hiện tại. Nếu <code>delete cur<\/code> trước, <code>head-&gt;next<\/code> đọc vùng nhớ đã bị thu hồi. Nếu chỉ <code>delete head<\/code>, các node còn lại bị rò rỉ."
+ },
+ {
+  "tag": "Quản lí bộ nhớ",
+  "q": "Nhận định nào <b>đúng<\/b> về việc thu hồi bộ nhớ của linked list?",
+  "opts": [
+   "Trong Java và Python, garbage collector (bộ thu gom rác) thu hồi các node không còn được sử dụng",
+   "Trong C++, developer phải tự <code>delete<\/code> các node đã <code>new<\/code>",
+   "Hàm <code>removeAll()<\/code> cần cài đặt trong C++, còn trong Java và Python thì không",
+   "Trong Java, phải gọi <code>delete<\/code> cho từng node trước khi kết thúc chương trình"
+  ],
+  "ans": [
+   0,
+   1,
+   2
+  ],
+  "exp": "Java không có toán tử <code>delete<\/code>; garbage collector đảm nhiệm việc thu hồi. Trong C++, mỗi node tạo bằng <code>new<\/code> phải được <code>delete<\/code> để tránh lãng phí vùng nhớ, vì vậy cần hàm <code>removeAll()<\/code>."
+ },
+ {
+  "tag": "Python · insertHead",
+  "q": "Các hàm <code>insertHead<\/code> (thêm vào đầu) và <code>insertTail<\/code> (thêm vào cuối) đã được cài đặt đúng. Sau đoạn code sau, các phần tử từ <code>head<\/code> đến <code>tail<\/code> là gì?",
+  "opts": [
+   "<code>7 1 3 9 -5<\/code>",
+   "<code>3 1 7 9 -5<\/code>",
+   "<code>1 7 3 9 -5<\/code>",
+   "<code>3 9 1 -5 7<\/code>"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "List lần lượt là: <code>3<\/code>; <code>3 9<\/code>; <code>1 3 9<\/code>; <code>1 3 9 -5<\/code>; <code>7 1 3 9 -5<\/code>. Phần tử được <code>insertHead<\/code> sau cùng luôn đứng đầu list.",
+  "code": {
+   "lang": "py",
+   "src": "lst = LinkedList()\nlst.insertHead(3)\nlst.insertTail(9)\nlst.insertHead(1)\nlst.insertTail(-5)\nlst.insertHead(7)"
+  }
+ },
+ {
+  "tag": "C++ · insertHead",
+  "q": "List khác rỗng và <code>p<\/code> là node mới có <code>next<\/code> bằng <code>nullptr<\/code>. Đoạn code nào thêm <code>p<\/code> vào đầu list đúng?",
+  "opts": [
+   "<pre>head = p;\np-&gt;next = head;<\/pre>",
+   "<pre>p-&gt;next = head;\nhead = p;<\/pre>",
+   "<pre>head-&gt;next = p;\nhead = p;<\/pre>",
+   "<pre>Node *old = head;\nhead = p;\nhead-&gt;next = old;<\/pre>"
+  ],
+  "ans": [
+   1,
+   3
+  ],
+  "exp": "<code>p-&gt;next<\/code> phải nhận địa chỉ của <code>head<\/code> <b>cũ<\/b>. Nếu gán <code>head = p<\/code> trước mà không lưu lại <code>head<\/code> cũ, <code>p-&gt;next = head<\/code> làm <code>p<\/code> trỏ đến chính nó. Lệnh <code>head-&gt;next = p<\/code> nối <code>p<\/code> vào sau <code>head<\/code> cũ và làm mất các node phía sau."
+ },
+ {
+  "tag": "Python · insertAfter",
+  "q": "Đoạn code sau dự định chèn 10 vào sau −2 nhưng đặt hai lệnh gán cuối <b>sai thứ tự<\/b>. Nhận định nào <b>đúng<\/b> về trạng thái sau khi chạy?",
+  "opts": [
+   "<code>p.next<\/code> trỏ đến chính <code>p<\/code>",
+   "List trở thành <code>7 -2 10 99<\/code>",
+   "Không còn đến được node 99 khi duyệt từ <code>head<\/code>",
+   "Duyệt list từ <code>head<\/code> đến khi gặp <code>None<\/code> sẽ lặp vô hạn"
+  ],
+  "ans": [
+   0,
+   2,
+   3
+  ],
+  "exp": "Sau <code>cur.next = p<\/code>, biểu thức <code>cur.next<\/code> chính là <code>p<\/code>, nên <code>p.next = cur.next<\/code> tạo vòng lặp tại <code>p<\/code> và làm mất liên kết đến node 99. Thứ tự đúng là <code>p.next = cur.next<\/code> rồi <code>cur.next = p<\/code>.",
+  "code": {
+   "lang": "py",
+   "src": "# lst: 7 -> -2 -> 99\ncur = lst.head.next    # node -2\np = Node(10)\ncur.next = p\np.next = cur.next"
+  }
+ },
+ {
+  "tag": "Java · Chèn số thứ tự",
+  "q": "Sau đoạn code sau, các phần tử của list từ <code>head<\/code> là gì?",
+  "opts": [
+   "<code>1 8 2 4 3 6<\/code>",
+   "<code>1 8 2 4 6 3<\/code>",
+   "<code>1 8 4 6 2 3<\/code>",
+   "<code>8 1 4 2 6 3<\/code>"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "Số 1 được chèn vào trước <code>head<\/code> và <code>head<\/code> được cập nhật. Sau đó <code>cur<\/code> lần lượt ở node 8 (chèn 2 vào sau), node 4 (chèn 3 vào sau) và node 6. Tại node 6, <code>cur.next<\/code> là <code>null<\/code> nên vòng lặp dừng.",
+  "code": {
+   "lang": "java",
+   "src": "// list: 8 -> 4 -> 6\nNode p = new Node(1);\np.next = head;\nhead = p;\nint i = 2;\nNode cur = p.next;\nwhile (cur.next != null) {\n    p = new Node(i);\n    p.next = cur.next;\n    cur.next = p;\n    cur = p.next;\n    i++;\n}"
+  }
+ },
+ {
+  "tag": "Xóa phần tử",
+  "q": "Khi duyệt list bằng hai biến <code>prev<\/code> và <code>cur<\/code> đi liền nhau để xóa node <code>cur<\/code>, nhận định nào <b>đúng<\/b>?",
+  "opts": [
+   "Nếu <code>prev<\/code> là <code>None<\/code>, node cần xóa là <code>head<\/code> và phải cập nhật <code>head = cur.next<\/code>",
+   "Nếu <code>cur == tail<\/code>, phải cập nhật <code>tail = prev<\/code>",
+   "Trong C++, cần thêm <code>delete cur<\/code> để thu hồi vùng nhớ của node bị xóa",
+   "Nếu <code>cur<\/code> nằm giữa list, cần gán <code>prev.next = cur.next<\/code>"
+  ],
+  "ans": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "exp": "Cả bốn nhận định đều đúng. Singly linked list (danh sách liên kết đơn) chỉ có liên kết <code>next<\/code>, nên không thể đi ngược từ <code>cur<\/code> về node đứng trước; do đó cần duy trì <code>prev<\/code>."
+ },
+ {
+  "tag": "Python · Xóa tận cùng 5",
+  "q": "Đoạn code sau dự định xóa các phần tử có tận cùng là 5 nhưng <b>có lỗi<\/b>. Sau khi chạy, các phần tử của list từ <code>head<\/code> là gì?",
+  "opts": [
+   "<code>3 15 7<\/code>",
+   "<code>3 7<\/code>",
+   "<code>3 25 7<\/code>",
+   "<code>3 15 25 7<\/code>"
+  ],
+  "ans": [
+   2
+  ],
+  "exp": "Khi xóa 15, <code>prev<\/code> bị chuyển đến chính node 15 vừa bị xóa. Khi xóa 25, lệnh <code>prev.next = cur.next<\/code> chỉ sửa liên kết của node 15, còn node 3 vẫn trỏ đến 25. Sau khi xóa, phải giữ nguyên <code>prev<\/code> và gán <code>cur = prev.next<\/code>.",
+  "code": {
+   "lang": "py",
+   "src": "# lst: 3 -> 15 -> 25 -> 7\nprev = None\ncur = lst.head\nwhile cur != None:\n    if cur.data % 10 == 5:\n        prev.next = cur.next\n    prev = cur\n    cur = cur.next"
+  }
+ },
+ {
+  "tag": "Tổng hợp · Độ phức tạp",
+  "q": "Singly linked list có <code>n<\/code> phần tử và lưu cả <code>head<\/code> lẫn <code>tail<\/code>. Thao tác nào thực hiện được với độ phức tạp thời gian <b>O(1)<\/b>?",
+  "opts": [
+   "<code>removeTail()<\/code>",
+   "<code>insertHead(x)<\/code>",
+   "<code>removeHead()<\/code>",
+   "<code>insertTail(x)<\/code>"
+  ],
+  "ans": [
+   1,
+   2,
+   3
+  ],
+  "exp": "<code>insertHead<\/code>, <code>insertTail<\/code> và <code>removeHead<\/code> chỉ sửa một số lượng cố định các liên kết. <code>removeTail<\/code> phải tìm node đứng ngay trước <code>tail<\/code> để cập nhật <code>tail<\/code>; do mỗi node chỉ có <code>next<\/code>, cần duyệt từ <code>head<\/code> với O(n)."
+ }
+];
+
+const KW = {
+  cpp:/\b(int|double|float|long|short|bool|return|using|namespace|include|cout|cin|fixed|setprecision)\b/,
+  java:/\b(public|class|static|void|int|double|long|new|String)\b/,
+  py:/\b(print|input|int|float|map|import|True|False)\b/,
+  sh:/\b(g\+\+|javac|java|python)\b/
+};
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function hl(src, lang){
+  const kw = KW[lang];
+  const cm = lang==="py"||lang==="sh" ? "#[^\\n]*" : "//[^\\n]*";
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*")|(#include|${kw.source})|(\\b\\d+(?:\\.\\d+)?(?:[eE]\\d+)?\\b)`,"g");
+  let out="", last=0, m;
+  while((m=re.exec(src))){
+    out += esc(src.slice(last,m.index));
+    const cls = m[1]?"c":m[2]?"s":m[3]?"k":"n";
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+const LNAME = {cpp:"C++",java:"Java",py:"Python",sh:"Terminal"};
+const L = "ABCD";
+
+/* ===== Cấu hình ===== */
+const ACCESS_CODE = "583027";              // mã vào bài (6 chữ số)
+const POINTS = [10, 6, 3, 1];              // điểm khi đúng ở lần 1, 2, 3, từ lần 4 trở đi
+const MAX = Q.length * POINTS[0];
+const KEY = "bigo_green_lec12_linked_list_quiz_v1";
+const ptsFor = tries => POINTS[Math.min(tries, POINTS.length) - 1];
+const LEAVE_FREE = 0;      // số lần rời tab được bỏ qua (không trừ điểm)
+const LEAVE_STEP = 5;      // % trừ cho mỗi lần rời tab vượt quá LEAVE_FREE
+const LEAVE_MAX  = 50;     // % trừ tối đa trên tổng điểm
+const penaltyPct = n => Math.min(LEAVE_MAX, Math.max(0, n - LEAVE_FREE) * LEAVE_STEP);
+
+/* ===== Lưu trữ ===== */
+const blank = () => ({sel:[], tries:0, tried:[], solved:false, gaveUp:false, pts:0});
+let store = {unlocked:false, leaves:0, qs:Q.map(blank)};
+try{
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if(s && Array.isArray(s.qs) && s.qs.length===Q.length) store = s;
+  else if(s && s.unlocked) store.unlocked = true;
+}catch(e){}
+if(!Number.isInteger(store.leaves) || store.leaves<0) store.leaves = 0;
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} };
+const st = i => store.qs[i];
+const isDone = s => s.solved || s.gaveUp;
+const rawScore = () => store.qs.reduce((a,s)=>a+s.pts,0);
+const finalScore = () => Math.round(rawScore() * (100 - penaltyPct(store.leaves)) / 100);
+
+/* ===== Đếm số lần rời khỏi tab ===== */
+// Chỉ đếm khi đã vào bài và chưa làm xong hết; tải lại / đóng trang không bị tính.
+let unloading = false;
+addEventListener("beforeunload", () => { unloading = true; });
+addEventListener("pagehide", () => { unloading = true; });
+addEventListener("pageshow", () => { unloading = false; });
+const quizActive = () => store.unlocked && !document.body.classList.contains("locked") && store.qs.filter(isDone).length < Q.length;
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "hidden"){
+    if(unloading || !quizActive()) return;
+    store.leaves++; save(); update(); showLeave();
+  }
+});
+function showLeave(){
+  const n = store.leaves, p = penaltyPct(n), box = document.getElementById("leaveBox");
+  let t = `Bạn đã rời khỏi tab bài quiz <b>${n} lần</b>. `;
+  if(n <= LEAVE_FREE) t += `Được bỏ qua ${LEAVE_FREE} lần đầu; từ lần thứ ${LEAVE_FREE+1}, mỗi lần rời tab sẽ bị trừ ${LEAVE_STEP}% tổng điểm.`;
+  else t += `Tổng điểm đang bị trừ <b>${p}%</b>${p>=LEAVE_MAX?" (mức tối đa)":""}.`;
+  document.getElementById("leaveMsg").innerHTML = t;
+  box.classList.add("show");
+}
+document.getElementById("leaveOk").onclick = () => document.getElementById("leaveBox").classList.remove("show");
+
+/* ===== Màn hình nhập mã ===== */
+function initGate(){
+  const boxes = [...document.querySelectorAll(".digits input")];
+  const err = document.getElementById("gErr");
+  const card = document.querySelector(".gcard");
+  const submit = () => {
+    const code = boxes.map(b=>b.value).join("");
+    if(code.length<6){ err.textContent="Vui lòng nhập đủ 6 chữ số."; return; }
+    if(code===ACCESS_CODE){
+      store.unlocked = true; save();
+      document.body.classList.remove("locked");
+      window.scrollTo(0,0);
+    }else{
+      err.textContent="Mã không đúng. Vui lòng thử lại.";
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      boxes.forEach(b=>b.value=""); boxes[0].focus();
+    }
+  };
+  boxes.forEach((b,k)=>{
+    b.addEventListener("input",()=>{
+      b.value = b.value.replace(/\D/g,"").slice(-1);
+      err.textContent="";
+      if(b.value && k<5) boxes[k+1].focus();
+      if(boxes.every(x=>x.value)) submit();
+    });
+    b.addEventListener("keydown",e=>{
+      if(e.key==="Backspace" && !b.value && k>0) boxes[k-1].focus();
+      if(e.key==="Enter") submit();
+    });
+    b.addEventListener("paste",e=>{
+      e.preventDefault();
+      const d=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);
+      d.split("").forEach((c,j)=>boxes[j].value=c);
+      if(d.length===6) submit(); else boxes[Math.min(d.length,5)].focus();
+    });
+  });
+  document.getElementById("gGo").onclick = submit;
+  if(store.unlocked) document.body.classList.remove("locked");
+  else boxes[0].focus();
+}
+
+/* ===== Quiz ===== */
+function render(){
+  document.getElementById("quiz").innerHTML = Q.map((q,i)=>`
+  <section class="q" id="q${i}">
+    <div class="qh"><span class="qn">Câu ${i+1}</span><span class="tag">${q.tag}</span><span class="tries"></span><span class="res"></span></div>
+    <div class="qt">${q.q}</div>
+    ${q.code?`<pre><span class="lbl">${LNAME[q.code.lang]}</span>${hl(q.code.src,q.code.lang)}</pre>`:""}
+    <div class="hint">Chọn tất cả đáp án đúng</div>
+    <div class="opts">${q.opts.map((o,j)=>`
+      <label class="opt" data-j="${j}"><span class="box">${L[j]}</span><span class="otext">${o}</span><span class="mark"></span></label>`).join("")}
+    </div>
+    <div class="msg"></div>
+    <div class="acts"><button class="btn chk">Kiểm tra</button><button class="btn ghost give" hidden>Xem đáp án (0 điểm)</button></div>
+    <div class="exp"></div>
+  </section>`).join("");
+  document.querySelectorAll(".sTotal").forEach(e=>e.textContent=Q.length);
+  document.querySelectorAll(".sMax").forEach(e=>e.textContent=MAX);
+  document.getElementById("leaveRule").innerHTML =
+    (LEAVE_FREE ? `bỏ qua <b>${LEAVE_FREE} lần</b> đầu, sau đó ` : "") + `mỗi lần rời tab bị trừ <b>${LEAVE_STEP}%</b> tổng điểm, trừ tối đa <b>${LEAVE_MAX}%</b>.`;
+
+  Q.forEach((q,i)=>{
+    const el = document.getElementById("q"+i);
+    el.querySelectorAll(".opt").forEach(op=>{
+      op.addEventListener("click",e=>{
+        e.preventDefault();
+        const s = st(i); if(isDone(s)) return;
+        const j = +op.dataset.j;
+        s.sel = s.sel.includes(j) ? s.sel.filter(x=>x!==j) : [...s.sel, j].sort();
+        save(); paint(i);
+      });
+    });
+    el.querySelector(".chk").addEventListener("click",()=>check(i));
+    el.querySelector(".give").addEventListener("click",()=>giveUp(i));
+    paint(i);
+  });
+  update();
+}
+
+function paint(i){
+  const q=Q[i], s=st(i), el=document.getElementById("q"+i), ans=new Set(q.ans), done=isDone(s);
+  el.classList.toggle("done",done);
+  el.classList.toggle("ok",s.solved);
+  el.querySelectorAll(".opt").forEach(op=>{
+    const j=+op.dataset.j, sel=s.sel.includes(j), mk=op.querySelector(".mark");
+    op.className="opt"+(sel?" sel":""); mk.textContent="";
+    if(done){
+      if(s.solved && ans.has(j)){op.classList.add("right");mk.textContent="✓ Đúng";}
+      else if(s.gaveUp && ans.has(j)){op.classList.add("miss");mk.textContent="✓ Đáp án";}
+    }
+  });
+  el.querySelector(".tries").textContent = s.tries ? `Lần thử: ${s.tries}` : "";
+  const r=el.querySelector(".res");
+  if(s.solved){ r.className="res pts"; r.textContent=`+${s.pts} điểm`; }
+  else if(s.gaveUp){ r.className="res pts zero"; r.textContent="0 điểm"; }
+  else { r.className="res"; r.textContent=""; }
+
+  const chk=el.querySelector(".chk"), give=el.querySelector(".give"), msg=el.querySelector(".msg");
+  chk.hidden=done; chk.disabled=s.sel.length===0;
+  give.hidden=done || s.tries===0;
+  if(!done && s.tries>0){
+    msg.className="msg show";
+    msg.innerHTML=`✗ Chưa chính xác (đã thử ${s.tries} lần). Nếu đúng ở lần tiếp theo, bạn được <b>${ptsFor(s.tries+1)} điểm</b>.`;
+  }else if(s.solved){
+    msg.className="msg show good";
+    msg.innerHTML=`✓ Chính xác ở lần thử thứ ${s.tries} → <b>+${s.pts} điểm</b>.`;
+  }else msg.className="msg";
+  el.querySelector(".exp").innerHTML = done ? `<b>Đáp án: ${q.ans.map(j=>L[j]).join(", ")}.</b> ${q.exp}` : "";
+}
+
+function check(i){
+  const q=Q[i], s=st(i), el=document.getElementById("q"+i);
+  if(isDone(s) || !s.sel.length) return;
+  const combo = s.sel.join(",");
+  if(s.tried.includes(combo)){
+    const msg=el.querySelector(".msg");
+    msg.className="msg show";
+    msg.innerHTML="Bạn đã thử đúng tổ hợp này rồi (không tính thêm lần thử). Hãy chọn tổ hợp khác.";
+    return;
+  }
+  s.tries++; s.tried.push(combo);
+  const ans=new Set(q.ans);
+  if(s.sel.length===ans.size && s.sel.every(j=>ans.has(j))){ s.solved=true; s.pts=ptsFor(s.tries); }
+  save(); paint(i); update();
+}
+
+function giveUp(i){
+  const s=st(i);
+  if(!confirm("Xem đáp án câu này? Câu này sẽ được 0 điểm và không thể làm lại.")) return;
+  s.gaveUp=true; s.pts=0; save(); paint(i); update();
+}
+
+function update(){
+  const qs=store.qs, done=qs.filter(isDone).length, raw=rawScore(), score=finalScore(), pen=penaltyPct(store.leaves);
+  document.getElementById("sDone").textContent=done;
+  document.getElementById("sScore").textContent=score;
+  document.getElementById("sLeave").textContent=store.leaves;
+  document.getElementById("sPen").textContent = pen ? ` (−${pen}% điểm)` : "";
+  document.getElementById("progFill").style.width=(done/Q.length*100)+"%";
+  const sum=document.getElementById("summary");
+  if(done===Q.length){
+    sum.classList.add("show");
+    document.getElementById("sumScore").textContent=`${score}/${MAX}`;
+    const c=t=>qs.filter(s=>s.solved && Math.min(s.tries,4)===t).length;
+    document.getElementById("sumBreak").innerHTML=
+      `<span>Đúng lần 1: <b>${c(1)}</b></span><span>Đúng lần 2: <b>${c(2)}</b></span><span>Đúng lần 3: <b>${c(3)}</b></span><span>Đúng từ lần 4: <b>${c(4)}</b></span><span>Xem đáp án: <b>${qs.filter(s=>s.gaveUp).length}</b></span>`+
+      `<span>Rời tab: <b>${store.leaves} lần</b></span>`+
+      (pen ? `<span>Điểm trước khi trừ: <b>${raw}</b> → trừ <b>${pen}%</b></span>` : "");
+    const p=score/MAX;
+    document.getElementById("sumMsg").textContent =
+      p>=.9?"Xuất sắc! Bạn đã nắm vững chủ đề này.":
+      p>=.7?"Rất tốt! Xem lại phần giải thích các câu phải làm nhiều lần nhé.":
+      p>=.5?"Khá ổn. Hãy đọc lại slide và xem phần giải thích các câu còn sai.":
+      "Cần ôn lại bài giảng và làm lại quiz nhé.";
+  } else sum.classList.remove("show");
+}
+
+function resetAll(){
+  if(!confirm("Xóa toàn bộ tiến độ và điểm số đã lưu để làm lại từ đầu?")) return;
+  store.qs = Q.map(blank); store.leaves = 0; save();
+  document.getElementById("leaveBox").classList.remove("show");
+  Q.forEach((_,i)=>paint(i)); update();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("resetAll").onclick=resetAll;
+document.getElementById("resetAll2").onclick=resetAll;
+initGate();
+render();
+</script>
+</body>
+</html>

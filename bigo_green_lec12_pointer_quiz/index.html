@@ -1,0 +1,762 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Big-O Green · Bài 12 – Pointer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2315803d'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='24' font-weight='700' fill='%23fff' text-anchor='middle'%3EHTT%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g:#15803d; --g-dark:#14532d; --g-mid:#16a34a; --g-soft:#dcfce7; --g-50:#f0fdf4; --g-line:#bbf7d0;
+  --text:#1c2b22; --muted:#5b6b61; --line:#e3ebe5; --bg:#f7faf8; --card:#ffffff; --code:#f6fbf7;
+  --mono:"JetBrains Mono",Consolas,Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:"Be Vietnam Pro",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 80px}
+header.top{background:var(--g);color:#fff;padding:28px 16px 24px}
+header.top .wrap{padding-bottom:0}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+h1{font-size:30px;font-weight:800;margin:4px 0 6px}
+.sub{font-size:15px;opacity:.92}
+.bar{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding:10px 16px;flex-wrap:wrap}
+.prog{flex:1;min-width:160px;height:10px;background:var(--g-soft);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--g);transition:width .3s}
+.stat{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap}
+.stat b{color:var(--g-dark)}
+.btn{font:inherit;font-weight:700;font-size:14px;border-radius:10px;padding:9px 16px;cursor:pointer;border:1.5px solid var(--g);background:var(--g);color:#fff;transition:background .15s}
+.btn:hover{background:var(--g-dark);border-color:var(--g-dark)}
+.btn.ghost{background:#fff;color:var(--g)}
+.btn.ghost:hover{background:var(--g-50)}
+.btn:disabled{opacity:.45;cursor:default}
+.intro{margin:22px 0 8px;padding:14px 16px;background:var(--g-50);border:1px solid var(--g-line);border-radius:12px;font-size:14.5px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px;margin-top:18px}
+.q.ok{border-color:var(--g);box-shadow:0 0 0 2px var(--g-soft)}
+.qh{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.qn{background:var(--g);color:#fff;font-weight:800;font-size:13px;padding:3px 11px;border-radius:99px}
+.tag{font-size:12px;font-weight:700;color:var(--g-dark);background:var(--g-soft);padding:3px 9px;border-radius:6px}
+.res{margin-left:auto;font-size:13px;font-weight:700}
+.res.good{color:var(--g)} .res.bad{color:var(--text)}
+.qt{font-size:16px;font-weight:600}
+.qt code,.opt code,.exp code{font-family:var(--mono);font-size:.9em;background:var(--g-50);border:1px solid var(--g-line);padding:0 5px;border-radius:5px}
+pre{font-family:var(--mono);font-size:13.5px;line-height:1.6;background:var(--code);border:1px solid var(--g-line);border-left:4px solid var(--g);border-radius:10px;padding:12px 14px;margin:12px 0 4px;overflow-x:auto;white-space:pre}
+pre .lbl{display:block;font-family:"Be Vietnam Pro",sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.k{color:var(--g-dark);font-weight:600}.s{color:var(--g-mid)}.n{color:var(--g)}.c{color:#8a9a90;font-style:italic}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 8px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--g-line);background:var(--g-50)}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.box{flex:none;width:22px;height:22px;border:2px solid #b7c6bc;border-radius:6px;display:grid;place-items:center;font-size:12px;font-weight:800;color:var(--muted);margin-top:1px}
+.opt.sel{border-color:var(--g);background:var(--g-50)}
+.opt.sel .box{background:var(--g);border-color:var(--g);color:#fff}
+.otext{flex:1;min-width:0;font-size:15px}
+.otext pre{margin:6px 0 0;font-size:13px;padding:8px 10px;border-left-width:3px}
+.mark{flex:none;font-weight:800;font-size:13px;white-space:nowrap;margin-top:2px}
+.q.done .opt{cursor:default}
+.q.done .opt:hover{background:#fff;border-color:var(--line)}
+.q.done .opt.right{border-color:var(--g);background:var(--g-50)}
+.q.done .opt.right .mark{color:var(--g)}
+.q.done .opt.wrong{border-color:#6b7280;border-style:dashed;background:#fafafa}
+.q.done .opt.wrong .mark{color:#4b5563}
+.q.done .opt.miss{border-color:var(--g);border-style:dashed}
+.q.done .opt.miss .mark{color:var(--g)}
+.acts{display:flex;gap:10px;margin-top:14px}
+.exp{display:none;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--g-50);border:1px solid var(--g-line);font-size:14.5px}
+.exp b{color:var(--g-dark)}
+.q.done .exp{display:block}
+.summary{display:none;margin-top:26px;padding:24px;text-align:center;background:#fff;border:2px solid var(--g);border-radius:14px}
+.summary.show{display:block}
+.summary .big{font-size:46px;font-weight:800;color:var(--g)}
+.summary p{color:var(--muted);margin:4px 0 14px}
+@media (max-width:560px){h1{font-size:24px}.q{padding:16px 14px}pre{font-size:12.5px}}
+/* gate */
+body.locked .top,body.locked .bar,body.locked main{display:none}
+body:not(.locked) .gate{display:none}
+.gate{min-height:100vh;display:grid;place-items:center;padding:16px}
+.gcard{background:#fff;border:1px solid var(--line);border-top:6px solid var(--g);border-radius:16px;padding:30px 24px 26px;max-width:440px;width:100%;text-align:center}
+.gcard .eyebrow{color:var(--g)}
+.gcard h2{font-size:22px;font-weight:800;margin:6px 0 4px}
+.gcard p{color:var(--muted);font-size:14.5px}
+.digits{display:flex;gap:8px;justify-content:center;margin:20px 0 10px}
+.digits input{width:46px;height:56px;font:700 24px var(--mono);text-align:center;color:var(--g-dark);border:2px solid var(--line);border-radius:10px;background:var(--g-50);outline:none}
+.digits input:focus{border-color:var(--g);background:#fff}
+.gerr{min-height:22px;font-size:14px;font-weight:600;color:#374151;margin-bottom:8px}
+.gcard .btn{width:100%;padding:12px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}50%{transform:translateX(8px)}75%{transform:translateX(-4px)}}
+@media (max-width:400px){.digits{gap:6px}.digits input{width:40px;height:50px;font-size:21px}}
+/* scoring */
+.tries{font-size:12.5px;font-weight:600;color:var(--muted)}
+.res.pts{font-size:12.5px;font-weight:800;color:#fff;background:var(--g);padding:3px 10px;border-radius:6px}
+.res.pts.zero{background:#6b7280}
+.msg{display:none;margin-top:12px;padding:10px 12px;border-radius:10px;font-size:14px;background:#f5f6f5;border:1px dashed #9ca3af}
+.msg.show{display:block}
+.msg.good{background:var(--g-50);border:1px solid var(--g-line);color:var(--g-dark)}
+.rules{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rules span{background:#fff;border:1px solid var(--g-line);border-radius:8px;padding:4px 10px;font-size:13px}
+.rules b{color:var(--g)}
+.brk{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 16px}
+.brk span{background:var(--g-50);border:1px solid var(--g-line);border-radius:8px;padding:4px 10px;font-size:13.5px}
+/* logo (không phải link: bấm vào không điều hướng) */
+.logo{flex:none;display:inline-flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:12px;font-weight:800;font-size:17px;letter-spacing:.03em;line-height:1;user-select:none;-webkit-user-select:none;cursor:default}
+.logo.on-green{background:#fff;color:var(--g);border:2px solid #fff}
+.logo.on-white{background:var(--g);color:#fff;margin:0 auto 12px}
+.brand{display:flex;align-items:center;gap:16px}
+.brand > div{min-width:0}
+@media (max-width:560px){.logo{width:44px;height:44px;font-size:15px}}
+/* rời tab */
+.stat .pen{color:#374151;font-weight:700}
+.leave{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:20;width:calc(100% - 32px);max-width:520px;background:#fff;border:1.5px solid #6b7280;border-left:6px solid #374151;border-radius:12px;padding:12px 14px;font-size:14px;box-shadow:0 6px 20px rgba(0,0,0,.12)}
+.leave.show{display:flex;gap:12px;align-items:flex-start}
+.leave div{flex:1}
+.leave button{flex:none;font:inherit;font-weight:700;font-size:13px;border:1.5px solid var(--g);color:var(--g);background:#fff;border-radius:8px;padding:5px 10px;cursor:pointer}
+</style>
+</head>
+<body class="locked">
+<div class="gate">
+  <div class="gcard">
+    <div class="logo on-white" role="img" aria-label="HTT">HTT</div>
+    <div class="eyebrow">Big-O Coding · Green · Bài 12 (EXTRA)</div>
+    <h2>Nhập mã để vào bài</h2>
+    <p>Mã gồm 6 chữ số do giảng viên cung cấp.</p>
+    <div class="digits">
+      <input inputmode="numeric" maxlength="1" aria-label="Chữ số 1"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 2"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 3"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 4"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 5"><input inputmode="numeric" maxlength="1" aria-label="Chữ số 6">
+    </div>
+    <div class="gerr" id="gErr"></div>
+    <button class="btn" id="gGo">Vào làm bài</button>
+  </div>
+</div>
+
+<header class="top"><div class="wrap brand">
+  <div class="logo on-green" role="img" aria-label="HTT">HTT</div>
+  <div>
+  <div class="eyebrow">Big-O Coding · Green · Bài 12 (EXTRA)</div>
+  <h1>Ôn tập pointer</h1>
+  <div class="sub">Bộ nhớ RAM, operator &amp; và *, new và delete, mảng động, kích thước pointer</div>
+  </div>
+</div></header>
+
+<div class="bar"><div class="wrap">
+  <div class="prog"><i id="progFill"></i></div>
+  <div class="stat">Hoàn thành <b id="sDone">0</b>/<span class="sTotal"></span> · Điểm <b id="sScore">0</b>/<span class="sMax"></span> · Rời tab <b id="sLeave">0</b><span class="pen" id="sPen"></span></div>
+  <button class="btn ghost" id="resetAll">Làm lại</button>
+</div></div>
+
+<main class="wrap">
+  <div class="intro">Mỗi câu có <b>từ 1 đến 4 đáp án đúng</b>. Chọn <b>tất cả</b> đáp án đúng rồi bấm <b>Kiểm tra</b> (chọn đủ, không thừa). Làm sai thì có thể thử lại, nhưng điểm giảm dần theo số lần thử:
+    <div class="rules"><span>Đúng lần 1: <b>10đ</b></span><span>Lần 2: <b>6đ</b></span><span>Lần 3: <b>3đ</b></span><span>Từ lần 4: <b>1đ</b></span><span>Xem đáp án: <b>0đ</b></span></div>
+    <div style="margin-top:10px">Trang có <b>đếm số lần rời khỏi tab</b> (chuyển tab, thu nhỏ trình duyệt…) trong lúc làm bài: <span id="leaveRule"></span></div>
+    <div style="margin-top:8px;font-size:13px;color:var(--muted)">Tiến độ và điểm được lưu trên trình duyệt này.</div>
+  </div>
+  <div id="quiz"></div>
+  <div class="summary" id="summary">
+    <div class="big" id="sumScore"></div>
+    <p id="sumMsg"></p>
+    <div class="brk" id="sumBreak"></div>
+    <button class="btn" id="resetAll2">Làm lại từ đầu</button>
+  </div>
+</main>
+<div class="leave" id="leaveBox" role="alert"><div id="leaveMsg"></div><button id="leaveOk">Đã hiểu</button></div>
+
+<script>
+const Q = [
+ {
+  "tag": "Khái niệm · RAM",
+  "q": "Nhận định nào <b>đúng<\/b> về bộ nhớ RAM?",
+  "opts": [
+   "Mỗi ô nhớ (memory cell) có kích thước 1 byte",
+   "RAM 512 MB có các địa chỉ từ 0 đến 2<sup>29<\/sup> − 1",
+   "Mỗi ô nhớ có một địa chỉ duy nhất, đánh số từ 0",
+   "Một biến <code>int<\/code> kích thước 4 byte chỉ chiếm 1 ô nhớ"
+  ],
+  "ans": [
+   0,
+   1,
+   2
+  ],
+  "exp": "512 MB = 2<sup>9<\/sup> × 2<sup>20<\/sup> = 2<sup>29<\/sup> byte, nên địa chỉ lớn nhất là 2<sup>29<\/sup> − 1. Biến <code>int<\/code> 4 byte chiếm 4 ô nhớ liên tiếp; địa chỉ của biến là địa chỉ của ô đầu tiên."
+ },
+ {
+  "tag": "Khai báo",
+  "q": "Cho <code>int a = 1234;<\/code>. Đoạn code nào khai báo <code>p<\/code> và làm cho <code>p<\/code> trỏ đến <code>a<\/code> một cách hợp lệ?",
+  "opts": [
+   "<pre>int *p = a;<\/pre>",
+   "<pre>int *p = &amp;a;<\/pre>",
+   "<pre>int p = &amp;a;<\/pre>",
+   "<pre>int *p;\np = &amp;a;<\/pre>"
+  ],
+  "ans": [
+   1,
+   3
+  ],
+  "exp": "Pointer (con trỏ, biến lưu địa chỉ của một vùng nhớ) đến <code>int<\/code> có kiểu <code>int*<\/code> và phải nhận một địa chỉ, tức <code>&amp;a<\/code>. <code>int *p = a;<\/code> gán số nguyên cho pointer; <code>int p = &amp;a;<\/code> gán địa chỉ cho biến <code>int<\/code>. Cả hai đều gây lỗi biên dịch."
+ },
+ {
+  "tag": "operator *",
+  "q": "Đoạn code sau in ra gì?",
+  "opts": [
+   "<code>16 16<\/code>",
+   "<code>10 16<\/code>",
+   "<code>16 8<\/code>",
+   "<code>10 8<\/code>"
+  ],
+  "ans": [
+   0
+  ],
+  "exp": "<code>*p<\/code> và <code>a<\/code> là cùng một vùng nhớ. Lệnh <code>*p = *p + 3<\/code> làm <code>a = 8<\/code>; lệnh <code>a = a * 2<\/code> làm <code>a = 16<\/code>, do đó <code>*p<\/code> cũng bằng 16.",
+  "code": {
+   "lang": "cpp",
+   "src": "int a = 5;\nint *p = &a;\n*p = *p + 3;\na = a * 2;\ncout << a << \" \" << *p;"
+  }
+ },
+ {
+  "tag": "operator & và *",
+  "q": "Sau đoạn code sau, biểu thức nào có giá trị bằng <code>1234<\/code>?",
+  "opts": [
+   "<code>*pa<\/code>",
+   "<code>a<\/code>",
+   "<code>*(&amp;a)<\/code>",
+   "<code>pa<\/code>"
+  ],
+  "ans": [
+   0,
+   1,
+   2
+  ],
+  "exp": "<code>*pa<\/code> lấy giá trị tại vùng nhớ mà <code>pa<\/code> trỏ đến, tức giá trị của <code>a<\/code>. <code>*(&amp;a)<\/code> lấy địa chỉ của <code>a<\/code> rồi lấy giá trị tại địa chỉ đó. Riêng <code>pa<\/code> lưu <b>địa chỉ<\/b> của <code>a<\/code>, không phải giá trị của <code>a<\/code>.",
+  "code": {
+   "lang": "cpp",
+   "src": "int a = 1234;\nint *pa = &a;"
+  }
+ },
+ {
+  "tag": "operator & và *",
+  "q": "Thêm lệnh nào vào cuối đoạn code sau sẽ gây <b>lỗi biên dịch<\/b>?",
+  "opts": [
+   "<code>*pa = &amp;a;<\/code>",
+   "<code>pa = &amp;a;<\/code>",
+   "<code>cout &lt;&lt; &amp;pa;<\/code>",
+   "<code>cout &lt;&lt; *a;<\/code>"
+  ],
+  "ans": [
+   0,
+   3
+  ],
+  "exp": "<code>operator*<\/code> chỉ áp dụng cho pointer, trong khi <code>a<\/code> là biến <code>int<\/code>. Trong <code>*pa = &amp;a<\/code>, vế trái có kiểu <code>int<\/code> còn vế phải có kiểu <code>int*<\/code>. Lệnh <code>cout &lt;&lt; &amp;pa<\/code> hợp lệ vì pointer cũng là một biến và có địa chỉ riêng.",
+  "code": {
+   "lang": "cpp",
+   "src": "int a = 1234;\nint *pa;\npa = &a;"
+  }
+ },
+ {
+  "tag": "Gán pointer",
+  "q": "Đoạn code sau in ra gì?",
+  "opts": [
+   "<code>2 7 8<\/code>",
+   "<code>2 8 8<\/code>",
+   "<code>8 8 8<\/code>",
+   "<code>1 8 8<\/code>"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "<code>*p = *q<\/code> sao chép <b>giá trị<\/b>: <code>a = 2<\/code>. <code>*q = 7<\/code> làm <code>b = 7<\/code>. <code>p = q<\/code> sao chép <b>địa chỉ<\/b>: <code>p<\/code> trỏ đến <code>b<\/code>. Lệnh cuối làm <code>b = 8<\/code>; <code>a<\/code> không còn liên quan đến <code>p<\/code>.",
+  "code": {
+   "lang": "cpp",
+   "src": "int a = 1, b = 2;\nint *p = &a;\nint *q = &b;\n*p = *q;\n*q = 7;\np = q;\n*p = *p + 1;\ncout << a << \" \" << b << \" \" << *p;"
+  }
+ },
+ {
+  "tag": "NULL pointer",
+  "q": "Các pointer sau được khai báo bên trong hàm <code>main()<\/code>. Nhận định nào <b>đúng<\/b>?",
+  "opts": [
+   "<code>p2<\/code> lưu một giá trị không xác định (an undefined value)",
+   "<code>*p3<\/code> có giá trị bằng 0",
+   "<code>p3<\/code> lưu một giá trị xác định (a defined value)",
+   "Phép kiểm tra <code>p2 != NULL<\/code> không bảo đảm rằng <code>p2<\/code> trỏ đến vùng nhớ hợp lệ"
+  ],
+  "ans": [
+   0,
+   2,
+   3
+  ],
+  "exp": "<code>p2<\/code> là unreferenced pointer (cách gọi trong slide, chỉ pointer chưa được gán địa chỉ), nên giá trị của nó không dự đoán được và có thể khác <code>NULL<\/code> dù không hợp lệ. <code>p3<\/code> không trỏ đến vùng nhớ hợp lệ nào; <code>*p3<\/code> là thao tác lỗi, không cho kết quả 0.",
+  "code": {
+   "lang": "cpp",
+   "src": "int n = 3;\nint *p1 = &n;\nint *p2;\nint *p3 = NULL;"
+  }
+ },
+ {
+  "tag": "operator new",
+  "q": "Giả sử việc cấp phát thành công. Đoạn code sau in ra gì?",
+  "opts": [
+   "<code>3 3<\/code>",
+   "<code>5 3<\/code>",
+   "<code>3 5<\/code>",
+   "<code>5 5<\/code>"
+  ],
+  "ans": [
+   2
+  ],
+  "exp": "<code>pa = new int<\/code> làm <code>pa<\/code> trỏ đến một vùng nhớ mới, không còn trỏ đến <code>a<\/code>. Vì vậy <code>*pa = 5<\/code> chỉ thay đổi vùng nhớ mới và <code>a<\/code> vẫn bằng 3.",
+  "code": {
+   "lang": "cpp",
+   "src": "int a = 3;\nint *pa;\npa = &a;\npa = new int;\n*pa = 5;\ncout << a << \" \" << *pa;\ndelete pa;"
+  }
+ },
+ {
+  "tag": "Quản lí biến đơn",
+  "q": "Đoạn code sau in ra gì?",
+  "opts": [
+   "<code>1 1<\/code>",
+   "<code>8 8<\/code>",
+   "<code>8 1<\/code>",
+   "<code>3 1<\/code>"
+  ],
+  "ans": [
+   2
+  ],
+  "exp": "<code>int b = *pa<\/code> sao chép giá trị 8 vào vùng nhớ riêng của <code>b<\/code>. Lệnh <code>*pa = 1<\/code> sau đó không ảnh hưởng đến <code>b<\/code>, vì <code>b<\/code> là biến <code>int<\/code> thông thường chứ không phải pointer.",
+  "code": {
+   "lang": "cpp",
+   "src": "int *pa;\npa = new int;\n*pa = 3;\n*pa = *pa + 5;\nint b = *pa;\n*pa = 1;\ncout << b << \" \" << *pa;\ndelete pa;"
+  }
+ },
+ {
+  "tag": "Stack và Heap",
+  "q": "Xét chương trình sau tại vị trí <code>(*)<\/code> và các lệnh tiếp theo. Nhận định nào <b>đúng<\/b>?",
+  "opts": [
+   "Vùng nhớ chứa giá trị 5 nằm trên Heap (Free Store)",
+   "Lệnh <code>delete pa<\/code> hủy chính biến <code>pa<\/code>, nên không thể gán lại <code>pa<\/code>",
+   "Lệnh <code>delete pa<\/code> trả lại vùng nhớ chứa giá trị 5 cho hệ điều hành theo mô tả trong slide",
+   "Biến <code>a<\/code> và biến <code>pa<\/code> nằm trên Stack"
+  ],
+  "ans": [
+   0,
+   2,
+   3
+  ],
+  "exp": "<code>delete pa<\/code> thu hồi vùng nhớ mà <code>pa<\/code> <b>trỏ đến<\/b>, không hủy biến <code>pa<\/code>. Biến <code>pa<\/code> vẫn tồn tại trên Stack đến khi kết thúc hàm và có thể được gán địa chỉ khác.",
+  "code": {
+   "lang": "cpp",
+   "src": "int main() {\n    int a = 3;\n    int *pa = new int(5);\n    // (*)\n    delete pa;\n    return 0;\n}"
+  }
+ },
+ {
+  "tag": "Memory leak",
+  "q": "Sau khi đoạn code sau thực hiện xong, có bao nhiêu vùng nhớ đã được <code>new<\/code> nhưng <b>chưa<\/b> được <code>delete<\/code>?",
+  "opts": [
+   "<code>0<\/code>",
+   "<code>1<\/code>",
+   "<code>4<\/code>",
+   "<code>5<\/code>"
+  ],
+  "ans": [
+   2
+  ],
+  "exp": "Vòng lặp cấp phát 5 vùng nhớ, nhưng <code>p<\/code> chỉ lưu địa chỉ của vùng nhớ cuối cùng. <code>delete p<\/code> thu hồi 1 vùng nhớ; 4 vùng nhớ còn lại không còn pointer nào quản lí. Đây là memory leak (rò rỉ bộ nhớ), ứng với lưu ý “đừng delete vùng nhớ quá trễ” trong slide.",
+  "code": {
+   "lang": "cpp",
+   "src": "int *p;\nfor (int i = 0; i < 5; i++) {\n    p = new int(i);\n}\ndelete p;"
+  }
+ },
+ {
+  "tag": "operator delete",
+  "q": "Đoạn code nào sử dụng <code>delete<\/code> <b>đúng<\/b> và không gây memory leak?",
+  "opts": [
+   "<pre>int a = 3;\nint *p = &amp;a;\ndelete p;<\/pre>",
+   "<pre>int *p = new int(3);\nint *q = p;\ndelete q;\ndelete p;<\/pre>",
+   "<pre>int *p = new int(3);\ndelete p;\np = new int(5);\ndelete p;<\/pre>",
+   "<pre>int *p = new int(3);\nint *q = p;\ndelete q;<\/pre>"
+  ],
+  "ans": [
+   2,
+   3
+  ],
+  "exp": "Mỗi vùng nhớ đã <code>new<\/code> phải được <code>delete<\/code> đúng một lần, qua bất kỳ pointer nào đang lưu địa chỉ của nó. Khi <code>q = p<\/code>, việc <code>delete<\/code> cả hai là thu hồi cùng một vùng nhớ hai lần. Biến <code>a<\/code> không được cấp phát bằng <code>new<\/code> nên không được <code>delete<\/code>."
+ },
+ {
+  "tag": "Memory leak",
+  "q": "Cần đặt lệnh nào tại <code>// ???<\/code> để đoạn code sau không gây memory leak và không gây lỗi?",
+  "opts": [
+   "<code>delete &amp;pa;<\/code>",
+   "<code>pa = NULL;<\/code>",
+   "<code>*pa = 0;<\/code>",
+   "<code>delete pa;<\/code>"
+  ],
+  "ans": [
+   3
+  ],
+  "exp": "Vùng nhớ chứa 3 phải được thu hồi <b>trước<\/b> khi <code>pa<\/code> nhận địa chỉ mới. Gán <code>pa = NULL<\/code> hoặc <code>*pa = 0<\/code> không thu hồi vùng nhớ. <code>&amp;pa<\/code> là địa chỉ của chính biến <code>pa<\/code> trên Stack, không được cấp phát bằng <code>new<\/code>.",
+  "code": {
+   "lang": "cpp",
+   "src": "int *pa;\npa = new int(3);\n// ???\npa = new int(5);\ndelete pa;"
+  }
+ },
+ {
+  "tag": "Truy cập hợp lệ",
+  "q": "Các đoạn code sau được đặt trong hàm <code>main()<\/code>. Đoạn nào <b>truy cập vùng nhớ không hợp lệ<\/b> hoặc sử dụng địa chỉ không xác định?",
+  "opts": [
+   "<pre>int *p = NULL;\ncout &lt;&lt; *p;<\/pre>",
+   "<pre>int *p = new int;\n*p = 3;\ncout &lt;&lt; *p;\ndelete p;<\/pre>",
+   "<pre>int a = 3;\nint *p = &amp;a;\ncout &lt;&lt; *p;<\/pre>",
+   "<pre>int *p;\ncout &lt;&lt; *p;<\/pre>"
+  ],
+  "ans": [
+   0,
+   3
+  ],
+  "exp": "Không được lấy giá trị tại <code>NULL<\/code> pointer hoặc tại pointer chưa được gán địa chỉ. Compiler có thể vẫn biên dịch được hai đoạn này, nên lỗi thường chỉ xuất hiện khi chạy. Hai đoạn còn lại gán địa chỉ hợp lệ cho <code>p<\/code> và gán giá trị cho vùng nhớ trước khi đọc."
+ },
+ {
+  "tag": "Mảng 1 chiều",
+  "q": "Đoạn code sau in ra gì?",
+  "opts": [
+   "<code>20 12 10<\/code>",
+   "<code>30 12 20<\/code>",
+   "<code>12 12 20<\/code>",
+   "<code>30 30 20<\/code>"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "Mảng là <code>10 20 30 40<\/code>. <code>*(b + 2)<\/code> tương đương <code>b[2] = 30<\/code>. Trong <code>*b + 2<\/code>, <code>operator*<\/code> được thực hiện trước phép cộng: <code>b[0] + 2 = 12<\/code>. <code>b[1] = 20<\/code>.",
+  "code": {
+   "lang": "cpp",
+   "src": "int *b = new int[4];\nfor (int i = 0; i < 4; i++) {\n    b[i] = (i + 1) * 10;\n}\ncout << *(b + 2) << \" \" << *b + 2 << \" \" << b[1];\ndelete[] b;"
+  }
+ },
+ {
+  "tag": "Mảng 1 chiều",
+  "q": "Pointer <code>int *b<\/code> đang lưu địa chỉ 200 và mỗi <code>int<\/code> chiếm 4 byte. Biểu thức <code>b + 1<\/code> là địa chỉ nào?",
+  "opts": [
+   "<code>201<\/code>",
+   "<code>204<\/code>",
+   "<code>208<\/code>",
+   "<code>240<\/code>"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "Phép cộng trên pointer tính theo đơn vị phần tử, không theo byte. <code>b + 1<\/code> là địa chỉ của <code>b[1]<\/code>, tức 200 + 1 × 4 = 204."
+ },
+ {
+  "tag": "Mảng 2 chiều",
+  "q": "Mảng 2 chiều có <code>m<\/code> dòng, <code>n<\/code> cột (<code>m<\/code> ≠ <code>n<\/code>) được cấp phát như sau. Đoạn code nào thu hồi <b>đúng và đủ<\/b> bộ nhớ?",
+  "opts": [
+   "<pre>delete[] b;<\/pre>",
+   "<pre>for (int i = 0; i &lt; m; i++)\n    delete[] b[i];\ndelete[] b;<\/pre>",
+   "<pre>delete[] b;\nfor (int i = 0; i &lt; m; i++)\n    delete[] b[i];<\/pre>",
+   "<pre>for (int i = 0; i &lt; n; i++)\n    delete[] b[i];\ndelete[] b;<\/pre>"
+  ],
+  "ans": [
+   1
+  ],
+  "exp": "Mảng <code>b<\/code> có <code>m<\/code> pointer, mỗi pointer quản lí một dòng, nên vòng lặp phải chạy đến <code>m<\/code>. Phải thu hồi các dòng trước, sau đó mới thu hồi <code>b<\/code>; nếu thu hồi <code>b<\/code> trước thì <code>b[i]<\/code> không còn hợp lệ. Chỉ gọi <code>delete[] b<\/code> làm rò rỉ toàn bộ <code>m<\/code> dòng.",
+  "code": {
+   "lang": "cpp",
+   "src": "int **b;\nb = new int*[m];\nfor (int i = 0; i < m; i++)\n    b[i] = new int[n];"
+  }
+ },
+ {
+  "tag": "Mảng 2 chiều",
+  "q": "Nhận định nào <b>đúng<\/b> về đoạn code sau?",
+  "opts": [
+   "<code>b[1]<\/code> có kiểu <code>int*<\/code>",
+   "Toán tử <code>new<\/code> được thực hiện tổng cộng 4 lần",
+   "Mảng 2 chiều chứa được 12 số nguyên",
+   "<code>b[0]<\/code> lưu địa chỉ của phần tử <code>b[0][0]<\/code>"
+  ],
+  "ans": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "exp": "Cả bốn nhận định đều đúng. Một lần <code>new int*[3]<\/code> cấp phát mảng 3 pointer; ba lần <code>new int[4]<\/code> cấp phát 3 dòng, mỗi dòng 4 số nguyên. Mỗi <code>b[i]<\/code> là pointer trỏ đến phần tử đầu tiên của dòng <code>i<\/code>.",
+  "code": {
+   "lang": "cpp",
+   "src": "int **b;\nb = new int*[3];\nfor (int i = 0; i < 3; i++)\n    b[i] = new int[4];"
+  }
+ },
+ {
+  "tag": "Kích thước pointer",
+  "q": "Nhận định nào <b>đúng<\/b> về kích thước của pointer theo slide?",
+  "opts": [
+   "<code>sizeof(char*) == sizeof(Student*)<\/code>",
+   "Trên hệ thống 32-bit, <code>sizeof(double*)<\/code> bằng 4",
+   "Trên hệ thống 64-bit, <code>sizeof(int*)<\/code> bằng 8",
+   "<code>sizeof(char*)<\/code> bằng 1 vì <code>char<\/code> chiếm 1 byte"
+  ],
+  "ans": [
+   0,
+   1,
+   2
+  ],
+  "exp": "Pointer lưu địa chỉ, nên kích thước không phụ thuộc vào kiểu dữ liệu của vùng nhớ mà nó trỏ đến, chỉ phụ thuộc vào hệ thống: 16-bit là 2 byte, 32-bit là 4 byte, 64-bit là 8 byte."
+ },
+ {
+  "tag": "Linked list và tree",
+  "q": "Khai báo <code>struct<\/code> nào biên dịch được và dùng được làm node của linked list (danh sách liên kết) hoặc tree (cây)?",
+  "opts": [
+   "<pre>struct Node {\n    int data;\n    Node *left;\n    Node *right;\n};<\/pre>",
+   "<pre>struct Node {\n    int data;\n    Node next;\n};<\/pre>",
+   "<pre>struct Node {\n    string data;\n    Node *next;\n};<\/pre>",
+   "<pre>struct Node {\n    int data;\n    Node *next;\n};<\/pre>"
+  ],
+  "ans": [
+   0,
+   2,
+   3
+  ],
+  "exp": "Node liên kết với node khác thông qua <b>pointer<\/b>. Khai báo <code>Node next;<\/code> yêu cầu một <code>Node<\/code> chứa trọn một <code>Node<\/code> khác, nên kích thước không xác định được và compiler báo lỗi. Linked list dùng một pointer <code>next<\/code>; tree trong slide dùng <code>left<\/code> và <code>right<\/code>."
+ }
+];
+
+const KW = {
+  cpp:/\b(int|double|float|long|short|bool|return|using|namespace|include|cout|cin|fixed|setprecision)\b/,
+  java:/\b(public|class|static|void|int|double|long|new|String)\b/,
+  py:/\b(print|input|int|float|map|import|True|False)\b/,
+  sh:/\b(g\+\+|javac|java|python)\b/
+};
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function hl(src, lang){
+  const kw = KW[lang];
+  const cm = lang==="py"||lang==="sh" ? "#[^\\n]*" : "//[^\\n]*";
+  const re = new RegExp(`(${cm})|("(?:[^"\\\\]|\\\\.)*")|(#include|${kw.source})|(\\b\\d+(?:\\.\\d+)?(?:[eE]\\d+)?\\b)`,"g");
+  let out="", last=0, m;
+  while((m=re.exec(src))){
+    out += esc(src.slice(last,m.index));
+    const cls = m[1]?"c":m[2]?"s":m[3]?"k":"n";
+    out += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+const LNAME = {cpp:"C++",java:"Java",py:"Python",sh:"Terminal"};
+const L = "ABCD";
+
+/* ===== Cấu hình ===== */
+const ACCESS_CODE = "583027";              // mã vào bài (6 chữ số)
+const POINTS = [10, 6, 3, 1];              // điểm khi đúng ở lần 1, 2, 3, từ lần 4 trở đi
+const MAX = Q.length * POINTS[0];
+const KEY = "bigo_green_lec12_pointer_quiz_v1";
+const ptsFor = tries => POINTS[Math.min(tries, POINTS.length) - 1];
+const LEAVE_FREE = 0;      // số lần rời tab được bỏ qua (không trừ điểm)
+const LEAVE_STEP = 5;      // % trừ cho mỗi lần rời tab vượt quá LEAVE_FREE
+const LEAVE_MAX  = 50;     // % trừ tối đa trên tổng điểm
+const penaltyPct = n => Math.min(LEAVE_MAX, Math.max(0, n - LEAVE_FREE) * LEAVE_STEP);
+
+/* ===== Lưu trữ ===== */
+const blank = () => ({sel:[], tries:0, tried:[], solved:false, gaveUp:false, pts:0});
+let store = {unlocked:false, leaves:0, qs:Q.map(blank)};
+try{
+  const s = JSON.parse(localStorage.getItem(KEY));
+  if(s && Array.isArray(s.qs) && s.qs.length===Q.length) store = s;
+  else if(s && s.unlocked) store.unlocked = true;
+}catch(e){}
+if(!Number.isInteger(store.leaves) || store.leaves<0) store.leaves = 0;
+const save = () => { try{ localStorage.setItem(KEY, JSON.stringify(store)); }catch(e){} };
+const st = i => store.qs[i];
+const isDone = s => s.solved || s.gaveUp;
+const rawScore = () => store.qs.reduce((a,s)=>a+s.pts,0);
+const finalScore = () => Math.round(rawScore() * (100 - penaltyPct(store.leaves)) / 100);
+
+/* ===== Đếm số lần rời khỏi tab ===== */
+// Chỉ đếm khi đã vào bài và chưa làm xong hết; tải lại / đóng trang không bị tính.
+let unloading = false;
+addEventListener("beforeunload", () => { unloading = true; });
+addEventListener("pagehide", () => { unloading = true; });
+addEventListener("pageshow", () => { unloading = false; });
+const quizActive = () => store.unlocked && !document.body.classList.contains("locked") && store.qs.filter(isDone).length < Q.length;
+document.addEventListener("visibilitychange", () => {
+  if(document.visibilityState === "hidden"){
+    if(unloading || !quizActive()) return;
+    store.leaves++; save(); update(); showLeave();
+  }
+});
+function showLeave(){
+  const n = store.leaves, p = penaltyPct(n), box = document.getElementById("leaveBox");
+  let t = `Bạn đã rời khỏi tab bài quiz <b>${n} lần</b>. `;
+  if(n <= LEAVE_FREE) t += `Được bỏ qua ${LEAVE_FREE} lần đầu; từ lần thứ ${LEAVE_FREE+1}, mỗi lần rời tab sẽ bị trừ ${LEAVE_STEP}% tổng điểm.`;
+  else t += `Tổng điểm đang bị trừ <b>${p}%</b>${p>=LEAVE_MAX?" (mức tối đa)":""}.`;
+  document.getElementById("leaveMsg").innerHTML = t;
+  box.classList.add("show");
+}
+document.getElementById("leaveOk").onclick = () => document.getElementById("leaveBox").classList.remove("show");
+
+/* ===== Màn hình nhập mã ===== */
+function initGate(){
+  const boxes = [...document.querySelectorAll(".digits input")];
+  const err = document.getElementById("gErr");
+  const card = document.querySelector(".gcard");
+  const submit = () => {
+    const code = boxes.map(b=>b.value).join("");
+    if(code.length<6){ err.textContent="Vui lòng nhập đủ 6 chữ số."; return; }
+    if(code===ACCESS_CODE){
+      store.unlocked = true; save();
+      document.body.classList.remove("locked");
+      window.scrollTo(0,0);
+    }else{
+      err.textContent="Mã không đúng. Vui lòng thử lại.";
+      card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+      boxes.forEach(b=>b.value=""); boxes[0].focus();
+    }
+  };
+  boxes.forEach((b,k)=>{
+    b.addEventListener("input",()=>{
+      b.value = b.value.replace(/\D/g,"").slice(-1);
+      err.textContent="";
+      if(b.value && k<5) boxes[k+1].focus();
+      if(boxes.every(x=>x.value)) submit();
+    });
+    b.addEventListener("keydown",e=>{
+      if(e.key==="Backspace" && !b.value && k>0) boxes[k-1].focus();
+      if(e.key==="Enter") submit();
+    });
+    b.addEventListener("paste",e=>{
+      e.preventDefault();
+      const d=(e.clipboardData.getData("text")||"").replace(/\D/g,"").slice(0,6);
+      d.split("").forEach((c,j)=>boxes[j].value=c);
+      if(d.length===6) submit(); else boxes[Math.min(d.length,5)].focus();
+    });
+  });
+  document.getElementById("gGo").onclick = submit;
+  if(store.unlocked) document.body.classList.remove("locked");
+  else boxes[0].focus();
+}
+
+/* ===== Quiz ===== */
+function render(){
+  document.getElementById("quiz").innerHTML = Q.map((q,i)=>`
+  <section class="q" id="q${i}">
+    <div class="qh"><span class="qn">Câu ${i+1}</span><span class="tag">${q.tag}</span><span class="tries"></span><span class="res"></span></div>
+    <div class="qt">${q.q}</div>
+    ${q.code?`<pre><span class="lbl">${LNAME[q.code.lang]}</span>${hl(q.code.src,q.code.lang)}</pre>`:""}
+    <div class="hint">Chọn tất cả đáp án đúng</div>
+    <div class="opts">${q.opts.map((o,j)=>`
+      <label class="opt" data-j="${j}"><span class="box">${L[j]}</span><span class="otext">${o}</span><span class="mark"></span></label>`).join("")}
+    </div>
+    <div class="msg"></div>
+    <div class="acts"><button class="btn chk">Kiểm tra</button><button class="btn ghost give" hidden>Xem đáp án (0 điểm)</button></div>
+    <div class="exp"></div>
+  </section>`).join("");
+  document.querySelectorAll(".sTotal").forEach(e=>e.textContent=Q.length);
+  document.querySelectorAll(".sMax").forEach(e=>e.textContent=MAX);
+  document.getElementById("leaveRule").innerHTML =
+    (LEAVE_FREE ? `bỏ qua <b>${LEAVE_FREE} lần</b> đầu, sau đó ` : "") + `mỗi lần rời tab bị trừ <b>${LEAVE_STEP}%</b> tổng điểm, trừ tối đa <b>${LEAVE_MAX}%</b>.`;
+
+  Q.forEach((q,i)=>{
+    const el = document.getElementById("q"+i);
+    el.querySelectorAll(".opt").forEach(op=>{
+      op.addEventListener("click",e=>{
+        e.preventDefault();
+        const s = st(i); if(isDone(s)) return;
+        const j = +op.dataset.j;
+        s.sel = s.sel.includes(j) ? s.sel.filter(x=>x!==j) : [...s.sel, j].sort();
+        save(); paint(i);
+      });
+    });
+    el.querySelector(".chk").addEventListener("click",()=>check(i));
+    el.querySelector(".give").addEventListener("click",()=>giveUp(i));
+    paint(i);
+  });
+  update();
+}
+
+function paint(i){
+  const q=Q[i], s=st(i), el=document.getElementById("q"+i), ans=new Set(q.ans), done=isDone(s);
+  el.classList.toggle("done",done);
+  el.classList.toggle("ok",s.solved);
+  el.querySelectorAll(".opt").forEach(op=>{
+    const j=+op.dataset.j, sel=s.sel.includes(j), mk=op.querySelector(".mark");
+    op.className="opt"+(sel?" sel":""); mk.textContent="";
+    if(done){
+      if(s.solved && ans.has(j)){op.classList.add("right");mk.textContent="✓ Đúng";}
+      else if(s.gaveUp && ans.has(j)){op.classList.add("miss");mk.textContent="✓ Đáp án";}
+    }
+  });
+  el.querySelector(".tries").textContent = s.tries ? `Lần thử: ${s.tries}` : "";
+  const r=el.querySelector(".res");
+  if(s.solved){ r.className="res pts"; r.textContent=`+${s.pts} điểm`; }
+  else if(s.gaveUp){ r.className="res pts zero"; r.textContent="0 điểm"; }
+  else { r.className="res"; r.textContent=""; }
+
+  const chk=el.querySelector(".chk"), give=el.querySelector(".give"), msg=el.querySelector(".msg");
+  chk.hidden=done; chk.disabled=s.sel.length===0;
+  give.hidden=done || s.tries===0;
+  if(!done && s.tries>0){
+    msg.className="msg show";
+    msg.innerHTML=`✗ Chưa chính xác (đã thử ${s.tries} lần). Nếu đúng ở lần tiếp theo, bạn được <b>${ptsFor(s.tries+1)} điểm</b>.`;
+  }else if(s.solved){
+    msg.className="msg show good";
+    msg.innerHTML=`✓ Chính xác ở lần thử thứ ${s.tries} → <b>+${s.pts} điểm</b>.`;
+  }else msg.className="msg";
+  el.querySelector(".exp").innerHTML = done ? `<b>Đáp án: ${q.ans.map(j=>L[j]).join(", ")}.</b> ${q.exp}` : "";
+}
+
+function check(i){
+  const q=Q[i], s=st(i), el=document.getElementById("q"+i);
+  if(isDone(s) || !s.sel.length) return;
+  const combo = s.sel.join(",");
+  if(s.tried.includes(combo)){
+    const msg=el.querySelector(".msg");
+    msg.className="msg show";
+    msg.innerHTML="Bạn đã thử đúng tổ hợp này rồi (không tính thêm lần thử). Hãy chọn tổ hợp khác.";
+    return;
+  }
+  s.tries++; s.tried.push(combo);
+  const ans=new Set(q.ans);
+  if(s.sel.length===ans.size && s.sel.every(j=>ans.has(j))){ s.solved=true; s.pts=ptsFor(s.tries); }
+  save(); paint(i); update();
+}
+
+function giveUp(i){
+  const s=st(i);
+  if(!confirm("Xem đáp án câu này? Câu này sẽ được 0 điểm và không thể làm lại.")) return;
+  s.gaveUp=true; s.pts=0; save(); paint(i); update();
+}
+
+function update(){
+  const qs=store.qs, done=qs.filter(isDone).length, raw=rawScore(), score=finalScore(), pen=penaltyPct(store.leaves);
+  document.getElementById("sDone").textContent=done;
+  document.getElementById("sScore").textContent=score;
+  document.getElementById("sLeave").textContent=store.leaves;
+  document.getElementById("sPen").textContent = pen ? ` (−${pen}% điểm)` : "";
+  document.getElementById("progFill").style.width=(done/Q.length*100)+"%";
+  const sum=document.getElementById("summary");
+  if(done===Q.length){
+    sum.classList.add("show");
+    document.getElementById("sumScore").textContent=`${score}/${MAX}`;
+    const c=t=>qs.filter(s=>s.solved && Math.min(s.tries,4)===t).length;
+    document.getElementById("sumBreak").innerHTML=
+      `<span>Đúng lần 1: <b>${c(1)}</b></span><span>Đúng lần 2: <b>${c(2)}</b></span><span>Đúng lần 3: <b>${c(3)}</b></span><span>Đúng từ lần 4: <b>${c(4)}</b></span><span>Xem đáp án: <b>${qs.filter(s=>s.gaveUp).length}</b></span>`+
+      `<span>Rời tab: <b>${store.leaves} lần</b></span>`+
+      (pen ? `<span>Điểm trước khi trừ: <b>${raw}</b> → trừ <b>${pen}%</b></span>` : "");
+    const p=score/MAX;
+    document.getElementById("sumMsg").textContent =
+      p>=.9?"Xuất sắc! Bạn đã nắm vững chủ đề này.":
+      p>=.7?"Rất tốt! Xem lại phần giải thích các câu phải làm nhiều lần nhé.":
+      p>=.5?"Khá ổn. Hãy đọc lại slide và xem phần giải thích các câu còn sai.":
+      "Cần ôn lại bài giảng và làm lại quiz nhé.";
+  } else sum.classList.remove("show");
+}
+
+function resetAll(){
+  if(!confirm("Xóa toàn bộ tiến độ và điểm số đã lưu để làm lại từ đầu?")) return;
+  store.qs = Q.map(blank); store.leaves = 0; save();
+  document.getElementById("leaveBox").classList.remove("show");
+  Q.forEach((_,i)=>paint(i)); update();
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+document.getElementById("resetAll").onclick=resetAll;
+document.getElementById("resetAll2").onclick=resetAll;
+initGate();
+render();
+</script>
+</body>
+</html>
